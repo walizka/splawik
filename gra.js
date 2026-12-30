@@ -10,7 +10,7 @@ const spokojnie = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KLUCZ = 'splawik-zapis-1';
 
 // ---------- zapis ----------
-const nowy = () => ({ kasa: 0, xp: 0, poz: 1, wedki: [0], wedka: 0, runy: {}, lodzie: [0], lodz: 0, przynety: { robak: 5 }, przyneta: 'robak', siatka: [], atlas: {}, zlecenia: [], x: 1090, kier: 1, tryb: 'lad', wyspa: 0, lodzX: 1240, czas: 9, zlowione: 0, zarobek: 0, dalej: 0, fab: { i: 0, ile: 0 }, muty: {}, osi: {}, wyp: {}, bonus: false, dzwiek: true, muzyka: true, samouczek: 0 });
+const nowy = () => ({ kasa: 0, xp: 0, poz: 1, wedki: [0], wedka: 0, runy: {}, lodzie: [0], lodz: 0, przynety: { robak: 5 }, przyneta: 'robak', siatka: [], atlas: {}, zlecenia: [], x: 1090, kier: 1, tryb: 'lad', wyspa: 0, lodzX: 1240, czas: 9, zlowione: 0, zarobek: 0, dalej: 0, fab: { i: 0, ile: 0 }, muty: {}, osi: {}, wyp: {}, ulep: {}, wladcy: {}, kompani: [], kompan: null, akw: [], akwM: 4, akwT: 0, dzien: '', seriaD: 0, bonus: false, dzwiek: true, muzyka: true, samouczek: 0 });
 // Odczyt nie ufa danym: bierze tylko znane pola o poprawnych wartościach.
 function oczysc(d) {
   const s = nowy(); if (!d || typeof d !== 'object') return s;
@@ -30,6 +30,11 @@ function oczysc(d) {
   if (s.tryb === 'lad' && !konce(s.wyspa).some(p => Math.abs(p - s.lodzX) < 90)) s.lodzX = WYSPY[s.wyspa].p1 + 60;
   s.czas = L(d.czas, 0, 24, 9) % 24; for (const k of ['zlowione', 'zarobek']) s[k] = L(d[k], 0, 1e12, 0);
   s.dalej = C(d.dalej, 0, TAJNE - 1, 0); s.fab = { i: C(d.fab?.i, 0, FABULA.length, 0), ile: C(d.fab?.ile, 0, 1e9, 0) };
+  for (const i of s.wedki) { const n = C(d.ulep?.[i], 0, 10, 0); if (n) s.ulep[i] = n; }
+  WLADCY.forEach((w, i) => { const n = C(d.wladcy?.[i], 0, 1e6, 0); if (n) s.wladcy[i] = n; });
+  if (Array.isArray(d.kompani)) s.kompani = Object.keys(KOMPANI).filter(k => d.kompani.includes(k)); s.kompan = s.kompani.includes(d.kompan) ? d.kompan : null;
+  s.akwM = C(d.akwM, 4, 12, 4); if (Array.isArray(d.akw)) s.akw = d.akw.filter(q => q && Object.hasOwn(RYBA, q.f) && q.w > 0 && q.v >= 0 && Number.isFinite(q.w + q.v)).slice(0, s.akwM).map(q => ({ f: q.f, w: q.w, v: Math.round(q.v), m: Object.hasOwn(MUTACJE, q.m) ? q.m : null, o: !!q.o, z: false }));
+  s.akwT = L(d.akwT, 0, Date.now(), Date.now()); s.dzien = typeof d.dzien === 'string' ? d.dzien.slice(0, 10) : ''; s.seriaD = C(d.seriaD, 0, 9999, 0);
   for (const w of WYPRAWY) { const q = d.wyp?.[w.id]; if (q) s.wyp[w.id] = { k: C(q.k, 0, w.kroki.length, 0), ile: C(q.ile, 0, 1e9, 0) }; }
   for (const k in MUTACJE) { const n = C(d.muty?.[k], 0, 1e9, 0) || s.siatka.filter(q => q.m === k).length; if (n) s.muty[k] = n; }
   for (const o of OSIAGNIECIA) { const n = C(d.osi?.[o[0]], 0, o[2].length, 0); if (n) s.osi[o[0]] = n; }
@@ -89,10 +94,13 @@ const naLadzie = x => WYSPY.some(w => x > w.x0 - 45 && x < w.x1 + 45);
 function dno(x) { const i = strefa(x), s = STREFY[i]; let g = s.dno; const n = STREFY[i + 1], p = STREFY[i - 1]; if (n && i < TAJNE - 1 && x > s.do - 500) g = lerp(g, (g + n.dno) / 2, (x - s.do + 500) / 500); if (p && i < TAJNE && x < s.od + 500) g = lerp((g + p.dno) / 2, g, (x - s.od) / 500); return g + Math.sin(x * .004) * 28 + Math.sin(x * .013) * 12; }
 function grunt(x) { const w = WYSPY[S.wyspa]; if (x < w.x0 || x > w.x1) return -34; return -34 - 18 * Math.min(1, Math.min(x - w.x0, w.x1 - x) / 90); }
 const fala = x => Math.sin(x * .021 + t * 1.5) * 2.6 + Math.sin(x * .009 - t) * 3 * (pogoda === 'burza' ? 2.6 : 1);
-const pas = id => { let v = 0; for (const p of WEDKI[S.wedka].pas || []) if (p[0] === id) v = p[1]; return v; };
+const pas = id => { let v = 0; for (const p of WEDKI[S.wedka].pas || []) if (p[0] === id) v = p[1]; const k = S.kompan && KOMPANI[S.kompan].p; if (k && k[0] === id) v += k[1]; return v; };
+const ulep = i => S.ulep[i] || 0;
+const cenaUlep = i => zaokr(Math.max(150, (WEDKI[i].cena ?? 900 * Math.pow(WEDKI[i].szcz + 1, 5)) * .12) * Math.pow(1.45, ulep(i)));
+const zysk = () => Math.floor(S.akw.reduce((a, q) => a + q.v, 0) * .005 * ogr((Date.now() - S.akwT) / 6e4, 0, 480));
 const opisPas = w => (w.pas || []).map(([k, v]) => `<small><b>${PASYWY[k][0]}</b>: ${PASYWY[k][1](String(v).replace('.', ','))}</small>`).join('');
 let passa = 0, licznik = 0, echo = false;
-const moc = () => { const w = WEDKI[S.wedka], r = RUNY[S.runy[S.wedka]] || {}; return { szcz: w.szcz + (r.szcz || 0) + (S.poz - 1) * .015, tempo: w.tempo * (r.tempo || 1), kontr: w.kontr + (r.kontr || 0), spok: Math.min(.72, w.spok + (r.spok || 0)), kg: w.kg * (r.kg || 1), mut: (r.mut || 1) * (pas('mut') || 1), cena: (r.cena || 1) * (1 + pas('cena') / 100) * (POGODY[pogoda].cena || 1) }; };
+const moc = () => { const w = WEDKI[S.wedka], r = RUNY[S.runy[S.wedka]] || {}, u = ulep(S.wedka); return { szcz: w.szcz + u * (.05 + w.szcz * .025) + (r.szcz || 0) + (S.poz - 1) * .015, tempo: w.tempo * (r.tempo || 1), kontr: w.kontr + u * .002 + (r.kontr || 0), spok: Math.min(.8, w.spok + u * .01 + (r.spok || 0)), kg: w.kg * (1 + u * .15) * (r.kg || 1), mut: (r.mut || 1) * (pas('mut') || 1), cena: (r.cena || 1) * (1 + pas('cena') / 100) * (POGODY[pogoda].cena || 1) }; };
 const przyneta = () => S.przyneta && S.przynety[S.przyneta] > 0 ? PRZYNETY[S.przyneta] : null;
 
 function toast(s, k = '') { const e = document.createElement('div'); e.textContent = s; e.className = k; $('toasty').append(e); while ($('toasty').children.length > 3) $('toasty').firstChild.remove(); setTimeout(() => e.remove(), 3200); }
@@ -129,13 +137,28 @@ function wyladuj() {
   if (wLawicy(x)) toast('Trafiony środek ławicy!', 'dobrze');
 }
 const wLawicy = x => lawica && Math.abs(lawica.x - x) < 120;
+let wladca = null, nastWl = 110, trzes = 0, komX = 0;
+const wstrzas = v => { if (!spokojnie) trzes = Math.max(trzes, v); };
 function planuj() {
   const p = przyneta(), m = moc(), tempo = m.tempo * (p ? p.tempo : .85) * POGODY[pogoda].tempo * (bon('tempo') || 1) * (wLawicy(R.x) ? 1.6 : 1);
+  if (wladca && Math.abs(wladca.x - R.x) < 150) { R.st = 'czeka'; R.f = 0; R.ile = 2.2; R.nast = 99; R.wl = wladca.z; return; }
   R.st = 'czeka'; R.f = 0; R.ile = Math.max(1.3, los(5, 11) / tempo); R.nast = R.ile * los(.3, .6);
 }
 function szczescie(x, ide) { const p = przyneta(); return moc().szcz + (p ? p.szcz : 0) + POGODY[pogoda].szcz + (ide ? .3 : 0) + (wLawicy(x) ? .5 : 0) + (noc() > .5 ? pas('noc') : pas('dzien')) + (pogoda === 'deszcz' || pogoda === 'burza' ? pas('sztorm') : 0) + pas('seria') * Math.min(10, passa) + bon('szcz') + (echo ? pas('echo') : 0); }
 function losujRybe(x, szcz) { return losWaga(RYBY.filter(r => r.z === strefa(x) && spelnia(r.w)).map(r => [r, RZADKOSCI[r.r].waga * Math.pow(1 + szcz, r.r * .55)])); }
+function walka() {
+  const f = WLADCY[R.wl], m = moc(); wladca = null; nastWl = los(150, 230);
+  R = { st: 'hol', x: R.x, f, boss: true, faza: 1, w: 1, ciezka: false, ps: .4, dz: 3, mr: 5, lod: 0, czysto: true, pole: .5, v: 0, szer: .19 + m.kontr, ryba: .5, cel: .5, zmiana: .8, tr: .5 * (1 - m.spok * .5), trzyma: false, tik: 0, czas: 0 };
+  dz('branie'); wstrzas(1); bryzg(R.x, 0, 40, '#e9fbf6', 1.6); toast('Władca łowiska: ' + f.n + '!', 'zle');
+}
+function pokonaj() {
+  const f = R.f, pierwszy = !S.wladcy[f.z], v = Math.round(STREFY[f.z].baza * (pierwszy ? 150 : 60)); S.wladcy[f.z] = (S.wladcy[f.z] || 0) + 1; S.kasa += v; passa++; dodajXp(500 * (1 + f.z * .5));
+  if (!S.kompani.includes('iskra')) { S.kompani.push('iskra'); toast('Nowy kompan: ' + KOMPANI.iskra.n + '!', 'dobrze'); } if (Object.keys(S.wladcy).length >= WLADCY.length && !S.kompani.includes('smoczek')) { S.kompani.push('smoczek'); toast('Nowy kompan: ' + KOMPANI.smoczek.n + '!', 'dobrze'); } S.kompan = S.kompan || 'iskra';
+  osiagniecia(); wstrzas(1); dz('zdobycz', 5); for (const k of ['#ffc83d', '#ff6a4d', '#fff']) bryzg(R.x, 0, 20, k, 1.8); R = { st: 'pokaz', f, od: performance.now() };
+  $('zRzad').textContent = 'Władca łowiska'; $('zRzad').style.background = '#ffc83d'; $('zNazwa').textContent = f.n; $('zDane').textContent = 'Pokonany! Skarb: ' + kasa(v) + ' monet.' + (pierwszy ? ' Za pierwszym razem dostajesz więcej.' : ''); $('zOpis').textContent = f.d; $('zOk').textContent = 'Wypuść z honorem'; $('zdobycz').hidden = false; hud(); zapisz();
+}
 function zatnij() {
+  if (R.wl !== undefined) return walka();
   const p = przyneta(), szcz = szczescie(R.x, R.ide), f = losujRybe(R.x, szcz), m = moc();
   let w = lerp(f.kg[0], f.kg[1], Math.pow(Math.random(), 1.9)), olb = false;
   if (Math.random() < .04 + szcz * .01 + pas('olbrzym') / 100) { olb = true; w = f.kg[1] * los(1.05, 1.5); }
@@ -148,7 +171,7 @@ function zatnij() {
   // Rzadka i za ciężka ryba osłabia Spokój wędki (może spaść poniżej zera), nie Kontrolę.
   const spok = m.spok + bon('spok') - tr * .35 - (ciezka ? .3 : 0);
   R = { st: 'hol', x: R.x, f, w, olb, mut, ciezka, ps: (szybko ? .42 : .3) + pas('start') / 100, dz: 3, mr: 5, lod: 0, szybko, czysto: true, pole: .5, v: 0, szer: .19 + m.kontr, ryba: .5, cel: .5, zmiana: .7, tr: Math.min(1.3, tr * (1 - spok * .6)), trzyma: false, tik: 0, czas: 0 };
-  dz('branie'); bryzg(R.x, 0, 18); if (szybko) toast('Błyskawiczne zacięcie!', 'dobrze'); if (ciezka) toast('Ta ryba jest za ciężka na twoją wędkę. Będzie trudno!', 'zle');
+  dz('branie'); bryzg(R.x, 0, 18 + f.r * 5); wstrzas(.15 + f.r * .12); if (f.r > 3) toast(RZADKOSCI[f.r].n + ' ryba na haczyku!', 'dobrze'); if (szybko) toast('Błyskawiczne zacięcie!', 'dobrze'); if (ciezka) toast('Ta ryba jest za ciężka na twoją wędkę. Będzie trudno!', 'zle');
 }
 function hol(dt) {
   R.czas += dt; R.v += (R.trzyma ? 2.7 : -2.4) * dt; R.v *= Math.exp(-1.5 * dt); R.pole += R.v * dt;
@@ -161,11 +184,12 @@ function hol(dt) {
   const mx = R.lod ? 0 : (.2 + R.tr * .62) * dt; R.ryba += ogr((R.cel - R.ryba) * 4 * dt, -mx, mx);
   if (WEDKI[S.wedka].fx === 'gwiazdy' && S.dzwiek && (R.nuta = (R.nuta || 0) - dt) <= 0) { R.nuta = .32; ton([523, 587, 698, 784, 880, 1047][Math.floor(los(0, 6))], .7, .045); }
   R.w_polu = Math.abs(R.ryba - R.pole) < a + .012;
-  R.ps += R.w_polu ? dt / (5 + RZADKOSCI[R.f.r].trud * 7) * (R.ciezka ? .5 : 1) : R.czas < 1.2 ? 0 : -dt / (8.5 - R.tr * 3.5);
+  R.ps += R.w_polu ? dt / (5 + RZADKOSCI[R.f.r].trud * 7) * (R.ciezka ? .5 : R.boss ? 1.6 : 1) : R.czas < 1.2 ? 0 : -dt / (8.5 - R.tr * 3.5);
   if (R.w_polu && (R.tik -= dt) <= 0) { dz('tik'); R.tik = .11; } if (Math.random() < dt * 8) bryzg(R.x, 0, 2);
   if (!R.w_polu && R.czas > 1.2) R.czysto = false; if (pas('cios') && R.ps >= pas('cios') / 100) R.ps = 1;
   if (R.ps <= 0 && pas('ratunek') && !R.ratunek) { R.ratunek = true; R.ps = pas('ratunek') / 100; toast('Druga szansa! Ryba wraca.', 'dobrze'); }
-  if (R.ps >= 1) zlap(); else if (R.ps <= 0) { passa = 0; dz('zle'); toast(R.f.r > 2 ? 'Zerwała się! ' + RZADKOSCI[R.f.r].n + ' ryba uciekła.' : 'Ryba uciekła. Spróbuj jeszcze raz.', 'zle'); zwin(); }
+  if (R.ps >= 1 && R.boss && R.faza < 3) { R.faza++; R.ps = .4; R.tr *= 1.15; R.czas = 0; wstrzas(.8); dz('zdobycz', 2); bryzg(R.x, 0, 30, '#ffc83d', 1.6); toast('Faza ' + R.faza + ' z 3! Władca się wścieka.', 'zle'); }
+  else if (R.ps >= 1) R.boss ? pokonaj() : zlap(); else if (R.ps <= 0) { passa = 0; dz('zle'); toast(R.boss ? 'Władca uciekł. Jeszcze wróci.' : R.f.r > 2 ? 'Zerwała się! ' + RZADKOSCI[R.f.r].n + ' ryba uciekła.' : 'Ryba uciekła. Spróbuj jeszcze raz.', 'zle'); zwin(); }
 }
 function wartosc(f, w, mut, olb) { const sr = (f.kg[0] + f.kg[1]) / 2; return Math.max(1, Math.round(STREFY[f.z].baza * RZADKOSCI[f.r].mnoz * Math.pow(w / sr, .6) * (mut ? MUTACJE[mut].x : 1) * (olb ? 1.4 : 1) * moc().cena)); }
 function zlap() {
@@ -178,9 +202,9 @@ function zlap() {
   if (nowa) { const b = Math.round(STREFY[f.z].baza * rz.mnoz * 1.5); S.kasa += b; info += ' Nowy gatunek, premia ' + kasa(b) + '.'; } else if (w > byl.w) info += ' Twój nowy rekord!'; info += extra;
   dodajXp(rz.xp * (1 + f.z * .5) * (nowa ? 2 : 1) * (1 + pas('xp') / 100) * (bon('xp') || 1)); postepZlecen(f, w); fabula(f, mut); wyprawy({ f, mut, olb, szybko, czysto }); osiagniecia();
   if (Object.keys(S.atlas).length === RYBY.length && !S.wedki.includes(8)) { S.wedki.push(8); toast('Komplet atlasu! Dostajesz wędkę Wąs Pramatki.', 'dobrze'); }
-  dz('zdobycz', f.r); bryzg(R.x, 0, 24); R = { st: 'pokaz', f, mut, od: performance.now() };
+  dz('zdobycz', f.r); wstrzas(f.r * .15); bryzg(R.x, 0, 24); if (f.r > 1) bryzg(R.x, -6, 12 + f.r * 6, RZADKOSCI[f.r].k, 1.5); R = { st: 'pokaz', f, mut, od: performance.now() };
   $('zRzad').textContent = rz.n; $('zRzad').style.background = rz.k; $('zNazwa').textContent = (olb ? 'Olbrzym: ' : '') + (mut ? MUTACJE[mut].n + ' odmiana: ' : '') + f.n;
-  $('zDane').textContent = info; $('zOpis').textContent = f.d; $('zdobycz').hidden = false; if (S.samouczek < 2) S.samouczek = 2; hud(); zapisz();
+  $('zOk').textContent = 'Do siatki'; $('zDane').textContent = info; $('zOpis').textContent = f.d; $('zdobycz').hidden = false; if (S.samouczek < 2) S.samouczek = 2; hud(); zapisz();
 }
 function schowajZdobycz() { if (R.st !== 'pokaz' || performance.now() - R.od < 450) return; $('zdobycz').hidden = true; zwin(); }
 const xpDo = p => Math.round(45 * Math.pow(p, 1.45));
@@ -257,6 +281,8 @@ function swiat(dt) {
   mgla += ((pogoda === 'mgla' ? .55 : strefa(kam) === 2 ? .2 : 0) - mgla) * dt * .5; ciemno += ((pogoda === 'burza' ? .4 : pogoda === 'deszcz' ? .22 : pogoda === 'chmury' ? .1 : 0) - ciemno) * dt * .5;
   if (pogoda === 'burza' && Math.random() < dt * .09) { blysk = spokojnie ? 0 : 1; if (S.dzwiek) ton(70, 1.6, .16, 'sawtooth', .3, 28); } blysk = Math.max(0, blysk - dt * 3);
   if (lawica) { if ((lawica.t -= dt) <= 0) lawica = null; } else if ((nastLaw -= dt) <= 0) { nastLaw = los(50, 100); for (let i = 0; i < 12; i++) { const x = S.x + los(-900, 900); if (x > morze(S.x)[0] + 110 && x < morze(S.x)[1] - 100 && !naLadzie(x - 130) && !naLadzie(x + 130) && strefa(x) === strefa(S.x)) { lawica = { x, t: 75 }; toast('W pobliżu kotłuje się ławica!', 'dobrze'); break; } } }
+  trzes = Math.max(0, trzes - dt * 2.2); { const c2 = S.x - S.kier * (S.tryb === 'lodz' ? 30 : 46); komX += (c2 - komX) * Math.min(1, dt * (S.tryb === 'lodz' ? 30 : 5)); if (Math.abs(c2 - komX) > 500) komX = c2; }
+  if (gra && strefa(S.x) < TAJNE && S.zlowione > 4) { if (wladca) { if (R.wl === undefined && (wladca.t -= dt) <= 0) { wladca = null; nastWl = los(120, 200); toast('Władca łowiska odpłynął.'); } } else if (R.st !== 'hol' && (nastWl -= dt) <= 0) { nastWl = 12; for (let i = 0; i < 14; i++) { const x = S.x + los(-800, 800), [a, b] = morze(S.x); if (x > a + 150 && x < b - 100 && !naLadzie(x - 160) && !naLadzie(x + 160) && strefa(x) === strefa(S.x)) { wladca = { x, z: strefa(x), t: 100 }; wstrzas(.6); if (S.dzwiek) ton(58, 1.4, .2, 'sawtooth', 0, 40); toast('Wielki cień w pobliżu! Zarzuć wędkę obok niego.', 'zle'); break; } } } }
   if (butelka) { if ((butelka.t -= dt) <= 0) butelka = null; else if ((S.tryb === 'lodz' && Math.abs(S.x - butelka.x) < 60) || (R.st === 'czeka' && Math.abs(R.x - butelka.x) < 28)) { const v = Math.round(STREFY[strefa(butelka.x)].baza * los(2, 5)); S.kasa += v; toast('Butelka z monetami: ' + kasa(v) + '!', 'dobrze'); dz('kasa'); bryzg(butelka.x, 0, 10, '#ffc83d'); butelka = null; } }
   else if ((nastBut -= dt) <= 0) { nastBut = los(50, 110); const x = S.x + los(300, 900) * (Math.random() < .5 ? -1 : 1); if (x > morze(S.x)[0] + 60 && x < morze(S.x)[1] - 100 && !naLadzie(x)) butelka = { x, t: 90 }; }
   for (let i = czastki.length; i--;) { const p = czastki[i]; p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if ((p.z -= dt) <= 0) czastki.splice(i, 1); }
@@ -305,7 +331,7 @@ function rysuj() {
   g = c.createLinearGradient(0, sy, 0, sy + Math.max(330, wys - sy)); g.addColorStop(0, wg); g.addColorStop(1, wd); c.fillStyle = g; c.fillRect(0, sy, szer, wys);
   if (slX >= 0) for (let i = 0; i < 15; i++) { const y = sy + 7 + i * 9, l = (15 + i * 5) * (.6 + .4 * Math.sin(t * 2.2 + i * 1.9)); c.globalAlpha = (1 - i / 15) * .5 * (1 - ciemno); owal(c, slX + Math.sin(t * 1.3 + i * 2.1) * 7, y, l, 2.1, n > .5 ? '#fff6d8' : '#ffeeb0'); } c.globalAlpha = 1;
   for (let i = 0; i < 22; i++) { const d = i / 22, x = ((i * 173 - kam * (.4 + d * .5) + t * 7) % (szer + 200) + szer + 200) % (szer + 200) - 100; c.globalAlpha = .13 * (1 - d); owal(c, x, sy + 12 + d * 150, 30 + (i * 17) % 50, 1.8, '#fff'); } c.globalAlpha = 1;
-  c.save(); c.translate(w2 - kam, sy);
+  c.save(); c.translate(w2 - kam + (trzes ? Math.sin(t * 71) * trzes * 9 : 0), sy + (trzes ? Math.cos(t * 83) * trzes * 7 : 0));
   // dno
   const pk = mieszaj(cn(mix(s.piach, s2.piach)), wd, .35); c.fillStyle = pk; c.beginPath(); c.moveTo(L, 2000); for (let x = Math.floor(L / 20) * 20; x <= P + 20; x += 20) c.lineTo(x, dno(x)); c.lineTo(P + 20, 2000); c.fill();
   for (let i = Math.floor(L / 74); i < P / 74; i++) rosliny(i * 74 + ((i * 7919) % 41), i, cn);
@@ -315,7 +341,10 @@ function rysuj() {
   if (n < .6 && ciemno < .3) { c.fillStyle = '#fff'; for (let i = Math.floor(L / 170); i < P / 170 + 1; i++) { c.globalAlpha = .05 * (1 - n) * (1 + Math.sin(t * .6 + i * 2)); const x = i * 170; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 40, 0); c.lineTo(x - 50, dol); c.lineTo(x - 130, dol); c.fill(); } c.globalAlpha = 1; }
   for (const f of cienie) if (!naLadzie(f.x)) { c.globalAlpha = f.o > 4 ? .34 : .82; rysujRybe(c, f.f, f.x, 34 + f.g * (Math.min(dno(f.x), dol) - 80) + Math.sin(t + f.o) * 5, f.d, t + f.o, { cien: f.o > 4 ? mieszaj(wd, '#02070f', .35) : '', lustro: f.v < 0 }); } c.globalAlpha = 1;
   if (lawica) for (let i = 0; i < 14; i++) { const a = t * 1.1 + i * .9; c.globalAlpha = .85; rysujRybe(c, RYBY.find(q => q.z === strefa(lawica.x)), lawica.x + Math.cos(a) * (40 + i * 5), 46 + (i * 13) % 62 + Math.sin(a) * 9, 26, t + i, { cien: '#eafff4', lustro: Math.sin(a) > 0 }); c.globalAlpha = .7; owal(c, lawica.x + Math.sin(i * 5) * 95, 26 - (t * 30 + i * 9) % 26, 2.4, 2.4, '#fff'); } c.globalAlpha = 1;
-  if (R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 90, 74 - R.ps * 48, 72, t * 1.8, { cien: '#06161c', lustro: R.cel < R.ryba });
+  const cien9 = wladca && { x: wladca.x + Math.sin(t * .5) * 45, f: WLADCY[wladca.z], l: Math.cos(t * .5) < 0 };
+  if (cien9) { c.globalAlpha = .3 + Math.sin(t * 3) * .1; owal(c, cien9.x, 4, 130, 9, '#ff6a4d'); c.globalAlpha = .8; rysujRybe(c, cien9.f, cien9.x, 118, 250, t * .5, { cien: '#04101a', lustro: cien9.l }); c.globalAlpha = 1; owal(c, cien9.x + (cien9.l ? -80 : 80), 104, 5, 5, '#ffcf4f'); }
+  if (R.st === 'hol' && (R.boss || R.f.r > 2)) { const k = R.boss ? '#ff8a4f' : RZADKOSCI[R.f.r].k, q = 26 + Math.sin(t * 6) * 5; c.fillStyle = k; for (const u of [2.4, 1.5, .7]) { c.globalAlpha = .15; c.fillRect(R.x - q * u, -900, q * u * 2, 900); } c.globalAlpha = 1; }
+  if (R.boss && R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 110, 130 - R.ps * 50, 230, t * 1.6, { lustro: R.cel < R.ryba }); else if (R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 90, 74 - R.ps * 48, 72, t * 1.8, { cien: '#06161c', lustro: R.cel < R.ryba });
   // łódź i wydra
   const ly = fala(S.lodzX); if (S.tryb === 'lodz' || (S.lodzX > L - 100 && S.lodzX < P + 100)) { rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, false); if (S.tryb === 'lodz') wydra(); rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, true);
     c.save(); c.beginPath(); c.rect(L, 15, P - L, 90); c.clip(); c.globalAlpha = .2; c.translate(Math.sin(t * 2) * 2, 26); c.scale(1, -.6); rysujLodz(c, S.lodz, S.lodzX, -ly, S.kier, t, false); if (S.tryb === 'lodz') rysujWydre(c, S.x, -ly - 9, S.kier, t, false, katWedki()); rysujLodz(c, S.lodz, S.lodzX, -ly, S.kier, t, true); c.restore(); }
@@ -342,7 +371,7 @@ function rysuj() {
   if (R.st === 'laduj') { const x = w2 + S.x - kam - 45, y = sy + pozGracza().y - 116; prost(c, x - 4, y - 4, 98, 20, 10, '#10333a'); prost(c, x, y, 90, 12, 6, '#fff1d2'); prost(c, x + 82, y, 8, 12, 3, '#ffc83d'); prost(c, x, y, Math.max(8, 90 * R.sila), 12, 6, R.sila > .92 ? '#ffc83d' : '#ff6a4d'); }
   c.setTransform(D, 0, 0, D, 0, 0); if (R.st === 'hol') wskaznik();
 }
-function wydra() { const p = pozGracza(); rysujWydre(c, p.x, p.y, S.kier, t, S.tryb === 'lad' && Math.abs(vx) > 5, katWedki()); }
+function wydra() { const p = pozGracza(); if (S.kompan) { const l = S.tryb === 'lodz', x = l ? S.x - S.kier * 30 : ogr(komX, ...zakres(S.wyspa)); rysujKompana(c, S.kompan, x, l ? p.y : grunt(x), S.kier, t, !l && Math.abs(vx) > 5); } rysujWydre(c, p.x, p.y, S.kier, t, S.tryb === 'lad' && Math.abs(vx) > 5, katWedki()); }
 function splawik() {
   const p = czubek(), fx = WEDKI[S.wedka].fx; let x, y, gl = 0;
   if (fx) for (let i = 0; i < (spokojnie ? 2 : 6); i++) { const u = (t * .7 + i / 6) % 1, a = i * 2.4 + t; c.globalAlpha = 1 - u; const q = fx === 'ogien' ? [p.x + Math.sin(a * 3) * 5, p.y - u * 34] : fx === 'lod' ? [p.x + Math.sin(a) * 14, p.y + u * 36] : [p.x + Math.cos(a) * 24 * u, p.y + Math.sin(a) * 24 * u]; owal(c, q[0], q[1], 3.4 * (1 - u) + .8, 3.4 * (1 - u) + .8, barwa(fx === 'tecza' ? 'tecza' : WEDKI[S.wedka].k, i * 60)); } c.globalAlpha = 1;
@@ -397,7 +426,7 @@ function drzewo(typ, x, y, cn) {
 function wskaznik() {
   const s = Math.min(W - 32, 640), h = 46, x = (W - s) / 2, y = H - Math.max(118, H * .2), rz = RZADKOSCI[R.f.r], wx = v => x + v * s;
   prost(c, x - 12, y - 46, s + 24, h + 104, 18, '#10333af2');
-  c.font = '800 19px "Baloo 2","Arial Black",sans-serif'; c.textAlign = 'left'; c.fillStyle = rz.k; c.fillText(rz.n, x, y - 17);
+  c.font = '800 19px "Baloo 2","Arial Black",sans-serif'; c.textAlign = 'left'; c.fillStyle = rz.k; c.fillText(R.boss ? R.f.n + ', faza ' + R.faza + ' z 3' : rz.n, x, y - 17);
   c.textAlign = 'right'; c.fillStyle = '#fff'; c.fillText(Math.round(ogr(R.ps, 0, 1) * 100) + '%', x + s, y - 17);
   c.save(); c.beginPath(); c.roundRect(x, y, s, h, 12); c.clip(); c.fillStyle = '#fff1d2'; c.fillRect(x, y, s, h);
   const l = wx(R.pole - R.szer / 2), d = R.szer * s; c.fillStyle = R.w_polu ? '#37c98b' : '#ff6a4d'; c.fillRect(l, y, d, h); c.fillStyle = '#ffffff55'; c.fillRect(l, y, d, 8); c.restore();
@@ -422,6 +451,7 @@ function hud() {
 }
 const pasekStat = (n, v, m) => `<span>${n}</span><u><s style="width:${ogr(v / m * 100, 3, 100)}%"></s></u>`;
 const guzik = (a, v, tx, dis = false, kl = '') => `<button data-a="${a}" data-v="${v}" class="${kl}" ${dis ? 'disabled' : ''}>${tx}</button>`;
+const nazwaW = i => WEDKI[i].n + (ulep(i) ? ' +' + ulep(i) : '');
 const etykieta = r => `<span class="rz" style="background:${RZADKOSCI[r].k}">${RZADKOSCI[r].n}</span>`;
 const statWedki = w => `<div class="stat">${pasekStat('Szczęście', w.szcz, 5)}${pasekStat('Tempo', w.tempo - .9, 2.1)}${pasekStat('Kontrola', w.kontr + .02, .18)}${pasekStat('Spokój', w.spok, .65)}</div>${opisPas(w)}<small>Udźwig: ${w.kg > 90000 ? 'bez limitu' : waga(w.kg)}</small>`;
 const wolne = () => S.siatka.filter(r => !r.z), suma = l => l.reduce((a, r) => a + r.v, 0);
@@ -436,7 +466,9 @@ const PANELE = {
   sklep: ['Wędki i przynęty', () => `<h3>Wędki. Masz ${S.wedki.length} ze ${WEDKI.length}</h3><div class="siatka">${WEDKI.map((w, i) => [w, i]).sort((a, b) => a[0].cena - b[0].cena).map(([w, i]) => w.gdzie.includes(S.wyspa) ? `<div class="poz ${S.wedki.includes(i) ? 'mam' : ''}"><i class="pr" style="background:${w.fx === 'tecza' ? 'linear-gradient(90deg,#ff6f7f,#ffd24f,#6fe08f,#6fb0ff,#c08fff)' : w.k}"></i><b>${w.n}</b><small>${w.d}</small>${statWedki(w)}<div class="dol">${S.wedki.includes(i) ? guzik('wedka', i, S.wedka === i ? 'W łapie' : 'Weź', S.wedka === i, 'cicho') : guzik('kupwedke', i, kasa(w.cena) + ' monet', S.kasa < w.cena)}</div></div>` : '').join('')}</div><h3>Przynęty</h3><div class="siatka">${Object.entries(PRZYNETY).filter(e => e[1].gdzie <= S.wyspa).map(([k, p]) => `<div class="poz"><b>${p.n}</b><small>${p.d}<br>Masz: ${S.przynety[k] || 0}</small><div class="dol">${guzik('kup1', k, '1 za ' + kasa(p.cena), S.kasa < p.cena)}${guzik('kup10', k, '10 za ' + kasa(p.cena * 10), S.kasa < p.cena * 10)}</div></div>`).join('')}</div>`],
   lodzie: ['Szkutnia', () => `<p>Codziennie dwie inne łodzie limitowane. Oferta zmienia się o północy, a łodzie wracają po kilku dniach.</p><div class="siatka">${LODZIE.map((l, i) => l.lim && !S.lodzie.includes(i) && !dzisLim().includes(i) ? '' : `<div class="poz ${S.lodzie.includes(i) ? 'mam' : ''}"><canvas width="300" height="150" data-lodz="${i}"></canvas><b>${l.n}</b>${l.lim ? '<span class="rz" style="background:#ffc83d">Limitowana</span>' : ''}<small>${l.d}</small><div class="stat">${pasekStat('Prędkość', l.v, 1700)}</div><div class="dol">${S.lodzie.includes(i) ? guzik('lodz', i, S.lodz === i ? 'Przy pomoście' : 'Wybierz', S.lodz === i, 'cicho') : guzik('kuplodz', i, kasa(l.cena) + ' monet', S.kasa < l.cena)}</div></div>`).join('')}</div>`],
   oltarz: ['Kamień run', () => { const r = RUNY[S.runy[S.wedka]]; return `<div class="wiersz"><b>${WEDKI[S.wedka].n}</b><span>${r ? 'Teraz: ' + r.n + ' (' + r.d + ')' : 'Ta wędka nie ma jeszcze runy.'}</span>${guzik('runa', 0, `Wylosuj runę za ${kasa(RUNA_CENA)}`, S.kasa < RUNA_CENA)}<small>Nowa runa zastępuje starą.</small></div><h3>Możliwe runy</h3><div class="siatka">${Object.values(RUNY).map(q => `<div class="poz"><b>${q.n}</b><small>${q.d}<br>Szansa: ${Math.round(q.waga / Object.values(RUNY).reduce((a, z) => a + z.waga, 0) * 100)}%</small></div>`).join('')}</div>`; }],
-  sprzet: ['Sprzęt', () => `<h3>Przynęta</h3><div class="siatka"><div class="poz ${S.przyneta ? '' : 'mam'}"><b>Goły haczyk</b><small>Wolniejsze brania</small><div class="dol">${guzik('przyneta', '', S.przyneta ? 'Wybierz' : 'Na haczyku', !S.przyneta, 'cicho')}</div></div>${Object.keys(PRZYNETY).filter(k => S.przynety[k]).map(k => `<div class="poz ${S.przyneta === k ? 'mam' : ''}"><b>${PRZYNETY[k].n} (${S.przynety[k]})</b><small>${PRZYNETY[k].d}</small><div class="dol">${guzik('przyneta', k, S.przyneta === k ? 'Na haczyku' : 'Wybierz', S.przyneta === k, 'cicho')}</div></div>`).join('')}</div><h3>Wędki</h3><div class="siatka">${[...S.wedki].sort((a, b) => WEDKI[b].szcz - WEDKI[a].szcz).map(i => { const w = WEDKI[i], r = RUNY[S.runy[i]]; return `<div class="poz ${S.wedka === i ? 'mam' : ''}"><b>${w.n}</b>${statWedki(w)}<small>${r ? r.n + ': ' + r.d : 'Bez runy'}</small><div class="dol">${guzik('wedka', i, S.wedka === i ? 'W łapie' : 'Weź', S.wedka === i, 'cicho')}</div></div>`; }).join('')}</div>`],
+  sprzet: ['Sprzęt', () => `<h3>Przynęta</h3><div class="siatka"><div class="poz ${S.przyneta ? '' : 'mam'}"><b>Goły haczyk</b><small>Wolniejsze brania</small><div class="dol">${guzik('przyneta', '', S.przyneta ? 'Wybierz' : 'Na haczyku', !S.przyneta, 'cicho')}</div></div>${Object.keys(PRZYNETY).filter(k => S.przynety[k]).map(k => `<div class="poz ${S.przyneta === k ? 'mam' : ''}"><b>${PRZYNETY[k].n} (${S.przynety[k]})</b><small>${PRZYNETY[k].d}</small><div class="dol">${guzik('przyneta', k, S.przyneta === k ? 'Na haczyku' : 'Wybierz', S.przyneta === k, 'cicho')}</div></div>`).join('')}</div><h3>Wędki</h3><div class="siatka">${[...S.wedki].sort((a, b) => WEDKI[b].szcz - WEDKI[a].szcz).map(i => { const w = WEDKI[i], r = RUNY[S.runy[i]]; return `<div class="poz ${S.wedka === i ? 'mam' : ''}"><b>${nazwaW(i)}</b>${statWedki(w)}<small>${r ? r.n + ': ' + r.d : 'Bez runy'}</small><div class="dol">${guzik('wedka', i, S.wedka === i ? 'W łapie' : 'Weź', S.wedka === i, 'cicho')}${ulep(i) < 10 ? guzik('ulepsz', i, 'Ulepsz: ' + kasa(cenaUlep(i)), S.kasa < cenaUlep(i)) : '<small>Ulepszona do końca</small>'}</div></div>`; }).join('')}</div>`],
+  kompani: ['Kompani i władcy', () => `<p>Kompan chodzi za tobą i dodaje swój pasyw do pasywów wędki.</p><div class="siatka">${Object.entries(KOMPANI).map(([k, q]) => { const m = S.kompani.includes(k); return `<div class="poz ${m ? 'mam' : ''}"><canvas width="300" height="150" data-komp="${k}"></canvas><b>${q.n}</b><small>${q.d}</small>${opisPas({ pas: [q.p] })}<div class="dol">${m ? guzik('kompan', k, S.kompan === k ? 'Odeślij' : 'Zabierz', false, 'cicho') : q.cena ? guzik('kupkompana', k, kasa(q.cena) + ' monet', S.kasa < q.cena) : ''}</div></div>`; }).join('')}</div><h3>Władcy łowisk: ${Object.keys(S.wladcy).length} z ${WLADCY.length}</h3><p>Gdy pod wodą pojawi się wielki cień, zarzuć wędkę obok niego. Walka ma trzy fazy.</p><div class="siatka">${WLADCY.map(w => { const n = S.wladcy[w.z]; return `<div class="poz ${n ? 'mam' : ''}"><canvas width="300" height="150" data-wl="${w.z}" ${n ? '' : 'data-cien="1"'}></canvas><b>${n ? w.n : 'Nieznany władca'}</b><small>${STREFY[w.z].n}${n ? '<br>Pokonany: ' + n : ''}</small></div>`; }).join('')}</div>`],
+  akwarium: ['Akwarium', () => { const z = zysk(), nm = S.akw.reduce((a, q) => a + q.v, 0) * .3, c2 = 500 * Math.pow(4, S.akwM - 4), l = S.siatka.map((q, i) => [q, i]).sort((a, b) => b[0].v - a[0].v).slice(0, 24); return `<canvas id="akwCv" width="1100" height="380"></canvas><div class="pasek"><span>Goście płacą ${kasa(nm)} monet na godzinę, także gdy nie grasz. Kasa mieści 8 godzin.</span><div>${guzik('zbierz', 0, 'Zbierz ' + kasa(z), z < 1)}${S.akwM < 12 ? guzik('miejsce', 0, 'Nowe miejsce: ' + kasa(c2), S.kasa < c2, 'cicho') : ''}</div></div><h3>W środku: ${S.akw.length} z ${S.akwM}</h3><div class="siatka">${S.akw.map((q, i) => `<div class="poz mam"><b>${RYBA[q.f].n}</b>${etykieta(RYBA[q.f].r)}<small>${kasa(q.v * .3)} monet na godzinę</small><div class="dol">${guzik('wyjmij', i, 'Wyjmij', false, 'cicho')}</div></div>`).join('') || '<p>Pusto. Wpuść coś z siatki.</p>'}</div><h3>Z siatki</h3><div class="siatka">${l.map(([q, i]) => `<div class="poz"><canvas width="300" height="150" data-ryba="${q.f}" data-mut="${q.m || ''}"></canvas><b>${RYBA[q.f].n}</b><small>${kasa(q.v)} monet</small><div class="dol">${guzik('wpusc', i, 'Wpuść', S.akw.length >= S.akwM)}</div></div>`).join('') || '<p>Siatka jest pusta.</p>'}</div>`; }],
   atlas: ['Atlas ryb', () => `<p>Odkryte gatunki: ${Object.keys(S.atlas).length} z ${RYBY.length}. Za komplet dostaniesz wędkę ${WEDKI[8].n}.</p>` + STREFY.map((s, z) => { const l = RYBY.filter(r => r.z === z); return `<h3>${s.n}: ${l.filter(r => S.atlas[r.id]).length} z ${l.length}</h3><div class="siatka">${l.map(r => { const a = S.atlas[r.id]; return `<div class="poz"><canvas width="300" height="150" data-ryba="${r.id}" ${a ? '' : 'data-cien="1"'}></canvas><b>${a ? r.n : 'Nieznana'}</b>${etykieta(r.r)}<small>${r.w ? 'Bierze ' + WARUNKI[r.w] : 'Bierze zawsze'}${a ? `<br>Złowione: ${a.n}, rekord ${waga(a.w)}` : ''}</small></div>`; }).join('')}</div>`; }).join('')],
   zlecenia: ['Zlecenia', () => (() => { const q = krokFab(); if (!q) return '<div class="wiersz"><b>Fabuła ukończona. Kapitan ci salutuje.</b></div>'; const n = stanFab(q); return `<h3>Fabuła, rozdział ${S.fab.i + 1} z ${FABULA.length}</h3><div class="wiersz fab"><b>${q.n}</b><span>${q.kto}: „${q.tx}”</span><span>${opisFab(q)}: ${n} z ${q.cel}</span><div class="post"><s style="width:${n / q.cel * 100}%"></s></div><div class="pasek"><span>Nagroda: ${kasa(q.nag)} monet${q.w ? ' i wędka ' + WEDKI[q.w].n : ''}</span>${n >= q.cel ? guzik('rozdzial', 0, 'Odbierz') : ''}</div></div>`; })() + '<h3>Zlecenia</h3>' + S.zlecenia.map((q, i) => `<div class="wiersz"><b>${opisZlec(q)}</b><div class="post"><s style="width:${q.ile / q.cel * 100}%"></s></div><div class="pasek"><span>${q.t === 'kg' ? waga(q.ile) + ' z ' + waga(q.cel) : q.ile + ' z ' + q.cel}. Nagroda: ${kasa(q.nag)} monet</span>${q.ile >= q.cel ? guzik('odbierz', i, 'Odbierz') : guzik('wymien', i, 'Wymień', false, 'cicho')}</div></div>`).join('')],
   wyprawy: ['Wyprawy po wędki', () => WYPRAWY.map((w, i) => { const q = stanWyp(w), wd = WEDKI[w.w], pr = `<i class="pr" style="background:${wd.fx === 'tecza' ? 'linear-gradient(90deg,#ff6f7f,#ffd24f,#6fe08f,#6fb0ff,#c08fff)' : wd.k}"></i>`;
@@ -455,13 +487,23 @@ function otworz(n) {
 function maluj(gora) {
   const p = PANELE[panel], y = $('pTresc').scrollTop; $('pTyt').textContent = p[0]; $('pTresc').innerHTML = p[1](); $('pTresc').scrollTop = gora ? 0 : y;
   for (const e of $('pTresc').querySelectorAll('canvas')) { const k = e.getContext('2d');
-    if (e.dataset.ryba) { const f = RYBA[e.dataset.ryba], s = STREFY[f.z]; tlo(k, 300, 150, s, e.dataset.cien); rysujRybe(k, f, 150, 78, 150, 1, { mut: e.dataset.mut, cien: e.dataset.cien && '#0b2a30' }); }
+    if (e.id === 'akwCv') continue;
+    if (e.dataset.komp) { tlo(k, 300, 150, STREFY[0]); k.fillStyle = '#6fae5c'; k.fillRect(0, 122, 300, 28); k.save(); k.translate(142, e.dataset.komp === 'iskra' ? 176 : 126); k.scale(2.7, 2.7); rysujKompana(k, e.dataset.komp, 0, 0, 1, 1); k.restore(); }
+    else if (e.dataset.wl) { const f = WLADCY[e.dataset.wl]; tlo(k, 300, 150, STREFY[f.z], e.dataset.cien); rysujRybe(k, f, 150, 78, 190, 1, { cien: e.dataset.cien && '#0b2a30' }); }
+    else if (e.dataset.ryba) { const f = RYBA[e.dataset.ryba], s = STREFY[f.z]; tlo(k, 300, 150, s, e.dataset.cien); rysujRybe(k, f, 150, 78, 150, 1, { mut: e.dataset.mut, cien: e.dataset.cien && '#0b2a30' }); }
     else { k.fillStyle = '#8fd0d4'; k.fillRect(0, 0, 300, 150); k.save(); k.translate(150, 116); k.scale(.95, .95); rysujLodz(k, +e.dataset.lodz, 0, 0, 1, 1, false); rysujLodz(k, +e.dataset.lodz, 0, 0, 1, 1, true); k.restore(); k.fillStyle = '#2f9c9a'; k.fillRect(0, 122, 300, 30); } }
 }
 function tlo(k, w, h, s, szare) { const g = k.createLinearGradient(0, 0, 0, h); g.addColorStop(0, szare ? '#5e8a8c' : s.woda[0]); g.addColorStop(1, szare ? '#3c6166' : s.woda[1]); k.fillStyle = g; k.fillRect(0, 0, w, h); }
 function zamknij() { if (!panel) return; panel = null; $('panel').hidden = true; if (wroc && wroc.blur) wroc.blur(); zapisz(); hud(); }
 function plac(n) { if (S.kasa < n) return false; S.kasa -= n; dz('kasa'); return true; }
 const AKCJE = {
+  ulepsz: i => { i = +i; if (!S.wedki.includes(i) || ulep(i) >= 10 || !plac(cenaUlep(i))) return; S.ulep[i] = ulep(i) + 1; toast(nazwaW(i) + '!', 'dobrze'); },
+  kompan: k => { if (S.kompani.includes(k)) S.kompan = S.kompan === k ? null : k; },
+  kupkompana: k => { const q = Object.hasOwn(KOMPANI, k) && KOMPANI[k]; if (!q || !q.cena || S.kompani.includes(k) || !plac(q.cena)) return; S.kompani.push(k); S.kompan = k; toast(q.n + ' idzie z tobą!', 'dobrze'); osiagniecia(); },
+  zbierz: () => { const z = zysk(); if (z < 1) return; S.akwT = Date.now(); S.kasa += z; S.zarobek += z; dz('kasa'); toast('Z akwarium: ' + kasa(z) + ' monet.', 'dobrze'); },
+  miejsce: () => { if (S.akwM < 12 && plac(500 * Math.pow(4, S.akwM - 4))) S.akwM++; },
+  wpusc: i => { const q = S.siatka[i]; if (!q || S.akw.length >= S.akwM) return; AKCJE.zbierz(); S.akwT = Date.now(); S.siatka.splice(i, 1); S.akw.push({ ...q, z: false }); },
+  wyjmij: i => { const q = S.akw[i]; if (!q) return; AKCJE.zbierz(); S.akwT = Date.now(); S.akw.splice(i, 1); S.siatka.push(q); },
   krok: i => { const w = WYPRAWY[i], q = w && stanWyp(w); if (!q || q.k >= w.kroki.length || ileWyp(w, q) < w.kroki[q.k].cel) return; const k = w.kroki[q.k]; if (k.t === 'daj' && !plac(k.cel)) return; q.k++; q.ile = 0; dz('zdobycz', 3); dodajXp(80 * (w.po + 1)); if (k.otw) toast('Odkryte tajne miejsce: ' + STREFY[k.otw].n + '! Szukaj na mapie.', 'dobrze'); if (q.k >= w.kroki.length) { dajWedke(w.w); osiagniecia(); } },
   rozdzial: () => { const q = krokFab(); if (!q || stanFab(q) < q.cel) return; S.kasa += q.nag; dodajXp(60 * (S.fab.i + 1)); if (q.w) dajWedke(q.w); S.fab = { i: S.fab.i + 1, ile: 0 }; dz('zdobycz', 3); toast('Rozdział ukończony: ' + kasa(q.nag) + ' monet.', 'dobrze'); osiagniecia(); },
   podroz: i => { i = +i; if (!WYSPY[i] || (i < TAJNE ? i > S.dalej : !otwarte(i))) return; S.tryb = 'lad'; S.wyspa = i; S.x = WYSPY[i].p1 - 30; S.lodzX = WYSPY[i].p1 + 60; S.kier = 1; vx = 0; kam = S.x; cienie.length = 0; ostStrefa = strefa(S.x); zamknij(); return true; },
@@ -484,7 +526,7 @@ const AKCJE = {
 };
 function sprzedane(v) { S.kasa += v; S.zarobek += v; dz('kasa'); toast('Sprzedano za ' + kasa(v) + ' monet.', 'dobrze'); if (S.samouczek < 3) S.samouczek = 3; }
 function kupPrz(k, n) { if (Object.hasOwn(PRZYNETY, k) && plac(PRZYNETY[k].cena * n)) { S.przynety[k] = (S.przynety[k] || 0) + n; if (!S.przyneta) S.przyneta = k; } }
-function poWczytaniu() { while (S.zlecenia.length < 3) S.zlecenia.push(noweZlecenie()); kam = S.x; ostStrefa = strefa(S.x); vx = 0; if (!gra && innerWidth > 760) kam -= 215; cienie.length = 0; lawica = butelka = null; passa = licznik = 0; R = { st: 'spokoj' }; }
+function poWczytaniu() { while (S.zlecenia.length < 3) S.zlecenia.push(noweZlecenie()); kam = S.x; ostStrefa = strefa(S.x); vx = 0; if (!gra && innerWidth > 760) kam -= 215; cienie.length = 0; lawica = butelka = wladca = null; komX = S.x; if (!S.akwT) S.akwT = Date.now(); passa = licznik = 0; R = { st: 'spokoj' }; }
 
 $('pTresc').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return; dz('klik'); const { a, v } = b.dataset; if (!AKCJE[a](v)) { maluj(); const q = [...$('pTresc').querySelectorAll('button')].find(z => z.dataset.a === a && z.dataset.v === v && !z.disabled); (q || $('pX')).focus({ preventScroll: true }); } hud(); zapisz(); });
 $('pX').onclick = zamknij; $('panel').addEventListener('click', e => { if (e.target === $('panel')) zamknij(); });
@@ -492,7 +534,7 @@ $('cel').onclick = () => { dz('klik'); otworz($('cel').dataset.panel); };
 document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { dz('klik'); otworz(b.dataset.panel); if (!panel) b.blur(); } });
 $('zOk').onclick = schowajZdobycz; $('zdobycz').addEventListener('click', e => { if (e.target === $('zdobycz')) schowajZdobycz(); });
 $('bE').onclick = () => { $('bE').blur(); uzyj(); };
-$('start').onclick = () => { audio(); gra = true; $('tytul').hidden = true; $('hud').hidden = false; $('dotyk').hidden = !dotyk; $('start').blur(); dz('klik'); R = { st: 'spokoj', blok: t + .3 }; hud(); };
+$('start').onclick = () => { audio(); gra = true; $('tytul').hidden = true; $('hud').hidden = false; $('dotyk').hidden = !dotyk; $('start').blur(); dz('klik'); R = { st: 'spokoj', blok: t + .3 }; codzienny(); hud(); };
 
 let dotyk = matchMedia('(pointer:coarse)').matches;
 cv.addEventListener('pointerdown', e => { if (e.button) return; if (e.pointerType === 'touch' && !dotyk) { dotyk = true; $('dotyk').hidden = !gra; } e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch { /* wskaźnik już puszczony */ } wcisnij(); });
@@ -513,10 +555,26 @@ addEventListener('blur', () => { klaw.l = klaw.p = false; if (R.st === 'laduj') 
 addEventListener('pagehide', () => { if (gra) zapisz(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && gra) zapisz(); if (A) document.hidden ? A.suspend() : A.resume(); });
 addEventListener('resize', rozmiar);
 
+function akwObraz() {
+  const e = $('akwCv'); if (!e) return; const k = e.getContext('2d'); tlo(k, 1100, 380, STREFY[1]);
+  k.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { k.globalAlpha = .07; k.beginPath(); k.moveTo(i * 240, 0); k.lineTo(i * 240 + 70, 0); k.lineTo(i * 240 - 70, 380); k.lineTo(i * 240 - 190, 380); k.fill(); } k.globalAlpha = 1;
+  k.fillStyle = '#f0c9a0'; k.beginPath(); k.moveTo(0, 380); for (let x = 0; x <= 1100; x += 20) k.lineTo(x, 338 + Math.sin(x * .012) * 11); k.lineTo(1100, 380); k.fill(); k.lineCap = 'round';
+  for (let i = 0; i < 16; i++) { const x = 25 + i * 70, q = Math.sin(t * 1.3 + i) * 9; k.strokeStyle = ['#3f8a5a', '#2c7058', '#ff7d66'][i % 3]; k.lineWidth = 9; k.beginPath(); k.moveTo(x, 346); k.quadraticCurveTo(x - q, 300, x + q, 264 - i * 17 % 40); k.stroke(); }
+  prost(k, 830, 286, 88, 58, 6, '#a4683a'); prost(k, 826, 270, 96, 26, 10, '#c98951'); prost(k, 866, 284, 16, 20, 3, '#ffc83d');
+  S.akw.forEach((q, i) => { const f = RYBA[q.f], a = t * (.25 + i % 4 * .06) + i * 2.1; rysujRybe(k, f, 550 + Math.sin(a) * (380 - i * 12), 60 + (i * 67) % 210 + Math.sin(t + i) * 10, q.o ? 150 : 108, t + i, { mut: q.m, lustro: Math.cos(a) < 0 }); });
+  for (let i = 0; i < 14; i++) { const u = (t * .16 + i * .19) % 1; k.globalAlpha = .5 * (1 - u); k.strokeStyle = '#fff'; k.lineWidth = 2; k.beginPath(); k.arc(120 + (i % 3) * 370 + Math.sin(t * 2 + i) * 9, 340 - u * 330, 3 + i % 4 * 2, 0, 7); k.stroke(); } k.globalAlpha = 1;
+}
+// Prezent raz na dzień kalendarzowy; seria rośnie, gdy grasz dzień po dniu
+function codzienny() {
+  const nz = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), d = new Date(), dzis = nz(d); if (S.dzien === dzis) return;
+  d.setDate(d.getDate() - 1); S.seriaD = S.dzien === nz(d) ? S.seriaD + 1 : 1; S.dzien = dzis; const v = Math.round(STREFY[S.dalej].baza * 8 * Math.min(7, S.seriaD)); S.kasa += v; S.przynety.robak = (S.przynety.robak || 0) + 5; if (!S.przyneta) S.przyneta = 'robak';
+  toast('Prezent dnia ' + S.seriaD + ': ' + kasa(v) + ' monet i 5 robaków!', 'dobrze'); zapisz();
+}
 let ost = 0, hudT = 0;
 function klatka(ms) {
   requestAnimationFrame(klatka); const dt = Math.min(.05, (ms - ost) / 1000 || 0); ost = ms; t += dt;
   if (!panel && R.st !== 'pokaz') krok(dt); muzyka(t); rysuj();
+  if (panel === 'akwarium') akwObraz();
   if (R.st === 'pokaz') { const k = $('zRyba').getContext('2d'), s = STREFY[R.f.z]; tlo(k, 840, 440, s); for (let i = 0; i < 12; i++) { k.save(); k.translate(420, 220); k.rotate(i * .5236 + (spokojnie ? 0 : t * .12)); k.globalAlpha = .16; wielokat(k, [[0, 0], [600, -62], [600, 62]], RZADKOSCI[R.f.r].k); k.restore(); } rysujRybe(k, R.f, 420, 225, 440, t * .6, { mut: R.mut }); }
   if (gra && (hudT -= dt) <= 0 || R.st !== ostHud) { hudT = .15; ostHud = R.st; hud(); }
 }
@@ -527,5 +585,5 @@ function start(d) {
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ S })); if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 
 // Do testów w konsoli
-window.SPLAWIK = { get S() { return S; }, get R() { return R; }, krok: d => { t += d; krok(d); }, wcisnij, pusc, schowajZdobycz, otworz, zamknij, oczysc, losujRybe, uzyj, ustaw: (p, l) => { if (p) { pogoda = p; nastPog = 999; } if (l) lawica = l; }, klaw, rysuj };
+window.SPLAWIK = { get S() { return S; }, get R() { return R; }, krok: d => { t += d; krok(d); }, wcisnij, pusc, schowajZdobycz, otworz, zamknij, oczysc, losujRybe, uzyj, wladca: z => { wladca = z ? { x: S.x + z, z: strefa(S.x + z), t: 100 } : wladca; return wladca; }, ustaw: (p, l) => { if (p) { pogoda = p; nastPog = 999; } if (l) lawica = l; }, klaw, rysuj };
 }

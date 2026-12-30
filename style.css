@@ -104,3 +104,6 @@ textarea{width:100%;font:14px/1.4 monospace;padding:10px;border-radius:10px;bord
 .nagr{display:grid!important;gap:2px!important;flex:1}
 @media(max-width:760px){#cel{top:204px;left:8px;width:210px;padding:6px 10px}#toasty{top:290px}}
 @media(max-height:560px){#cel{top:104px}}
+nav{max-width:440px}
+#akwCv{width:100%;border-radius:14px;display:block}
+@media(max-width:760px){nav{max-width:none}#cel{top:256px}#toasty{top:340px}nav button{padding:4px 8px}}
