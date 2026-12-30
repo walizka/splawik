@@ -101,14 +101,19 @@ const OZDOBY = {
   czaszka(c, r, k) { for (const o of [-.8, .8]) { c.save(); c.rotate(o); prost(c, -r * .13, -r * 1.2, r * .26, r * 2.3, 2, '#d8c8a8'); c.restore(); } owal(c, 0, -r * .3, r * .78, r * .72, '#fff6e2'); prost(c, -r * .42, r * .1, r * .84, r * .42, 2, '#fff6e2'); for (const d of [-1, 1]) owal(c, d * r * .3, -r * .25, r * .2, r * .24, '#26201c'); wielokat(c, [[-r * .1, r * .1], [r * .1, r * .1], [0, -r * .06]], '#26201c'); prost(c, -r * .82, -r * .78, r * 1.64, r * .24, 2, k); },
   bocian(c, r, k, t) { c.lineCap = 'round'; lamana(c, [[0, r * .8], [-r * .2, 0], [0, -r * .6]], '#ffffff', r * .32); owal(c, 0, -r * .8, r * .38, r * .34, '#fff'); const o = Math.max(0, Math.sin(t * 9)) * .12; wielokat(c, [[r * .2, -r * .95], [r * 1.5, -r * (.8 + o)], [r * .2, -r * .75]], '#ff5a2f'); wielokat(c, [[r * .2, -r * .8], [r * 1.4, -r * (.72 - o)], [r * .2, -r * .62]], '#e0401f'); owal(c, r * .1, -r * .86, r * .08, r * .08, '#1a1412'); owal(c, -r * .3, r * .6, r * .4, r * .24, '#26303c', .6); },
   koniczyna(c, r, k) { for (let i = 0; i < 4; i++) { c.save(); c.translate(0, -r * .3); c.rotate(i * 1.571 + .785); serce(c, 0, -r * .62, r * .44, i % 2 ? '#4fb86a' : '#6fd08a'); c.restore(); } owal(c, 0, -r * .3, r * .12, r * .12, '#ffe07a'); },
-  // Wachlarz brylantowych ostrzy, korona i wielki szlifowany kamień
+  // Skrzydła z brylantów, korona i wielki szlifowany kamień
   krolowa(c, r, k, t) {
-    const m = c.globalAlpha, o = 1 + Math.sin(t * 1.4) * .07;
+    const m = c.globalAlpha;
     for (let i = 4; i > 0; i--) { c.globalAlpha = m * .1; owal(c, 0, -r * .7, r * (.8 + i * .45), r * (.8 + i * .45), i % 2 ? '#ffcf5a' : '#fff6d8'); }
-    for (let i = 0; i < 9; i++) {
-      const j = i - 4, h = r * (2.5 - Math.abs(j) * .2), w = r * .2; c.save(); c.translate(0, -r * .2); c.rotate(j * .34 * o); c.globalAlpha = m * .92;
-      wielokat(c, [[0, 0], [-w, -h * .72], [0, -h]], i % 2 ? '#ffe9a8' : '#ffffff'); wielokat(c, [[0, 0], [w, -h * .72], [0, -h]], i % 2 ? '#e0a21d' : '#b9d3e6'); wielokat(c, [[0, -h * .5], [-w * .5, -h * .7], [0, -h * .86], [w * .5, -h * .7]], i % 2 ? '#e8203f' : '#f3fbff');
-      c.globalAlpha = m * Math.max(0, Math.sin(t * 3 - i * .7)); gwiazda(c, 0, -h, r * .26, '#ffffff', t, 4, .3); c.restore();
+    // Skrzydła: po pięć szlifowanych kryształów z każdej strony, machają powoli
+    for (const d of [-1, 1]) {
+      c.save(); c.scale(d, 1); c.translate(r * .55, r * .1); c.rotate(Math.sin(t * 2.2) * .16);
+      for (let i = 4; i >= 0; i--) {
+        const h = r * (2.15 - i * .27), w = r * .24, z = i % 2; c.save(); c.rotate(.62 + i * .36); c.globalAlpha = m * .95;
+        wielokat(c, [[0, 0], [-w, -h * .6], [0, -h]], z ? '#ffe9a8' : '#ffffff'); wielokat(c, [[0, 0], [w, -h * .6], [0, -h]], z ? '#e0a21d' : '#b9d3e6'); wielokat(c, [[0, -h * .4], [-w * .5, -h * .6], [0, -h * .8], [w * .5, -h * .6]], z ? '#e8203f' : '#f3fbff');
+        c.globalAlpha = m * Math.max(0, Math.sin(t * 3 - i * .9)); gwiazda(c, 0, -h, r * .24, '#ffffff', t, 4, .3); c.restore();
+      }
+      c.restore();
     }
     c.globalAlpha = m; wielokat(c, [[-r * .85, r * .55], [-r * 1.05, -r * .35], [-r * .5, 0], [0, -r * .5], [r * .5, 0], [r * 1.05, -r * .35], [r * .85, r * .55]], '#a87312'); wielokat(c, [[-r * .74, r * .45], [-r * .92, -r * .16], [-r * .46, r * .14], [0, -r * .3], [r * .46, r * .14], [r * .92, -r * .16], [r * .74, r * .45]], '#ffcf5a');
     for (const d of [-1, 1]) owal(c, d * r * 1.05, -r * .42, r * .16, r * .16, '#e8203f'); for (const d of [-.5, 0, .5]) owal(c, d * r, r * .36, r * .1, r * .1, '#e8203f');
