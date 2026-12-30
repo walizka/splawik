@@ -7,7 +7,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Teksty w grze i odpowiedzi dla właściciela: po polsku, krótko i prosto.
 - Właściciel woli widowiskowe pasywy z efektami niż suche bonusy do statystyk, chce szybkich zmian i krótkich raportów.
 - Lepsza ryba osłabia Spokój wędki, nigdy Kontroli (szerokości pola).
-- Bestie i władcy mają być trudni i brać rzadko (10% za pierwszym razem): ustawienia są w `BESTIA` i `WLADCA` w `gra.js`. Każda bestia jest warta tyle samo na każdym łowisku (`BESTIA_CENA`).
+- Bestie i władcy mają być trudni i brać rzadko (w 10% rzutów, w pozostałych biorą obok nich zwykłe ryby): ustawienia są w `BESTIA` i `WLADCA` w `gra.js`. Każda bestia jest warta tyle samo na każdym łowisku (`BESTIA_CENA`).
 - Bestię albo władcę może złowić tylko jedna osoba: `wygrana()` pyta serwer (`upoluj()` w `serwer/swiat.php`), zgoda czeka w `kontrola.upol`, a u reszty sztuka znika (`zlapane` w odpowiedzi `stan`).
 - Własne mutacje mają tylko dobre wędki.
 - Mocne pasywy (pokazy, duże Turbo) tylko na drogich wędkach (od ok. 400 tys.) albo z trudnych wypraw i bestii, nigdy na tanich.
