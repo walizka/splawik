@@ -82,6 +82,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
             $s = tekst($d['tekst'] ?? '', 200); $n = tekst($d['nadawca'] ?? '', 24) ?: 'Admin'; $sek = (int)liczba($d['sekundy'] ?? 5, 1, 60, 5); if ($s === '') blad('Wpisz treść wiadomości.');
             $do = ($d['kto'] ?? '') === 'jeden' ? (int)liczba($d['gracz'] ?? 0, 0, 1e12, 0) : null; if ($do !== null && !wiersz('SELECT id FROM gracze WHERE id = ?', [$do])) blad('Wybierz gracza.');
             pytaj('INSERT INTO wiadomosci (gracz, do_kogo, nadawca, tekst, sekundy, czas) VALUES (NULL, ?, ?, ?, ?, ?)', [$do, $n, $s, $sek, microtime(true)]); ustaw('nadawca', $n); ustaw('admin_s', $sek); dziennik("Wiadomość od $n: $s"); return [];
+        case 'wczytajZapis': // zastępuje postęp gracza kodem zapisu z gry bez konta
+            $g = wiersz('SELECT id, nick, zapis FROM gracze WHERE id = ?', [(int)liczba($d['gracz'] ?? 0, 0, 1e12, 0)]); if (!$g) blad('Nie ma takiego gracza.');
+            $s = base64_decode(preg_replace('/\s+/', '', is_string($d['kod'] ?? null) ? $d['kod'] : ''), true); $o = $s === false ? null : json_decode($s); $z = $s === false ? null : json_decode($s, true);
+            if (!is_object($o) || !is_array($z['wedki'] ?? null) || !$z['wedki']) blad('Ten kod jest niepoprawny. Skopiuj go w całości.'); if (strlen($s) > ZAPIS_MAX) blad('Zapis jest za duży.');
+            $o->prez = []; $s = json_encode($o, JSON_UNESCAPED_UNICODE);
+            razem(function () use ($g, $z, $s) { pytaj('UPDATE gracze SET zapis = ?, kontrola = ?, poziom = ?, kasa = ? WHERE id = ?', [$s, '{}', (int)liczba($z['poz'] ?? 1, 1, 999, 1), liczba($z['kasa'] ?? 0, 0, 1e12, 0), $g['id']]); pytaj('DELETE FROM sesje WHERE gracz = ?', [$g['id']]); });
+            dziennik('Wczytano postęp dla: ' . $g['nick']); return ['info' => 'Postęp wczytany dla: ' . $g['nick'] . '. Niech zaloguje się jeszcze raz.'];
         case 'aktualizuj':
             try { wczytajAktualizacje(); return aktualizuj(!empty($d['sprawdz'])); }
             catch (Blad $e) { throw $e; } catch (Throwable $e) { error_log((string)$e); blad('PHP ' . PHP_VERSION . ': ' . $e->getMessage() . ' (' . basename($e->getFile()) . ', linia ' . $e->getLine() . ')', 500); }
@@ -146,6 +153,7 @@ const f = document.getElementById('log'); if (f) f.onsubmit = async e => { e.pre
   <label>Treść<textarea id="wTekst" maxlength="200" rows="3"></textarea></label><button id="wWyslij">Wyślij</button>
   <h2 style="margin-top:18px">Czat graczy</h2><div class="rzad"><label>Kto może pisać<select id="cKto"><option value="nikt">Nikt, tylko admin</option><option value="wybrani">Wybrani gracze</option><option value="wszyscy">Wszyscy</option></select></label><label>Znika po (sekundy)<input id="cSek" type="number" min="1" max="60"></label></div><button id="cZapisz">Zapisz czat</button></section>
 <section class="szer"><h2>Gracze</h2><label>Szukaj<input id="szukaj" type="search"></label><div class="tab"><table><thead><tr><th>Nick</th><th>Poziom</th><th>Monety</th><th>Łowisko</th><th>Czekające prezenty</th><th></th></tr></thead><tbody id="gracze"></tbody></table></div></section>
+<section><h2>Wczytaj postęp graczowi</h2><p>Wklej kod zapisu z gry bez konta. Obecny postęp tego gracza zostanie zastąpiony.</p><label>Gracz<select id="zGracz" class="gracze"></select></label><label>Kod zapisu<textarea id="zKod" rows="3" spellcheck="false"></textarea></label><button id="zWczytaj">Wczytaj postęp</button></section>
 <section><h2>Aktualizacja gry</h2><p id="aInfo" role="status">Pobiera najnowszą wersję z GitHuba. Konta i postęp graczy zostają.</p><button class="c" id="aSprawdz">Sprawdź</button> <button id="aStart">Zaktualizuj do najnowszej</button></section>
 <section><h2>Dziennik</h2><ul id="dziennik"></ul></section>
 <section><h2>Zmień hasło admina</h2><form id="zmiana"><label>Stare hasło<input type="password" name="stare" required autocomplete="current-password"></label><label>Nowe hasło<input type="password" name="nowe" required minlength="8" maxlength="72" autocomplete="new-password"></label><button>Zmień</button></form></section>

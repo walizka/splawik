@@ -73,5 +73,6 @@ async function odswiez() {
   const h = opcje(o.gracze.map(g => [g.id, g.nick + (g.online ? ' (online)' : '')])); if (h !== listaG) { listaG = h; for (const s of document.querySelectorAll('.gracze')) { const v = s.value; s.innerHTML = h; if (v) s.value = v; } }
   if (pierwszy) { pierwszy = false; $('wOd').value = o.ust.nadawca; $('wSek').value = o.ust.admin_s; $('cKto').value = o.ust.czat; $('cSek').value = o.ust.czat_s; }
 }
+$('zWczytaj').onclick = async () => { const kod = $('zKod').value.trim(); if (!kod) { info('Najpierw wklej kod.', true); return; } if (!confirm('Zastąpić cały postęp gracza ' + nazwa('zGracz').replace(' (online)', '') + '? Tego nie da się cofnąć.')) return; if (await wyslij('wczytajZapis', { gracz: +$('zGracz').value, kod })) { $('zKod').value = ''; odswiez(); } };
 odswiez(); setInterval(() => { if (!document.hidden) odswiez(); }, 2500);
 }
