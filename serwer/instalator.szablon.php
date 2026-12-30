@@ -4,12 +4,23 @@
 declare(strict_types=1);
 ini_set('display_errors', '0');
 const PLIKI = '%%PLIKI%%';
-$tu = __DIR__; $bledy = []; $gotowe = false; $usuniety = false; $nadpisac = [];
+$tu = __DIR__; $bledy = []; $gotowe = false; $usuniety = false; $nadpisac = []; $nowsza = false;
 $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $jest = is_file("$tu/serwer/config.php") || is_file("$tu/serwer/dane/splawik.sqlite");
 if (strlen(PLIKI) < 100) $bledy[] = 'To jest pusty szablon, bez gry w środku. Użyj pliku install.php z głównego folderu repo.';
 if (PHP_VERSION_ID < 80100) $bledy[] = 'Potrzebny jest PHP 8.1 albo nowszy. Tutaj działa ' . PHP_VERSION . '.';
 foreach (['mbstring', 'pdo', 'zlib'] as $r) if (!extension_loaded($r)) $bledy[] = "Hosting nie ma włączonego rozszerzenia PHP: $r.";
+if ($jest && !$bledy && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && is_file("$tu/serwer/baza.php")) {
+    // Aktualizacja: podmienia pliki gry, a config.php i konta zostają
+    try {
+        $od = $_SERVER['HTTP_ORIGIN'] ?? ''; if ($od !== '' && preg_replace('~^https?://~', '', $od) !== ($_SERVER['HTTP_HOST'] ?? '')) throw new DomainException('Formularz przyszedł z innej strony.');
+        require "$tu/serwer/baza.php"; ini_set('display_errors', '0'); hamulec('admin:' . ip(), 6, 900); $h = ustawienie('admin_haslo');
+        if (!$h || !password_verify(is_string($_POST['admin'] ?? null) ? $_POST['admin'] : '', $h)) { proba('admin:' . ip()); throw new DomainException('Złe hasło admina.'); }
+        $pliki = json_decode((string)gzdecode((string)base64_decode(PLIKI)), true); if (!is_array($pliki)) throw new DomainException('Plik instalatora wgrał się niecały. Wgraj go jeszcze raz.');
+        foreach ($pliki as $n => $t) { if (!is_dir(dirname("$tu/$n"))) mkdir(dirname("$tu/$n"), 0755, true); if (@file_put_contents("$tu/$n", $t) === false) throw new DomainException("Nie mogę zapisać pliku $n. Sprawdź uprawnienia folderu."); if (function_exists('opcache_invalidate')) @opcache_invalidate("$tu/$n", true); }
+        dziennik('Aktualizacja gry z pliku install.php'); $gotowe = $nowsza = true; $usuniety = @unlink(__FILE__);
+    } catch (DomainException | Blad $x) { $bledy[] = $x->getMessage(); } catch (Throwable $x) { error_log((string)$x); $bledy[] = 'Aktualizacja się nie udała. Sprawdź, czy baza działa.'; }
+}
 $my = extension_loaded('pdo_mysql'); $lite = extension_loaded('pdo_sqlite'); if (!$my && !$lite) $bledy[] = 'Hosting nie obsługuje ani MySQL, ani SQLite (pdo_mysql, pdo_sqlite).';
 if (!is_writable($tu)) $bledy[] = 'PHP nie może zapisywać w tym folderze. Zmień uprawnienia folderu i odśwież stronę.';
 $P = fn(string $k, string $d = '') => is_string($_POST[$k] ?? null) ? trim($_POST[$k]) : $d; $typ = $P('typ', $my ? 'mysql' : 'sqlite');
@@ -41,9 +52,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$jest && !$bledy) {
 header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store'); header('X-Frame-Options: DENY');
 ?><!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Instalacja gry Spławik</title><style>
 *{box-sizing:border-box}body{margin:0;background:#114d57;color:#12343b;font:16px/1.5 system-ui,sans-serif;padding:24px 14px}main{max-width:520px;margin:auto;background:#fff1d2;border-radius:16px;padding:24px}h1{margin:0 0 8px;font-size:26px}label{display:block;font-weight:600;margin:14px 0 4px}input:not([type=radio]):not([type=checkbox]){width:100%;padding:11px;border:2px solid #d8a94f;border-radius:10px;font:inherit;background:#fff}.r{display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0}button{margin-top:20px;width:100%;padding:14px;border:0;border-radius:12px;background:#ff6a4d;color:#2b0d06;font:700 17px system-ui;cursor:pointer}:focus-visible{outline:3px solid #114d57;outline-offset:2px}.zle{background:#ffd9d0;border-radius:10px;padding:10px 14px;margin:12px 0;overflow-wrap:anywhere}small{display:block;color:#4a5f63}a{color:#0b5563;font-weight:600}fieldset{border:0;padding:0;margin:0}body:has(#lite:checked) #mysql{display:none}</style></head><body><main>
-<?php if ($gotowe): ?><h1>Gotowe, gra działa!</h1><p><a href="index.html">Otwórz grę</a></p><p><a href="admin.php">Otwórz panel admina</a> i zaloguj się hasłem, które przed chwilą wpisano.</p>
+<?php if ($gotowe): ?><h1><?= $nowsza ? 'Gra zaktualizowana!' : 'Gotowe, gra działa!' ?></h1><p><a href="index.html">Otwórz grę</a></p><p><a href="admin.php">Otwórz panel admina</a> i zaloguj się hasłem admina.</p>
 <?= $usuniety ? '<p>Plik install.php usunął się sam.</p>' : '<p class="zle">Nie udało się usunąć pliku install.php. Usuń go ręcznie z hostingu.</p>' ?>
-<?php elseif ($jest): ?><h1>Gra jest już zainstalowana</h1><p>Usuń plik install.php z tego folderu. Niczego nie zmieniono.</p><p><a href="index.html">Otwórz grę</a></p>
+<?php elseif ($jest): ?><h1>Gra jest już zainstalowana</h1><p>Możesz ją zaktualizować do wersji z tego pliku. Konta i postęp graczy zostają.</p><?php foreach ($bledy as $b): ?><p class="zle" role="alert"><?= $e($b) ?></p><?php endforeach ?><form method="post"><label for="a">Hasło admina gry</label><input id="a" name="admin" type="password" autocomplete="current-password" required><button>Zaktualizuj</button></form><p><a href="index.html">Otwórz grę</a></p>
 <?php else: ?><h1>Instalacja gry Spławik</h1><p>Wpisz dane bazy i wymyśl hasło admina. Reszta zrobi się sama.</p>
 <?php foreach ($bledy as $b): ?><p class="zle" role="alert"><?= $e($b) ?></p><?php endforeach ?>
 <form method="post" autocomplete="off"><label class="r"><input type="radio" name="typ" value="mysql" <?= $typ === 'mysql' ? 'checked' : '' ?> <?= $my ? '' : 'disabled' ?>> Baza MySQL lub MariaDB</label><label class="r"><input id="lite" type="radio" name="typ" value="sqlite" <?= $typ === 'sqlite' ? 'checked' : '' ?> <?= $lite ? '' : 'disabled' ?>> SQLite: baza w pliku, bez hasła</label>

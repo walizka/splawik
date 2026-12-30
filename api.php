@@ -86,4 +86,4 @@ obsluz(function (array $d): array {
     blad('Nieznane polecenie.', 404);
 });
 
-function mozePisac(array $g): bool { return match (ustawienie('czat', 'nikt')) { 'wszyscy' => true, 'wybrani' => (bool)$g['pisze'], default => false }; }
+function mozePisac(array $g): bool { return match (ustawienie('czat', 'wszyscy')) { 'wszyscy' => true, 'wybrani' => (bool)$g['pisze'], default => false }; }

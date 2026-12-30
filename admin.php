@@ -46,7 +46,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
                     pytaj('SELECT g.*, (SELECT COUNT(*) FROM prezenty p WHERE p.gracz = g.id) AS czeka FROM gracze g ORDER BY widziany DESC, nick LIMIT 1000')->fetchAll()),
                 'eventy' => array_map(fn($q) => ['id' => (int)$q['id'], 'typ' => $q['typ'], 'dane' => json_decode($q['dane'], true), 'zostalo' => (int)($q['koniec'] - $t)], pytaj('SELECT * FROM eventy WHERE koniec > ? ORDER BY id DESC', [$t])->fetchAll()),
                 'dziennik' => pytaj('SELECT czas, opis FROM dziennik ORDER BY id DESC LIMIT 25')->fetchAll(),
-                'ust' => ['czat' => ustawienie('czat', 'nikt'), 'czat_s' => ustawienie('czat_s', 5), 'nadawca' => ustawienie('nadawca', 'Admin'), 'admin_s' => ustawienie('admin_s', 5)]];
+                'ust' => ['czat' => ustawienie('czat', 'wszyscy'), 'czat_s' => ustawienie('czat_s', 5), 'nadawca' => ustawienie('nadawca', 'Admin'), 'admin_s' => ustawienie('admin_s', 5)]];
 
         case 'event':
             $typ = $d['typ'] ?? ''; if (!in_array($typ, TYPY_EVENTOW, true)) blad('Nie ma takiego eventu.');
@@ -68,6 +68,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
             $s = tekst($d['tekst'] ?? '', 200); $n = tekst($d['nadawca'] ?? '', 24) ?: 'Admin'; $sek = (int)liczba($d['sekundy'] ?? 5, 1, 60, 5); if ($s === '') blad('Wpisz treść wiadomości.');
             $do = ($d['kto'] ?? '') === 'jeden' ? (int)liczba($d['gracz'] ?? 0, 0, 1e12, 0) : null; if ($do !== null && !wiersz('SELECT id FROM gracze WHERE id = ?', [$do])) blad('Wybierz gracza.');
             pytaj('INSERT INTO wiadomosci (gracz, do_kogo, nadawca, tekst, sekundy, czas) VALUES (NULL, ?, ?, ?, ?, ?)', [$do, $n, $s, $sek, microtime(true)]); ustaw('nadawca', $n); ustaw('admin_s', $sek); dziennik("Wiadomość od $n: $s"); return [];
+        case 'aktualizuj':
+            require_once __DIR__ . '/serwer/aktualizacja.php'; return aktualizuj(!empty($d['sprawdz']));
         case 'czat':
             $c = $d['czat'] ?? ''; if (!in_array($c, ['nikt', 'wszyscy', 'wybrani'], true)) blad('Nieprawidłowe ustawienie.'); ustaw('czat', $c); ustaw('czat_s', (int)liczba($d['sekundy'] ?? 5, 1, 60, 5)); dziennik('Czat: pisze ' . $c); return [];
 
@@ -129,6 +131,7 @@ const f = document.getElementById('log'); if (f) f.onsubmit = async e => { e.pre
   <label>Treść<textarea id="wTekst" maxlength="200" rows="3"></textarea></label><button id="wWyslij">Wyślij</button>
   <h2 style="margin-top:18px">Czat graczy</h2><div class="rzad"><label>Kto może pisać<select id="cKto"><option value="nikt">Nikt, tylko admin</option><option value="wybrani">Wybrani gracze</option><option value="wszyscy">Wszyscy</option></select></label><label>Znika po (sekundy)<input id="cSek" type="number" min="1" max="60"></label></div><button id="cZapisz">Zapisz czat</button></section>
 <section class="szer"><h2>Gracze</h2><label>Szukaj<input id="szukaj" type="search"></label><div class="tab"><table><thead><tr><th>Nick</th><th>Poziom</th><th>Monety</th><th>Łowisko</th><th>Czekające prezenty</th><th></th></tr></thead><tbody id="gracze"></tbody></table></div></section>
+<section><h2>Aktualizacja gry</h2><p id="aInfo" role="status">Pobiera najnowszą wersję z GitHuba. Konta i postęp graczy zostają.</p><button class="c" id="aSprawdz">Sprawdź</button> <button id="aStart">Zaktualizuj do najnowszej</button></section>
 <section><h2>Dziennik</h2><ul id="dziennik"></ul></section>
 <section><h2>Zmień hasło admina</h2><form id="zmiana"><label>Stare hasło<input type="password" name="stare" required autocomplete="current-password"></label><label>Nowe hasło<input type="password" name="nowe" required minlength="8" maxlength="72" autocomplete="new-password"></label><button>Zmień</button></form></section>
 </main><div id="info" role="status" hidden></div>

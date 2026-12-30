@@ -31,4 +31,6 @@ Konta i zapisy leżą w `serwer/dane/`. Ten folder nie trafia do Gita, więc ró
 3. Otwórz `install.php` w przeglądarce, wpisz nazwę bazy, użytkownika i hasło oraz wymyśl hasło admina.
 4. Instalator zakłada tabele i usuwa się sam.
 
+Zainstalowaną grę zaktualizujesz przyciskiem w panelu admina albo nowym `install.php`.
+
 Po zmianach w grze uruchom `./paczka.sh`, żeby odświeżyć `install.php`.

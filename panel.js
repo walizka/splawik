@@ -73,5 +73,11 @@ async function odswiez() {
   const h = opcje(o.gracze.map(g => [g.id, g.nick + (g.online ? ' (online)' : '')])); if (h !== listaG) { listaG = h; for (const s of document.querySelectorAll('.gracze')) { const v = s.value; s.innerHTML = h; if (v) s.value = v; } }
   if (pierwszy) { pierwszy = false; $('wOd').value = o.ust.nadawca; $('wSek').value = o.ust.admin_s; $('cKto').value = o.ust.czat; $('cSek').value = o.ust.czat_s; }
 }
+async function aktualizacja(sprawdz) {
+  const b = [$('aSprawdz'), $('aStart')]; for (const q of b) q.disabled = true; $('aInfo').textContent = sprawdz ? 'Sprawdzam...' : 'Pobieram nową wersję. Nie zamykaj strony...';
+  const o = await wyslij('aktualizuj', { sprawdz }, true); $('aInfo').textContent = o ? o.info : 'Nie udało się. Gra działa dalej na starej wersji.'; for (const q of b) q.disabled = false;
+  if (o && o.gotowe) { $('aInfo').textContent += ' Odświeżam panel...'; setTimeout(() => location.reload(), 1800); }
+}
+$('aSprawdz').onclick = () => aktualizacja(true); $('aStart').onclick = () => aktualizacja(false);
 odswiez(); setInterval(() => { if (!document.hidden) odswiez(); }, 2500);
 }

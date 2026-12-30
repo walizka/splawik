@@ -163,3 +163,4 @@ body:has(#efekty i) #toasty{top:150px}
 #bCzat{position:fixed;left:12px;bottom:50px}#czat{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;width:min(520px,94vw)}
 #przerwa{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#04122099;padding:20px}#przerwa .karta{height:auto;width:min(440px,100%);padding:22px;display:grid;gap:16px;text-align:center}
 @media(pointer:coarse){#online{bottom:auto;top:auto;bottom:4px}#bCzat{bottom:auto;top:46%}}
+@media(max-width:760px){#bCzat{bottom:auto;top:46%}}

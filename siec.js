@@ -41,7 +41,7 @@ function wiesc(w) {
 async function obieg() {
   const o = await api('stan', { od, stan: SIEC.gra ? SIEC.stan() : { ...SIEC.stan(), st: 'spokoj' } }); if (!dziala) return; bledy = 0;
   SIEC.przyjmij(o.gracze); for (const w of o.wiadomosci) { od = Math.max(od, +w.id); wiesc(w); }
-  $('online').textContent = 'Online: ' + (o.gracze.length + 1); SIEC.czat = o.czat; $('bCzat').hidden = !(o.czat && SIEC.gra && $('czat').hidden); if (!o.czat) $('czat').hidden = true;
+  $('online').textContent = 'Online: ' + (o.gracze.length + 1); SIEC.czat = o.czat; przyciskCzatu(); if (!o.czat) $('czat').hidden = true;
   if (SIEC.gra) { SIEC.eventy(o.eventy); znane = o.prezenty.map(p => p.id); if (o.prezenty.length) { for (const p of o.prezenty) SIEC.dar(p); SIEC.zapisz(); await zapiszNaSerwer(); } }
   if ((brudne || SIEC.losy.length < 6) && performance.now() - ostZapis > 5000) await zapiszNaSerwer();
 }
@@ -56,12 +56,19 @@ async function petla() {
 }
 addEventListener('pagehide', () => { if (dziala && SIEC.gra) { SIEC.zapisz(); zapiszNaSerwer(true).catch(() => {}); } });
 
-function otworzCzat() { if (!SIEC.czat || !SIEC.gra) return; $('czat').hidden = false; $('bCzat').hidden = true; $('czatT').focus(); }
-const zamknijCzat = () => { $('czat').hidden = true; $('czatT').blur(); };
-$('bCzat').onclick = otworzCzat;
+// Przycisk widać zawsze, gdy jest serwer. Kto nie może pisać, dowie się dlaczego.
+let serwer = false;
+function przyciskCzatu() { $('bCzat').hidden = !(serwer && SIEC.gra && $('czat').hidden); }
+function otworzCzat() {
+  if (!SIEC.gra) return; if (!dziala) { SIEC.toast('Zaloguj się na konto, żeby pisać. Odśwież stronę i wpisz nick z hasłem.', 'zle'); return; }
+  if (!SIEC.czat) { SIEC.toast('Admin wyłączył ci pisanie na czacie.', 'zle'); return; }
+  $('czat').hidden = false; $('bCzat').hidden = true; $('czatT').focus(); }
+const zamknijCzat = () => { $('czat').hidden = true; $('czatT').blur(); przyciskCzatu(); };
+$('start').addEventListener('click', () => setTimeout(przyciskCzatu));
+$('bCzat').onclick = () => { $('bCzat').blur(); otworzCzat(); };
 $('czat').onsubmit = async e => { e.preventDefault(); const s = $('czatT').value.trim(); $('czatT').value = ''; zamknijCzat(); if (s) try { await api('czat', { tekst: s }); } catch (b) { SIEC.toast(b.kod ? b.message : 'Nie udało się wysłać.', 'zle'); } };
 $('czatT').addEventListener('keydown', e => { if (e.key === 'Escape') zamknijCzat(); });
-addEventListener('keydown', e => { if (e.key === 'Enter' && dziala && SIEC.czat && SIEC.gra && $('panel').hidden && $('zdobycz').hidden && !e.target.closest('input,button,textarea')) { e.preventDefault(); otworzCzat(); } });
+addEventListener('keydown', e => { if ((e.code === 'KeyT' || e.key === 'Enter') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && serwer && SIEC.gra && $('przerwa').hidden && $('panel').hidden && (e.code === 'KeyT' || $('zdobycz').hidden) && !e.target.closest?.(e.code === 'KeyT' ? 'input,textarea' : 'input,button,textarea')) { e.preventDefault(); otworzCzat(); } });
 
-(async () => { try { const o = await api('ja'); $('konto').hidden = false; if (o.zalogowany) zaloguj(o, o.zapis); } catch { /* brak serwera: gra dla jednej osoby */ } })();
+(async () => { try { const o = await api('ja'); serwer = true; $('konto').hidden = false; if (o.zalogowany) zaloguj(o, o.zapis); } catch { /* brak serwera: gra dla jednej osoby */ } })();
 }

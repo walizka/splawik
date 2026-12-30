@@ -31,6 +31,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Każde nowe źródło monet, ryb, doświadczenia albo rzeczy trzeba dopisać w `zap(...)` i w `kontrola.php`, inaczej uczciwi gracze będą odrzucani.
 - Po każdej zmianie w `dane*.js` uruchom `node serwer/eksport.js` (odświeża `serwer/gra.json`). `./paczka.sh` robi to sam.
 - Baza: SQLite albo MySQL (`serwer/config.php`, poza gitem). Tabele są w `schemat()` w `serwer/baza.php`; SQL musi działać w obu.
+- `serwer/aktualizacja.php`: przycisk w panelu admina pobiera pliki z `main` na GitHubie (repo musi być publiczne). Nowy rodzaj pliku dopisz do `plikGry()`. Wszystko, co trafi na `main`, trafi do graczy po kliknięciu, więc `main` musi zawsze działać.
 - `./paczka.sh` składa całą grę w `install.php` z szablonu `serwer/instalator.szablon.php`. Uruchom go przed każdym commitem, bo gotowy `install.php` jest w repo. Pliki gry dla nowej wersji dopisz do listy w `paczka.sh`.
 - Test kontroli: `SPLAWIK_TEMPO=25` przyspiesza jej zegar, żeby bot mógł grać szybciej. Nigdy nie ustawiaj tego na prawdziwym serwerze.
 
