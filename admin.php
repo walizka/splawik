@@ -1,0 +1,138 @@
+<?php
+// Panel admina Spławika. Pierwsze hasło można ustawić tylko z komputera, na którym działa serwer.
+declare(strict_types=1);
+require_once __DIR__ . '/serwer/baza.php';
+
+function lokalnie(): bool { return in_array(ip(), ['127.0.0.1', '::1'], true) && !isset($_SERVER['HTTP_X_FORWARDED_FOR']) && !isset($_SERVER['HTTP_FORWARDED']) && preg_match('/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/', (string)($_SERVER['HTTP_HOST'] ?? '')); }
+function jestAdmin(): bool { $s = sesja('splawik_admin'); return $s && $s['admin']; }
+function onlineSql(): string { return 'widziany > ' . sprintf('%.3F', microtime(true) - ONLINE_S) . ' AND ban = 0'; }
+
+// Kto dostaje: wszyscy, online, losowi (z online) albo jeden gracz
+function odbiorcy(array $d): array {
+    switch ($d['kto'] ?? '') {
+        case 'wszyscy': return pytaj('SELECT id FROM gracze WHERE ban = 0')->fetchAll(PDO::FETCH_COLUMN);
+        case 'online': return pytaj('SELECT id FROM gracze WHERE ' . onlineSql())->fetchAll(PDO::FETCH_COLUMN);
+        case 'losowi': return pytaj('SELECT id FROM gracze WHERE ' . onlineSql() . ' ORDER BY RANDOM() LIMIT ?', [(int)liczba($d['ilu'] ?? 1, 1, 500, 1)])->fetchAll(PDO::FETCH_COLUMN);
+        case 'jeden': $id = wartosc('SELECT id FROM gracze WHERE id = ?', [(int)liczba($d['gracz'] ?? 0, 0, 1e12, 0)]); return $id === false ? [] : [$id];
+    }
+    return [];
+}
+function czyste(mixed $d): array { // proste pola: liczby, prawda/fałsz i krótkie teksty
+    $w = []; foreach (array_slice(is_array($d) ? $d : [], 0, 12, true) as $k => $v) if (is_string($k) && preg_match('/^[a-z]{1,12}$/', $k)) { if (is_bool($v) || is_int($v)) $w[$k] = $v; elseif (is_float($v)) $w[$k] = $v; elseif (is_string($v)) $w[$k] = tekst($v, 60); } return $w;
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): array {
+    $a = $d['a'] ?? ''; $mam = ustawienie('admin_haslo');
+    if ($a === 'ustawHaslo' || $a === 'zaloguj') {
+        $h = is_string($d['haslo'] ?? null) ? $d['haslo'] : '';
+        if ($a === 'ustawHaslo') {
+            if ($mam) blad('Hasło admina jest już ustawione.', 403); if (!lokalnie()) blad('Pierwsze hasło ustawisz tylko na komputerze z serwerem.', 403);
+            if (strlen($h) < 8 || strlen($h) > 72) blad('Hasło admina musi mieć od 8 do 72 znaków.'); ustaw('admin_haslo', password_hash($h, PASSWORD_DEFAULT)); dziennik('Ustawiono hasło admina');
+        } else {
+            hamulec('admin:' . ip(), 6, 900); if (!$mam || !password_verify($h, $mam)) { proba('admin:' . ip()); blad('Złe hasło.', 401); }
+        }
+        nowaSesja('splawik_admin', null, true, 12 * 3600); return [];
+    }
+    if (!jestAdmin()) blad('Zaloguj się jako admin.', 401);
+    switch ($a) {
+        case 'wyloguj': koniecSesji('splawik_admin'); return [];
+        case 'zmienHaslo':
+            $h = is_string($d['nowe'] ?? null) ? $d['nowe'] : ''; if (!password_verify(is_string($d['stare'] ?? null) ? $d['stare'] : '', $mam)) blad('Stare hasło się nie zgadza.');
+            if (strlen($h) < 8 || strlen($h) > 72) blad('Hasło admina musi mieć od 8 do 72 znaków.'); ustaw('admin_haslo', password_hash($h, PASSWORD_DEFAULT)); pytaj('DELETE FROM sesje WHERE admin = 1'); nowaSesja('splawik_admin', null, true, 12 * 3600); dziennik('Zmieniono hasło admina'); return [];
+
+        case 'stan':
+            $t = microtime(true);
+            return ['gracze' => array_map(function ($g) use ($t) { $s = json_decode((string)$g['stan'], true) ?: []; return ['id' => (int)$g['id'], 'nick' => $g['nick'], 'poziom' => (int)$g['poziom'], 'kasa' => $g['kasa'], 'online' => $g['widziany'] > $t - ONLINE_S && !$g['ban'], 'ban' => (bool)$g['ban'], 'pisze' => (bool)$g['pisze'], 'czeka' => (int)$g['czeka'], 'x' => $s['x'] ?? null]; },
+                    pytaj('SELECT g.*, (SELECT COUNT(*) FROM prezenty p WHERE p.gracz = g.id) AS czeka FROM gracze g ORDER BY widziany DESC, nick LIMIT 1000')->fetchAll()),
+                'eventy' => array_map(fn($q) => ['id' => (int)$q['id'], 'typ' => $q['typ'], 'dane' => json_decode($q['dane'], true), 'zostalo' => (int)($q['koniec'] - $t)], pytaj('SELECT * FROM eventy WHERE koniec > ? ORDER BY id DESC', [$t])->fetchAll()),
+                'dziennik' => pytaj('SELECT czas, opis FROM dziennik ORDER BY id DESC LIMIT 25')->fetchAll(),
+                'ust' => ['czat' => ustawienie('czat', 'nikt'), 'czat_s' => ustawienie('czat_s', 5), 'nadawca' => ustawienie('nadawca', 'Admin'), 'admin_s' => ustawienie('admin_s', 5)]];
+
+        case 'event':
+            $typ = $d['typ'] ?? ''; if (!in_array($typ, TYPY_EVENTOW, true)) blad('Nie ma takiego eventu.');
+            $min = liczba($d['minuty'] ?? 5, .5, 1440, 5); $dane = czyste($d['dane'] ?? []); $opis = tekst($d['opis'] ?? $typ, 120);
+            // Wydarzenie, pogoda i bestia mogą być tylko jedne naraz; mutacje i mnożniki się sumują
+            if (in_array($typ, ['wydarzenie', 'pogoda', 'lowy'], true)) pytaj('DELETE FROM eventy WHERE typ = ?', [$typ]); pytaj('DELETE FROM eventy WHERE koniec < ?', [microtime(true)]);
+            pytaj('INSERT INTO eventy (typ, dane, koniec) VALUES (?, ?, ?)', [$typ, json_encode($dane, JSON_UNESCAPED_UNICODE), microtime(true) + $min * 60]); dziennik("Event: $opis, $min min"); return [];
+        case 'stopEvent': pytaj('DELETE FROM eventy WHERE id = ?', [(int)liczba($d['id'] ?? 0, 0, 1e15, 0)]); dziennik('Zatrzymano event'); return [];
+        case 'stopWszystko': pytaj('DELETE FROM eventy'); dziennik('Zatrzymano wszystkie eventy'); return [];
+
+        case 'prezent':
+            $typ = $d['typ'] ?? ''; if (!in_array($typ, TYPY_PREZENTOW, true)) blad('Nie ma takiego prezentu.');
+            $l = odbiorcy($d); if (!$l) blad('Nie ma komu tego dać. Nikt nie pasuje do wyboru.'); $dane = json_encode(czyste($d['dane'] ?? []), JSON_UNESCAPED_UNICODE);
+            $db = baza(); $db->beginTransaction(); foreach ($l as $id) pytaj('INSERT INTO prezenty (gracz, typ, dane, czas) VALUES (?, ?, ?, ?)', [$id, $typ, $dane, time()]); $db->commit();
+            $kto = count($l) <= 8 ? implode(', ', pytaj('SELECT nick FROM gracze WHERE id IN (' . implode(',', array_map('intval', $l)) . ')')->fetchAll(PDO::FETCH_COLUMN)) : count($l) . ' graczy';
+            dziennik('Prezent: ' . tekst($d['opis'] ?? $typ, 120) . ' dla: ' . $kto); return ['info' => 'Wysłane do: ' . $kto];
+
+        case 'wiadomosc':
+            $s = tekst($d['tekst'] ?? '', 200); $n = tekst($d['nadawca'] ?? '', 24) ?: 'Admin'; $sek = (int)liczba($d['sekundy'] ?? 5, 1, 60, 5); if ($s === '') blad('Wpisz treść wiadomości.');
+            $do = ($d['kto'] ?? '') === 'jeden' ? (int)liczba($d['gracz'] ?? 0, 0, 1e12, 0) : null; if ($do !== null && !wiersz('SELECT id FROM gracze WHERE id = ?', [$do])) blad('Wybierz gracza.');
+            pytaj('INSERT INTO wiadomosci (gracz, do_kogo, nadawca, tekst, sekundy, czas) VALUES (NULL, ?, ?, ?, ?, ?)', [$do, $n, $s, $sek, microtime(true)]); ustaw('nadawca', $n); ustaw('admin_s', $sek); dziennik("Wiadomość od $n: $s"); return [];
+        case 'czat':
+            $c = $d['czat'] ?? ''; if (!in_array($c, ['nikt', 'wszyscy', 'wybrani'], true)) blad('Nieprawidłowe ustawienie.'); ustaw('czat', $c); ustaw('czat_s', (int)liczba($d['sekundy'] ?? 5, 1, 60, 5)); dziennik('Czat: pisze ' . $c); return [];
+
+        case 'gracz':
+            $g = wiersz('SELECT * FROM gracze WHERE id = ?', [(int)liczba($d['id'] ?? 0, 0, 1e12, 0)]); if (!$g) blad('Nie ma takiego gracza.');
+            if (isset($d['ban'])) { pytaj('UPDATE gracze SET ban = ?, widziany = 0 WHERE id = ?', [(int)(bool)$d['ban'], $g['id']]); if ($d['ban']) pytaj('DELETE FROM sesje WHERE gracz = ?', [$g['id']]); dziennik(($d['ban'] ? 'Ban: ' : 'Odbanowano: ') . $g['nick']); }
+            if (isset($d['pisze'])) pytaj('UPDATE gracze SET pisze = ? WHERE id = ?', [(int)(bool)$d['pisze'], $g['id']]);
+            if (isset($d['haslo'])) { $h = is_string($d['haslo']) ? $d['haslo'] : ''; if (strlen($h) < 6 || strlen($h) > 72) blad('Hasło musi mieć od 6 do 72 znaków.'); pytaj('UPDATE gracze SET haslo = ? WHERE id = ?', [password_hash($h, PASSWORD_DEFAULT), $g['id']]); pytaj('DELETE FROM sesje WHERE gracz = ?', [$g['id']]); dziennik('Nowe hasło dla: ' . $g['nick']); }
+            return [];
+    }
+    blad('Nieznane polecenie.', 404);
+});
+
+$los = base64_encode(random_bytes(16)); $jest = jestAdmin(); $ma = (bool)ustawienie('admin_haslo');
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-$los'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"); header('X-Frame-Options: DENY'); header('Cache-Control: no-store'); header('Content-Type: text/html; charset=utf-8');
+?>
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spławik: panel admina</title>
+<style>
+:root{color-scheme:light;--papier:#fff1d2;--jasny:#ffe2ae;--ink:#10333a;--morze:#0f4c55;--koral:#ff6a4d;--zolty:#ffc83d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--morze);color:var(--ink);font:600 16px/1.45 Nunito,"Trebuchet MS",sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;color:#fff}h1{margin:0 auto 0 0;font-size:24px}h2{margin:0 0 10px;font-size:20px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;padding:0 20px 90px;align-items:start}
+section{background:var(--papier);border-radius:14px;padding:16px}.szer{grid-column:1/-1}
+label{display:grid;gap:3px;margin-bottom:10px;font-size:14px}.rzad{display:flex;gap:10px;flex-wrap:wrap}.rzad>label{flex:1 1 120px}
+input,select,textarea{font:inherit;width:100%;min-height:42px;padding:8px 10px;border:2px solid #cfa85f;border-radius:9px;background:#fff;color:var(--ink)}input[type=checkbox]{width:20px;min-height:20px}
+button{font:inherit;font-weight:800;min-height:42px;padding:8px 14px;border:0;border-radius:10px;background:var(--koral);color:#2a0d05;cursor:pointer}button.c{background:var(--jasny);color:var(--ink)}button:hover{filter:brightness(1.06)}
+:focus-visible{outline:3px solid var(--zolty);outline-offset:2px}
+.tab{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:7px 8px;border-top:1px solid #e3c88f;white-space:nowrap}td button{min-height:34px;padding:4px 10px;font-size:14px;margin-right:4px}
+.on{display:inline-block;width:10px;height:10px;border-radius:9px;background:#b9a77f;margin-right:6px}.on.t{background:#2f9d57}
+.ev{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--jasny);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+ul{margin:0;padding:0;list-style:none;font-size:14px;max-height:260px;overflow:auto}li{padding:4px 0;border-top:1px solid #ecd6a6;overflow-wrap:anywhere}
+#info{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#10333a;color:#fff;border-radius:11px;padding:10px 18px;max-width:92vw}#info.zle{background:#a8241c}
+.wejscie{max-width:380px;margin:12vh auto 0}
+</style></head><body>
+<?php if (!$jest): ?>
+<main style="display:block"><section class="wejscie"><h2><?= $ma ? 'Panel admina' : 'Ustaw hasło admina' ?></h2>
+<?php if (!$ma && !lokalnie()): ?><p>Hasło admina nie jest jeszcze ustawione. Otwórz tę stronę jako localhost na komputerze, na którym działa serwer.</p>
+<?php else: ?><form id="log"><label>Hasło<input type="password" name="haslo" required minlength="<?= $ma ? 1 : 8 ?>" maxlength="72" autocomplete="<?= $ma ? 'current-password' : 'new-password' ?>" autofocus></label><button><?= $ma ? 'Wejdź' : 'Ustaw i wejdź' ?></button></form><?php endif ?></section></main>
+<div id="info" role="status" hidden></div>
+<script nonce="<?= $los ?>">
+const f = document.getElementById('log'); if (f) f.onsubmit = async e => { e.preventDefault(); const o = await (await fetch('admin.php', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Splawik': '1' }, body: JSON.stringify({ a: '<?= $ma ? 'zaloguj' : 'ustawHaslo' ?>', haslo: f.haslo.value }) })).json(); if (o.ok) location.reload(); else { const i = document.getElementById('info'); i.textContent = o.blad; i.className = 'zle'; i.hidden = false; } };
+</script>
+<?php else: ?>
+<header><h1>Spławik: panel admina</h1><b id="ile"></b><button class="c" id="wyloguj">Wyloguj</button></header>
+<main>
+<section><h2>Eventy</h2>
+  <label>Rodzaj<select id="eTyp"><option value="wydarzenie">Wydarzenie świata</option><option value="mutacja">Mutacja dla wszystkich</option><option value="mnoznik">Mnożniki</option><option value="lowy">Wielkie Łowy (bestia)</option><option value="pogoda">Pogoda</option></select></label>
+  <div id="ePola"></div><label>Ile minut<input id="eMin" type="number" min="0.5" max="1440" step="0.5" value="5"></label><button id="eStart">Odpal event</button>
+  <h2 style="margin-top:18px">Teraz działa</h2><div id="eLista"></div><button class="c" id="eStop">Zatrzymaj wszystkie</button></section>
+<section><h2>Rozdaj</h2>
+  <div class="rzad"><label>Kto dostaje<select id="pKto"><option value="online">Wszyscy online</option><option value="losowi">Losowi z online</option><option value="jeden">Jeden gracz</option><option value="wszyscy">Wszystkie konta</option></select></label><label id="pIluL" hidden>Ilu losowych<input id="pIlu" type="number" min="1" max="500" value="1"></label><label id="pGraczL" hidden>Gracz<select id="pGracz" class="gracze"></select></label></div>
+  <label>Co<select id="pTyp"><option value="nastepna">Ryba przy następnym rzucie</option><option value="ryba">Ryba od razu do siatki</option><option value="kompan">Kompan (pet)</option><option value="wedka">Wędka</option><option value="kasa">Monety</option><option value="perki">Punkty perków</option><option value="poziom">Poziomy</option><option value="xp">Doświadczenie</option><option value="stroj">Strój</option><option value="lodz">Łódź</option><option value="przyneta">Przynęty</option></select></label>
+  <div id="pPola"></div><button id="pDaj">Rozdaj</button></section>
+<section><h2>Wiadomość na ekranie</h2>
+  <div class="rzad"><label>Od kogo<input id="wOd" maxlength="24"></label><label>Znika po (sekundy)<input id="wSek" type="number" min="1" max="60"></label></div>
+  <div class="rzad"><label>Do kogo<select id="wKto"><option value="wszyscy">Wszyscy</option><option value="jeden">Jeden gracz</option></select></label><label id="wGraczL" hidden>Gracz<select id="wGracz" class="gracze"></select></label></div>
+  <label>Treść<textarea id="wTekst" maxlength="200" rows="3"></textarea></label><button id="wWyslij">Wyślij</button>
+  <h2 style="margin-top:18px">Czat graczy</h2><div class="rzad"><label>Kto może pisać<select id="cKto"><option value="nikt">Nikt, tylko admin</option><option value="wybrani">Wybrani gracze</option><option value="wszyscy">Wszyscy</option></select></label><label>Znika po (sekundy)<input id="cSek" type="number" min="1" max="60"></label></div><button id="cZapisz">Zapisz czat</button></section>
+<section class="szer"><h2>Gracze</h2><label>Szukaj<input id="szukaj" type="search"></label><div class="tab"><table><thead><tr><th>Nick</th><th>Poziom</th><th>Monety</th><th>Łowisko</th><th>Czekające prezenty</th><th></th></tr></thead><tbody id="gracze"></tbody></table></div></section>
+<section><h2>Dziennik</h2><ul id="dziennik"></ul></section>
+<section><h2>Zmień hasło admina</h2><form id="zmiana"><label>Stare hasło<input type="password" name="stare" required autocomplete="current-password"></label><label>Nowe hasło<input type="password" name="nowe" required minlength="8" maxlength="72" autocomplete="new-password"></label><button>Zmień</button></form></section>
+</main><div id="info" role="status" hidden></div>
+<?php foreach (['dane', 'dane2', 'dane3', 'rysunki', 'dane4', 'dane5', 'dane6', 'dane7', 'pokazy', 'wyglad', 'dane8', 'dane9'] as $p) echo "<script src=\"$p.js\"></script>\n"; ?>
+<script src="panel.js"></script>
+<?php endif ?>
+</body></html>

@@ -12,19 +12,28 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Szczęście pokazujemy wszędzie w jednej skali: 0.12 w kodzie to „+12” na ekranie (`szczN`).
 
 ## Pliki, w kolejności ładowania
-`dane.js`, `dane2.js`, `dane3.js`, `rysunki.js`, `dane4.js`, `dane5.js`, `dane6.js`, `dane7.js`, `pokazy.js`, `wyglad.js`, `dane8.js`, `dane9.js`, `gra.js`.
+`dane.js`, `dane2.js`, `dane3.js`, `rysunki.js`, `dane4.js`, `dane5.js`, `dane6.js`, `dane7.js`, `pokazy.js`, `wyglad.js`, `dane8.js`, `dane9.js`, `gra.js`, `siec.js`.
 - `dane*.js`: tabele (WEDKI, RYBY, STREFY, WYSPY, MUTACJE, PASYWY, WYPRAWY, FABULA, BESTIE, WLADCY...). Nowe rzeczy dopisuj na końcu.
 - `pokazy.js`: `POKAZY` (działanie) i `RYSUJ_POKAZ` (rysunek) pasywów z efektami. Silnik jest w `gra.js`: `odpal`, `trafienie`, `pokazy`, `rysujPokazy`.
 - `wyglad.js`: `WYGLADY[numer wędki] = [trzon, ozdoba, rozmiar, poziom]`. Każda nowa wędka potrzebuje wpisu.
 - `rysunki.js`: postacie, ryby, budynki, łodzie. Późniejsze pliki rozszerzają te funkcje przez podmianę.
 - `gra.js`: zapis, dźwięk, łowienie, świat, obraz, panele i akcje.
 
+## Serwer (PHP i SQLite)
+- `./start.sh` uruchamia grę na http://localhost:8347, `./start.sh siec` także dla osób w tej samej sieci. Wymaga pakietów `php` i `php-sqlite`.
+- `api.php`: konta, zapis, pozycje graczy, prezenty, eventy, czat. `admin.php` i `panel.js`: panel admina. `serwer/baza.php`: baza, sesje, hamulce na zgadywanie haseł. `router.php`: podaje tylko pliki gry.
+- `siec.js`: strona gracza. Pyta `api.php` co 0,7 s. Gdy serwera nie ma, gra działa dla jednej osoby i nie pokazuje logowania.
+- Baza to `serwer/dane/splawik.sqlite` (poza gitem, nigdy jej nie wysyłaj ani nie kasuj). Do testów ustaw `SPLAWIK_DB=/inna/sciezka.sqlite PORT=8348 ./start.sh`.
+- Zmiana tabel: podbij `user_version` i dopisz migrację, bo gracze mają już konta.
+- Prezenty mają numer i trafiają do `S.prez`, żeby nikt nie dostał ich dwa razy. Nowy typ prezentu dodaj w `TYPY_PREZENTOW`, w `dar()` w `gra.js` i w `panel.js`; nowy event w `TYPY_EVENTOW`, `eventySerwera()` i `panel.js`.
+- Serwer ufa zapisowi z przeglądarki, więc gracz może oszukać własny stan. Do rankingów trzeba by liczyć połowy na serwerze.
+
 ## Zapis gry
 - localStorage, klucz `splawik-zapis-1`. Numery wędek, łodzi, łowisk i identyfikatory są w zapisach graczy: nie zmieniaj ich kolejności i nie usuwaj.
 - Nowe pole dodaj i w `nowy()`, i w `oczysc()`. `oczysc` nie ufa danym i musi wczytać stare zapisy.
 
 ## Uruchamianie i testy
-- `python3 -m http.server 8347`, potem http://localhost:8347. Do testów używaj http://127.0.0.1:8347, żeby nie ruszać zapisu właściciela.
+- `./start.sh`, potem http://localhost:8347. Do testów używaj osobnej bazy i portu (wyżej), żeby nie ruszać kont i zapisu właściciela.
 - Składnia: `for f in *.js; do node --check $f; done`
 - W konsoli jest `SPLAWIK`: `S` (zapis), `R` (stan łowienia), `krok(dt)`, `wcisnij()`, `pusc()`, `otworz(panel)`, `zacznijWyd(id)`, `zacznijLowy(id, strefa)`, `odpal(pokaz, moc)`, `wladca(odstęp)`, `ustaw(pogoda)`, `rysuj()`.
 - Trudność sprawdzaj botem z opóźnieniem ok. 300 ms, bo bot bez opóźnienia wygrywa wszystko.

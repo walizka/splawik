@@ -15,3 +15,11 @@ Uruchomienie: otwórz `index.html` w przeglądarce.
 - `dane9.js`: nowe mapy, ryby, kompani, stroje, łodzie i wydarzenia
 - `rysunki.js`: rysowanie postaci, ryb i budynków
 - `gra.js`: mechanika, obraz i interfejs
+
+## Gra z innymi
+
+1. Zainstaluj PHP z obsługą SQLite, np. `sudo pacman -S --needed php php-sqlite`.
+2. Wpisz `./start.sh` i wejdź na http://localhost:8347. Dla osób w tej samej sieci: `./start.sh siec`.
+3. Panel admina: http://localhost:8347/admin.php. Hasło ustawiasz przy pierwszym wejściu, tylko na komputerze z serwerem.
+
+Konta i zapisy leżą w `serwer/dane/`. Ten folder nie trafia do Gita, więc rób jego kopię.

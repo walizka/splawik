@@ -40,6 +40,12 @@
 </div>
 <button id="bE" hidden></button>
 
+<div id="wiesci" aria-live="polite"></div>
+<div id="online" hidden></div>
+<button id="bCzat" hidden>Czat</button>
+<form id="czat" hidden><input id="czatT" maxlength="120" aria-label="Wiadomość do graczy" placeholder="Napisz do graczy" autocomplete="off"><button>Wyślij</button></form>
+<section id="przerwa" hidden role="alertdialog" aria-modal="true"><div class="karta"><h2 id="przTxt"></h2><button id="przOk">Wróć do gry</button></div></section>
+
 <section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="pTyt">
   <div class="karta">
     <header><h2 id="pTyt"></h2><button id="pX" aria-label="Zamknij">Zamknij</button></header>
@@ -64,6 +70,14 @@
     <h1>Spławik</h1>
     <p>Jedna wydra, jedna wędka i dziewięć mórz pełnych ryb.</p>
     <button id="start">Na ryby</button>
+    <div id="konto" hidden>
+      <form id="kForm"><b>Graj razem z innymi</b>
+        <div class="kPola"><label>Nick<input id="kNick" minlength="3" maxlength="16" required autocomplete="username" autocapitalize="off" spellcheck="false"></label><label>Hasło<input id="kHaslo" type="password" minlength="6" maxlength="72" required autocomplete="current-password"></label></div>
+        <label id="kPrzenL" class="kPrzen" hidden><input id="kPrzen" type="checkbox" checked> Przy zakładaniu konta przenieś mój obecny postęp</label>
+        <div class="kPola"><button name="co" value="zaloguj">Zaloguj</button><button name="co" value="rejestruj" class="cicho">Załóż konto</button></div>
+      </form>
+      <p id="kInfo" role="status"></p><button id="kWyloguj" class="cicho" hidden>Wyloguj</button>
+    </div>
     <small>Spacja albo klik: łowienie. A i D: ruch. E: rozmowa i łódź.</small>
   </div>
 </section>
@@ -81,5 +95,6 @@
 <script src="dane8.js"></script>
 <script src="dane9.js"></script>
 <script src="gra.js"></script>
+<script src="siec.js"></script>
 </body>
 </html>

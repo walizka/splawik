@@ -1,0 +1,59 @@
+'use strict';
+// Gra przez serwer: logowanie, zapis na koncie, inni gracze, prezenty, eventy i wiadomości.
+// Gdy serwera PHP nie ma, ten plik nic nie pokazuje i gra działa jak dawniej, dla jednej osoby.
+{
+const $ = i => document.getElementById(i);
+let karta = '', od = 0, dziala = false, brudne = false, ostZapis = 0, trwa = false, znane = [], ja = 0, bledy = 0;
+async function api(a, d = {}, naKoniec) {
+  const tresc = JSON.stringify({ a, karta, ...d }), r = await fetch('api.php', { method: 'POST', credentials: 'same-origin', keepalive: !!naKoniec && tresc.length < 60000, headers: { 'Content-Type': 'application/json', 'X-Splawik': '1' }, body: tresc });
+  if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('brak serwera');
+  const o = await r.json(); if (!o.ok) { const e = new Error(o.blad); e.kod = r.status; throw e; } return o;
+}
+function przerwij(tekst) { dziala = false; SIEC.stop(); $('przTxt').textContent = tekst; $('przerwa').hidden = false; $('przOk').focus(); }
+$('przOk').onclick = () => location.reload();
+
+function zaloguj(o, zapis) {
+  karta = o.karta; ja = o.id; od = o.od; SIEC.konto(o.nick, zapis); $('kForm').hidden = true; $('kInfo').textContent = 'Grasz jako ' + o.nick + '.'; $('kWyloguj').hidden = false; $('online').hidden = false;
+  SIEC.poZapisie = () => { brudne = true; }; brudne = true; dziala = true; petla(); $('start').focus();
+}
+$('kForm').onsubmit = async e => {
+  e.preventDefault(); const co = e.submitter?.value || 'zaloguj'; $('kInfo').textContent = 'Chwilka...'; for (const b of $('kForm').querySelectorAll('button')) b.disabled = true;
+  try { const o = await api(co, { nick: $('kNick').value.trim(), haslo: $('kHaslo').value }); $('kHaslo').value = ''; zaloguj(o, co === 'rejestruj' && $('kPrzen').checked ? SIEC.lokalny : o.zapis); }
+  catch (b) { $('kInfo').textContent = b.kod ? b.message : 'Brak połączenia z serwerem.'; }
+  for (const b of $('kForm').querySelectorAll('button')) b.disabled = false;
+};
+async function zapiszNaSerwer(naKoniec) { const l = znane.filter(i => SIEC.S.prez.includes(i)); brudne = false; ostZapis = performance.now(); try { await api('zapisz', { zapis: SIEC.S, odebrane: l }, naKoniec); } catch (e) { brudne = true; throw e; } }
+SIEC.wyloguj = async () => { try { SIEC.zapisz(); await zapiszNaSerwer(); await api('wyloguj'); } catch { SIEC.toast('Nie udało się połączyć z serwerem.', 'zle'); return; } dziala = false; SIEC.stop(); location.reload(); };
+$('kWyloguj').onclick = SIEC.wyloguj;
+
+function wiesc(w) {
+  const s = Math.max(1, Math.min(60, +w.sekundy || 5)) * 1000, e = document.createElement('div'), b = document.createElement('b'); b.textContent = w.nadawca + ': '; e.append(b, w.tekst); if (w.gracz) { e.className = 'czat'; SIEC.dymki.set(+w.gracz === ja ? 0 : +w.gracz, { s: w.tekst, do: performance.now() + s }); }
+  $('wiesci').append(e); while ($('wiesci').children.length > 5) $('wiesci').firstChild.remove(); setTimeout(() => e.remove(), s);
+}
+async function obieg() {
+  const o = await api('stan', { od, stan: SIEC.gra ? SIEC.stan() : { ...SIEC.stan(), st: 'spokoj' } }); if (!dziala) return; bledy = 0;
+  SIEC.przyjmij(o.gracze); for (const w of o.wiadomosci) { od = Math.max(od, +w.id); wiesc(w); }
+  $('online').textContent = 'Online: ' + (o.gracze.length + 1); SIEC.czat = o.czat; $('bCzat').hidden = !(o.czat && SIEC.gra && $('czat').hidden); if (!o.czat) $('czat').hidden = true;
+  if (SIEC.gra) { SIEC.eventy(o.eventy); znane = o.prezenty.map(p => p.id); if (o.prezenty.length) { for (const p of o.prezenty) SIEC.dar(p); SIEC.zapisz(); await zapiszNaSerwer(); } }
+  if (brudne && performance.now() - ostZapis > 5000) await zapiszNaSerwer();
+}
+async function petla() {
+  if (trwa) return; trwa = true;
+  while (dziala) {
+    try { await obieg(); }
+    catch (e) { if ([401, 403, 409].includes(e.kod)) { przerwij(e.message); break; } if (++bledy === 3) SIEC.toast('Brak połączenia z serwerem. Próbuję dalej.', 'zle'); if (bledy > 2) $('online').textContent = 'Łączę ponownie...'; }
+    await new Promise(r => setTimeout(r, bledy ? Math.min(8000, 1000 * bledy) : 700));
+  }
+  trwa = false;
+}
+addEventListener('pagehide', () => { if (dziala && SIEC.gra) { SIEC.zapisz(); zapiszNaSerwer(true).catch(() => {}); } });
+
+function otworzCzat() { if (!SIEC.czat || !SIEC.gra) return; $('czat').hidden = false; $('bCzat').hidden = true; $('czatT').focus(); }
+const zamknijCzat = () => { $('czat').hidden = true; $('czatT').blur(); };
+$('bCzat').onclick = otworzCzat;
+$('czat').onsubmit = async e => { e.preventDefault(); const s = $('czatT').value.trim(); $('czatT').value = ''; zamknijCzat(); if (s) try { await api('czat', { tekst: s }); } catch (b) { SIEC.toast(b.kod ? b.message : 'Nie udało się wysłać.', 'zle'); } };
+$('czatT').addEventListener('keydown', e => { if (e.key === 'Escape') zamknijCzat(); });
+addEventListener('keydown', e => { if (e.key === 'Enter' && dziala && SIEC.czat && SIEC.gra && $('panel').hidden && $('zdobycz').hidden && !e.target.closest('input,button,textarea')) { e.preventDefault(); otworzCzat(); } });
+
+(async () => { try { const o = await api('ja'); $('konto').hidden = false; if (o.zalogowany) zaloguj(o, o.zapis); else $('kPrzenL').hidden = !SIEC.lokalny; } catch { /* brak serwera: gra dla jednej osoby */ } })();
+}
