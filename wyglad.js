@@ -5,7 +5,7 @@ const WYGLADY = {
   84: ['tecza', 'mikrofon', 13], 85: ['gwiezdny', 'gwiazda', 20], 86: ['smyk', 'nuta', 14], 87: ['kij', 'grzyb', 15], 88: ['zar', 'serce', 14], 89: ['lod', 'sniezka', 14], 90: ['zloto', 'moneta', 14], 91: ['tecza', 'luk', 17], 92: ['bambus', 'pioro', 13], 93: ['metal', 'klucz', 13], 94: ['metal', 'latarnia', 14], 95: ['kosc', 'smok', 14], 96: ['kosmos', 'oko', 14], 97: ['zloto', 'kompas', 15], 98: ['tecza', 'kropla', 14], 99: ['kij', 'wachlarz', 15],
   100: ['bambus', 'dzwon', 11], 101: ['koral', 'ogon', 17], 102: ['szklo', 'lustro', 15], 103: ['kij', 'latarnia', 14], 104: ['piorko', 'pioro', 17], 105: ['metal', 'piorun', 16], 106: ['laska', 'dzwon', 13], 107: ['lancuch', 'hak', 17], 108: ['kij', 'paleta', 15], 109: ['swiatlo', 'ksiazka', 16], 110: ['tecza', 'brylant', 16], 111: ['swiatlo', 'harfa', 17], 112: ['kosmos', 'fala', 17], 113: ['zloto', 'korona', 19],
   114: ['laska', 'lizak', 16], 115: ['lancuch', 'dzwon', 16], 116: ['metal', 'czajnik', 15], 117: ['zloto', 'zegar', 16], 118: ['bambus', 'latawiec', 17], 119: ['plecionka', 'lapacz', 16], 120: ['metal', 'karta', 15], 121: ['szklo', 'wieloryb', 17], 122: ['zar', 'feniks', 18], 123: ['tecza', 'brylant', 20],
-  124: ['metal', 'piorun', 17], 125: ['metal', 'dysk', 15], 126: ['kosc', 'shuriken', 15], 127: ['lod', 'krysztal', 18], 128: ['zar', 'wulkan', 16], 129: ['macka', 'oko', 15], 130: ['miecz', 'kwiat', 9], 131: ['kosmos', 'kometa', 17], 132: ['kosmos', 'dziura', 18], 133: ['tecza', 'serce', 17], 134: ['metal', 'zebatka', 13], 135: ['metal', 'rakieta', 17], 136: ['swiatlo', 'strzala', 17],
+  124: ['metal', 'piorun', 17], 125: ['metal', 'dysk', 15], 126: ['kosc', 'shuriken', 15], 127: ['lod', 'krysztal', 18], 128: ['zar', 'wulkan', 16], 129: ['macka', 'oko', 15], 130: ['miecz', 'kwiat', 9], 131: ['kosmos', 'kometa', 17], 132: ['kosmos', 'dziura', 18], 133: ['krolewski', 'krolowa', 15, 4], 134: ['metal', 'zebatka', 13], 135: ['metal', 'rakieta', 17], 136: ['swiatlo', 'strzala', 17],
   137: ['laska', 'gwiazda', 15], 138: ['lancuch', 'kotwica', 17], 139: ['zar', 'czajnik', 16], 140: ['zloto', 'sowa', 15], 141: ['metal', 'smiglo', 18], 142: ['gwiezdny', 'ksiezyc', 18], 143: ['tecza', 'gwiazda', 23],
 };
 [['plecionka', 'lisc'], ['metal', 'zebatka'], ['szklo', 'kropla'], ['kij', 'sowa'], ['metal', 'piorun'], ['koral', 'serce'], ['bambus', 'ksiazka'], ['lod', 'sniezka'], ['szklo', 'kolba'], ['kosc', 'kiel'], ['metal', 'fala'], ['lancuch', 'czaszka'], ['bambus', 'bocian'], ['plecionka', 'koniczyna'], ['zar', 'feniks']].forEach(([a, b], j) => { for (let i = 0; i < 5; i++) WYGLADY[9 + i * 15 + j] = [a, b, 9 + i * 1.7, i]; });
@@ -35,6 +35,12 @@ const TRZONY = {
   smyk(c, u, k) { odcinek(c, u, 0, 1, 5, 2.4, '#7f3f24'); odcinek(c, u, .05, .95, 1.2, .7, '#d88f5f'); c.save(); c.translate(0, 6); odcinek(c, u, .1, .97, 1.6, 1.4, '#fffaf0'); c.restore(); prost(c, -6, -1, 8, 9, 2, '#26201c'); const [x, y] = naWedce(.97, u); prost(c, x - 2, y, 4, 8, 1, '#7f3f24'); },
   piorko(c, u, k) { for (let i = 0; i < 17; i++) { const [x, y] = naWedce(.3 + i * .042, u), h = 13 * Math.sin(.4 + i * .15); lamana(c, [[x, y], [x + 6, y - h]], i % 2 ? k : jasniej(k), 2.4); lamana(c, [[x, y], [x + 6, y + h]], i % 2 ? jasniej(k) : k, 2.4); } odcinek(c, u, 0, 1, 3.4, 1.4, '#fff6e2'); },
   miecz(c, u, k, t) { const p = [], d = []; for (let i = 0; i <= 14; i++) { const q = .2 + i / 14 * .84, [x, y] = naWedce(q, u), w = i > 12 ? (14 - i) * 2.6 : 5.2; p.push([x, y - w]); d.unshift([x, y + w]); } wielokat(c, [...p, ...d], '#8fa8bc'); wielokat(c, [...p.map(([x, y]) => [x, y + 1.2]), ...d.map(([x, y]) => [x, y - 5])], '#f4fbff'); prost(c, 1, -10, 5, 20, 2, '#ffc83d'); odcinek(c, u, 0, .17, 6, 6, '#a8304f'); const q = (t * .6) % 1.4; if (q < 1) { const [x, y] = naWedce(.2 + q * .8, u); gwiazda(c, x, y - 3, 7 * Math.sin(q * 3.14), '#ffffff', t, 4, .2); } },
+  // Królowa Brylantów: ciemny rubin w złotej siatce, a po trzonie płynie błysk
+  krolewski(c, u, k, t) {
+    c.save(); c.globalAlpha *= .3; odcinek(c, u, .1, 1, 13, 9, '#ffcf5a'); c.restore(); odcinek(c, u, 0, 1, 7, 3.6, '#a87312'); odcinek(c, u, 0, 1, 5, 2.2, '#8f1230'); odcinek(c, u, .04, .96, 1.3, .8, '#ff8f9f');
+    for (let i = 0; i < 6; i++) { const [x, y] = naWedce(.26 + i * .115, u), r = 4.6 - i * .35; wielokat(c, [[x - r, y], [x, y - r], [x + r, y], [x, y + r]], '#ffcf5a'); wielokat(c, [[x - r * .55, y], [x, y - r * .55], [x + r * .55, y], [x, y + r * .55]], i % 2 ? '#e8203f' : '#ffffff'); }
+    const q = (t * .45) % 1.3; if (q < .92) odcinek(c, u, q, q + .08, 4, 3, '#ffffff');
+  },
 };
 // Ozdoby: środek (0,0), „góra” (−y) wskazuje przedłużenie wędki; r to promień
 const OZDOBY = {
@@ -95,6 +101,21 @@ const OZDOBY = {
   czaszka(c, r, k) { for (const o of [-.8, .8]) { c.save(); c.rotate(o); prost(c, -r * .13, -r * 1.2, r * .26, r * 2.3, 2, '#d8c8a8'); c.restore(); } owal(c, 0, -r * .3, r * .78, r * .72, '#fff6e2'); prost(c, -r * .42, r * .1, r * .84, r * .42, 2, '#fff6e2'); for (const d of [-1, 1]) owal(c, d * r * .3, -r * .25, r * .2, r * .24, '#26201c'); wielokat(c, [[-r * .1, r * .1], [r * .1, r * .1], [0, -r * .06]], '#26201c'); prost(c, -r * .82, -r * .78, r * 1.64, r * .24, 2, k); },
   bocian(c, r, k, t) { c.lineCap = 'round'; lamana(c, [[0, r * .8], [-r * .2, 0], [0, -r * .6]], '#ffffff', r * .32); owal(c, 0, -r * .8, r * .38, r * .34, '#fff'); const o = Math.max(0, Math.sin(t * 9)) * .12; wielokat(c, [[r * .2, -r * .95], [r * 1.5, -r * (.8 + o)], [r * .2, -r * .75]], '#ff5a2f'); wielokat(c, [[r * .2, -r * .8], [r * 1.4, -r * (.72 - o)], [r * .2, -r * .62]], '#e0401f'); owal(c, r * .1, -r * .86, r * .08, r * .08, '#1a1412'); owal(c, -r * .3, r * .6, r * .4, r * .24, '#26303c', .6); },
   koniczyna(c, r, k) { for (let i = 0; i < 4; i++) { c.save(); c.translate(0, -r * .3); c.rotate(i * 1.571 + .785); serce(c, 0, -r * .62, r * .44, i % 2 ? '#4fb86a' : '#6fd08a'); c.restore(); } owal(c, 0, -r * .3, r * .12, r * .12, '#ffe07a'); },
+  // Wachlarz brylantowych ostrzy, korona i wielki szlifowany kamień
+  krolowa(c, r, k, t) {
+    const m = c.globalAlpha, o = 1 + Math.sin(t * 1.4) * .07;
+    for (let i = 4; i > 0; i--) { c.globalAlpha = m * .1; owal(c, 0, -r * .7, r * (.8 + i * .45), r * (.8 + i * .45), i % 2 ? '#ffcf5a' : '#fff6d8'); }
+    for (let i = 0; i < 9; i++) {
+      const j = i - 4, h = r * (2.5 - Math.abs(j) * .2), w = r * .2; c.save(); c.translate(0, -r * .2); c.rotate(j * .34 * o); c.globalAlpha = m * .92;
+      wielokat(c, [[0, 0], [-w, -h * .72], [0, -h]], i % 2 ? '#ffe9a8' : '#ffffff'); wielokat(c, [[0, 0], [w, -h * .72], [0, -h]], i % 2 ? '#e0a21d' : '#b9d3e6'); wielokat(c, [[0, -h * .5], [-w * .5, -h * .7], [0, -h * .86], [w * .5, -h * .7]], i % 2 ? '#e8203f' : '#f3fbff');
+      c.globalAlpha = m * Math.max(0, Math.sin(t * 3 - i * .7)); gwiazda(c, 0, -h, r * .26, '#ffffff', t, 4, .3); c.restore();
+    }
+    c.globalAlpha = m; wielokat(c, [[-r * .85, r * .55], [-r * 1.05, -r * .35], [-r * .5, 0], [0, -r * .5], [r * .5, 0], [r * 1.05, -r * .35], [r * .85, r * .55]], '#a87312'); wielokat(c, [[-r * .74, r * .45], [-r * .92, -r * .16], [-r * .46, r * .14], [0, -r * .3], [r * .46, r * .14], [r * .92, -r * .16], [r * .74, r * .45]], '#ffcf5a');
+    for (const d of [-1, 1]) owal(c, d * r * 1.05, -r * .42, r * .16, r * .16, '#e8203f'); for (const d of [-.5, 0, .5]) owal(c, d * r, r * .36, r * .1, r * .1, '#e8203f');
+    const g = -r * .55, a = [[-r * .42, g - r * .42], [r * .42, g - r * .42], [r * .74, g - r * .08], [0, g + r * .78], [-r * .74, g - r * .08]]; wielokat(c, a, '#cfe4f2'); wielokat(c, [a[0], a[1], [r * .3, g - r * .08], [-r * .3, g - r * .08]], '#ffffff'); wielokat(c, [[-r * .3, g - r * .08], [r * .3, g - r * .08], [0, g + r * .78]], '#eef8ff'); wielokat(c, [[r * .3, g - r * .08], a[2], [0, g + r * .78]], '#93b6cf'); wielokat(c, [a[0], [-r * .3, g - r * .08], a[4]], '#a9c8dc');
+    for (let i = 0; i < 6; i++) { const q = t * .9 + i * 1.047, x = Math.cos(q) * r * 1.9, y = g + Math.sin(q) * r * .55, z = r * (.13 + .05 * Math.sin(q)); c.globalAlpha = m * (.6 + .4 * Math.sin(q)); wielokat(c, [[x - z, y], [x, y - z * 1.5], [x + z, y], [x, y + z * 1.5]], i % 2 ? '#ffcf5a' : '#ffffff'); }
+    c.globalAlpha = m;
+  },
 };
 function rysujWedke(c, i, ug, t) {
   const w = WEDKI[i], [trz, oz, r, st = 0] = WYGLADY[i] || ['kij', 'lisc', 8], k = w.k, m = c.globalAlpha; c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
