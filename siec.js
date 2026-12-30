@@ -35,7 +35,6 @@ SIEC.wyloguj = async () => { try { SIEC.zapisz(); await zapiszNaSerwer(); await 
 $('kWyloguj').onclick = SIEC.wyloguj;
 
 // Wiadomość admina to ogłoszenie na środku; wiadomości graczy są w oknie czatu i w dymku nad głową
-let nowe = 0;
 function doCzatu(w) {
   const l = $('wiesci'), naDole = l.scrollHeight - l.scrollTop - l.clientHeight < 40, e = document.createElement('div'), b = document.createElement('b');
   b.textContent = w.nadawca + ': '; e.append(b, w.tekst); if (+w.gracz === ja) e.className = 'moje'; l.append(e); while (l.children.length > 80) l.firstChild.remove(); if (naDole) l.scrollTop = l.scrollHeight;
@@ -44,12 +43,11 @@ function wiesc(w) {
   const s = Math.max(1, Math.min(60, +w.sekundy || 5)) * 1000;
   if (!w.gracz) { SIEC.toast(w.nadawca + ': ' + w.tekst, 'dobrze admin', s); return; }
   SIEC.dymki.set(+w.gracz === ja ? 0 : +w.gracz, { s: w.tekst, do: performance.now() + s }); doCzatu(w);
-  if ($('czat').hidden && +w.gracz !== ja) { nowe++; $('czatN').textContent = nowe > 99 ? '99+' : nowe; $('czatN').hidden = false; }
 }
 async function obieg() {
   const o = await api('stan', { od, stan: SIEC.gra ? SIEC.stan() : { ...SIEC.stan(), st: 'spokoj' } }); if (!dziala) return; bledy = 0;
   SIEC.przyjmij(o.gracze); for (const w of o.wiadomosci) { od = Math.max(od, +w.id); wiesc(w); }
-  $('online').textContent = 'Online: ' + (o.gracze.length + 1); SIEC.czat = o.czat; przyciskCzatu(); poleCzatu();
+  $('online').textContent = 'Online: ' + (o.gracze.length + 1); SIEC.czat = o.czat; pokazCzat();
   if (SIEC.gra) { SIEC.eventy(o.eventy); znane = o.prezenty.map(p => p.id); if (o.prezenty.length) { for (const p of o.prezenty) SIEC.dar(p); SIEC.zapisz(); await zapiszNaSerwer(); } }
   if ((brudne || SIEC.losy.length < 6) && performance.now() - ostZapis > 5000) await zapiszNaSerwer();
 }
@@ -64,21 +62,19 @@ async function petla() {
 }
 addEventListener('pagehide', () => { if (dziala && SIEC.gra) { SIEC.zapisz(); zapiszNaSerwer(true).catch(() => {}); } });
 
-// Przycisk widać zawsze, gdy jest serwer. Kto nie może pisać, dowie się dlaczego.
+// Okno czatu jest z lewej cały czas. T włącza pisanie, a po wysłaniu klawisze wracają do wydry.
 let serwer = false;
-function przyciskCzatu() { $('bCzat').hidden = !(serwer && SIEC.gra && $('czat').hidden); }
-function poleCzatu() { $('czatPole').hidden = !SIEC.czat; $('czatInfo').hidden = SIEC.czat; }
-function otworzCzat() {
-  if (!SIEC.gra) return; if (!dziala) { SIEC.toast('Zaloguj się na konto, żeby pisać. Odśwież stronę i wpisz nick z hasłem.', 'zle'); return; }
-  nowe = 0; $('czatN').hidden = true; poleCzatu(); $('czat').hidden = false; $('bCzat').hidden = true; $('wiesci').scrollTop = $('wiesci').scrollHeight; (SIEC.czat ? $('czatT') : $('czatX')).focus();
+function pokazCzat() {
+  const c = $('czat'), nowy = c.hidden; c.hidden = !(serwer && SIEC.gra); const moze = dziala && SIEC.czat; $('czatPole').hidden = !moze; $('czatInfo').hidden = moze;
+  $('czatInfo').textContent = dziala ? 'Admin wyłączył ci pisanie. Możesz tylko czytać.' : 'Zaloguj się na konto, żeby pisać. Odśwież stronę i wpisz nick z hasłem.';
+  if (nowy && !c.hidden) $('wiesci').scrollTop = $('wiesci').scrollHeight;
 }
-const zamknijCzat = () => { $('czat').hidden = true; $('czatT').blur(); przyciskCzatu(); };
-$('start').addEventListener('click', () => setTimeout(przyciskCzatu));
-$('bCzat').onclick = () => { $('bCzat').blur(); otworzCzat(); };
-$('czatX').onclick = zamknijCzat;
-// Po wysłaniu okno zostaje otwarte; pusty Enter je zamyka, a kliknięcie w grę oddaje klawisze wydrze
-$('czat').onsubmit = async e => { e.preventDefault(); const s = $('czatT').value.trim(); if (!s) { zamknijCzat(); return; } $('czatT').value = ''; $('wiesci').scrollTop = $('wiesci').scrollHeight; try { await api('czat', { tekst: s }); } catch (b) { if (!$('czatT').value) $('czatT').value = s; SIEC.toast(b.kod ? b.message : 'Nie udało się wysłać.', 'zle'); } };
-$('czat').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') zamknijCzat(); });
+function otworzCzat() { pokazCzat(); if (!$('czatPole').hidden) $('czatT').focus(); else if (SIEC.gra) SIEC.toast($('czatInfo').textContent, 'zle'); }
+$('start').addEventListener('click', () => setTimeout(pokazCzat));
+$('czatT').onfocus = () => { $('czatT').placeholder = 'Napisz i naciśnij Enter'; $('wiesci').scrollTop = $('wiesci').scrollHeight; };
+$('czatT').onblur = () => { $('czatT').placeholder = matchMedia('(pointer:coarse)').matches ? 'Dotknij, żeby pisać' : 'Naciśnij T, żeby pisać'; }; $('czatT').onblur();
+$('czat').onsubmit = async e => { e.preventDefault(); const s = $('czatT').value.trim(); $('czatT').value = ''; document.activeElement.blur(); $('wiesci').scrollTop = $('wiesci').scrollHeight; if (s) try { await api('czat', { tekst: s }); } catch (b) { if (!$('czatT').value) $('czatT').value = s; SIEC.toast(b.kod ? b.message : 'Nie udało się wysłać.', 'zle'); } };
+$('czat').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') document.activeElement.blur(); });
 addEventListener('pointerdown', e => { if (!e.target.closest?.('#czat') && $('czat').contains(document.activeElement)) document.activeElement.blur(); }, true);
 addEventListener('keydown', e => { if ((e.code === 'KeyT' || e.key === 'Enter') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && serwer && SIEC.gra && $('przerwa').hidden && $('panel').hidden && (e.code === 'KeyT' || $('zdobycz').hidden) && !e.target.closest?.(e.code === 'KeyT' ? 'input,textarea' : 'input,button,textarea')) { e.preventDefault(); otworzCzat(); } });
 
