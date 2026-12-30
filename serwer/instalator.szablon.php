@@ -7,6 +7,7 @@ const PLIKI = '%%PLIKI%%';
 $tu = __DIR__; $bledy = []; $gotowe = false; $usuniety = false; $nadpisac = [];
 $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $jest = is_file("$tu/serwer/config.php") || is_file("$tu/serwer/dane/splawik.sqlite");
+if (strlen(PLIKI) < 100) $bledy[] = 'To jest pusty szablon, bez gry w środku. Użyj pliku install.php z głównego folderu repo.';
 if (PHP_VERSION_ID < 80100) $bledy[] = 'Potrzebny jest PHP 8.1 albo nowszy. Tutaj działa ' . PHP_VERSION . '.';
 foreach (['mbstring', 'pdo', 'zlib'] as $r) if (!extension_loaded($r)) $bledy[] = "Hosting nie ma włączonego rozszerzenia PHP: $r.";
 $my = extension_loaded('pdo_mysql'); $lite = extension_loaded('pdo_sqlite'); if (!$my && !$lite) $bledy[] = 'Hosting nie obsługuje ani MySQL, ani SQLite (pdo_mysql, pdo_sqlite).';
@@ -22,7 +23,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$jest && !$bledy) {
         $c = ['typ' => 'mysql', 'host' => $host, 'port' => $port, 'baza' => $P('baza'), 'uzytkownik' => $P('uzytkownik'), 'haslo' => is_string($_POST['haslo'] ?? null) ? $_POST['haslo'] : ''];
         if (!$my) $bledy[] = 'Ten hosting nie obsługuje MySQL w PHP (pdo_mysql).'; if (!preg_match('/^[A-Za-z0-9_-]{1,64}$/', $c['baza'])) $bledy[] = 'Nazwa bazy może mieć tylko litery bez ogonków, cyfry, _ i -.'; if (!preg_match('/^[A-Za-z0-9._-]{1,200}$/', $host)) $bledy[] = 'Nieprawidłowy adres serwera bazy.'; if ($c['uzytkownik'] === '') $bledy[] = 'Wpisz użytkownika bazy.';
     } elseif (!$lite) $bledy[] = 'Ten hosting nie obsługuje SQLite.';
-    $pliki = json_decode((string)gzdecode((string)base64_decode(PLIKI)), true); if (!is_array($pliki)) $bledy[] = 'Plik instalatora jest uszkodzony. Wgraj go jeszcze raz.';
+    $pliki = json_decode((string)gzdecode((string)base64_decode(PLIKI)), true); if (!is_array($pliki)) $bledy[] = 'Plik instalatora wgrał się niecały (ma ' . round(filesize(__FILE__) / 1024) . ' KB, a powinien mieć ponad 200). Wgraj go jeszcze raz.';
     if (!$bledy && $c['typ'] === 'mysql') try {
         $o = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]; $dsn = "mysql:host={$c['host']};port={$c['port']};charset=utf8mb4";
         try { new PDO($dsn . ";dbname={$c['baza']}", $c['uzytkownik'], $c['haslo'], $o); }

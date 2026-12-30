@@ -26,7 +26,9 @@ Konta i zapisy leżą w `serwer/dane/`. Ten folder nie trafia do Gita, więc ró
 
 ## Hosting
 
-1. `./paczka.sh` tworzy jeden plik `paczka/install.php` z całą grą.
+1. Pobierz `install.php` z tego repo. W tym jednym pliku jest cała gra.
 2. Wrzuć go do pustego folderu na hostingu z PHP 8.1 lub nowszym.
 3. Otwórz `install.php` w przeglądarce, wpisz nazwę bazy, użytkownika i hasło oraz wymyśl hasło admina.
 4. Instalator zakłada tabele i usuwa się sam.
+
+Po zmianach w grze uruchom `./paczka.sh`, żeby odświeżyć `install.php`.
