@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Spławik</title>
+<meta name="claude:search" content="Spławik to przeglądarkowa gra wędkarska 2D po polsku. Gracz jako wydra zarzuca wędkę, zacina i holuje ryby, sprzedaje je, kupuje wędki i łodzie i odkrywa sześć łowisk. Kolorowa, rysowana kodem scena morska z dniem, nocą i pogodą. Fishing game, symulator łowienia ryb w przeglądarce.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scena" aria-label="Scena gry: wydra łowi ryby"></canvas>
+
+<div id="hud" hidden>
+  <div class="lewo">
+    <div class="plakietka kasa"><i></i><b id="hKasa">0</b></div>
+    <div class="plakietka poziom"><span id="hPoz">Poziom 1</span><u><s id="hXp"></s></u></div>
+  </div>
+  <div class="srodek"><b id="hMiejsce"></b><span id="hPogoda"></span></div>
+  <nav>
+    <button data-panel="siatka">Siatka <em id="hSiatka">0</em></button>
+    <button data-panel="sprzet">Sprzęt</button>
+    <button data-panel="atlas">Atlas</button>
+    <button data-panel="zlecenia">Zlecenia <em id="hZlec" hidden>!</em></button>
+    <button data-panel="mapa">Mapa</button>
+    <button data-panel="opcje">Opcje</button>
+  </nav>
+</div>
+
+<div id="toasty" aria-live="polite"></div>
+<div id="podp" hidden></div>
+<div id="dotyk" hidden>
+  <button id="bL" aria-label="W lewo"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button>
+  <button id="bP" aria-label="W prawo"><svg viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z"/></svg></button>
+</div>
+<button id="bE" hidden></button>
+
+<section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="pTyt">
+  <div class="karta">
+    <header><h2 id="pTyt"></h2><button id="pX" aria-label="Zamknij">Zamknij</button></header>
+    <div id="pTresc"></div>
+  </div>
+</section>
+
+<section id="zdobycz" hidden>
+  <div class="etykieta">
+    <canvas id="zRyba" width="840" height="440"></canvas>
+    <div class="opis">
+      <span id="zRzad"></span><h2 id="zNazwa"></h2>
+      <p id="zDane"></p><p id="zOpis"></p>
+      <button id="zOk">Do siatki</button>
+    </div>
+  </div>
+</section>
+
+<section id="tytul">
+  <div>
+    <h1>Spławik</h1>
+    <p>Jedna wydra, jedna wędka i sześć mórz pełnych ryb.</p>
+    <button id="start">Na ryby</button>
+    <small>Spacja albo klik: łowienie. A i D: ruch. E: rozmowa i łódź.</small>
+  </div>
+</section>
+
+<script src="dane.js"></script>
+<script src="rysunki.js"></script>
+<script src="gra.js"></script>
+</body>
+</html>
