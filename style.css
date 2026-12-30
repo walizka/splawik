@@ -131,3 +131,10 @@ nav em{position:absolute;top:-6px;right:-5px;font-size:13px;min-width:22px;text-
 body:has(#panel:not([hidden])) #toasty{top:auto;bottom:18px}
 @media(min-width:1121px){nav{gap:6px}nav button{width:66px;font-size:13.5px}}
 @media(max-width:760px){.poz .dol button{padding-inline:8px;font-size:14px}}
+
+#winieta{position:fixed;inset:0;pointer-events:none;background:radial-gradient(75vmax 75vmax at 50% 50%,#04122000 45%,#04122077)}
+.podwoda nav,.podwoda #hud .lewo{visibility:hidden}
+#turniej{position:fixed;left:12px;top:118px;width:250px;display:grid;gap:3px;background:#0a2f36e6;color:#fff;border-radius:12px;padding:9px 13px;font-size:15px;pointer-events:none}
+#turniej b{font:800 16px/1.3 "Baloo 2",sans-serif;color:#ffd97a}#turniej span{display:flex;justify-content:space-between;gap:8px}#turniej i{font-style:normal}#turniej .ja{color:#ffd97a;font-weight:800}
+@media(max-width:760px){#turniej{top:212px;left:8px;width:210px;padding:6px 10px;font-size:14px}}
+@media(max-height:560px){#turniej{top:104px}}
