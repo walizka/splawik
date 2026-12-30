@@ -25,7 +25,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - `siec.js`: strona gracza. Pyta `api.php` co 0,7 s. Gdy serwera nie ma, gra działa dla jednej osoby i nie pokazuje logowania.
 - Baza to `serwer/dane/splawik.sqlite` (poza gitem, nigdy jej nie wysyłaj ani nie kasuj). Do testów ustaw `SPLAWIK_DB=/inna/sciezka.sqlite PORT=8348 ./start.sh`.
 - Zmiana tabel: podbij `user_version` i dopisz migrację, bo gracze mają już konta.
-- Prezenty mają numer i trafiają do `S.prez`, żeby nikt nie dostał ich dwa razy. Nowy typ prezentu dodaj w `TYPY_PREZENTOW`, w `dar()` w `gra.js` i w `panel.js`; nowy event w `TYPY_EVENTOW`, `eventySerwera()` i `panel.js`.
+- Prezenty mają numer i trafiają do `S.prez`, żeby nikt nie dostał ich dwa razy. Właściciel chce móc rozdać z panelu wszystko, co jest w grze, więc każda nowa rzecz musi się tam znaleźć. Nowy typ prezentu dodaj w `TYPY_PREZENTOW`, w `RODZAJE` albo `dar()` w `gra.js`, w `panel.js` i na liście w `admin.php`; nowy event w `TYPY_EVENTOW`, `eventySerwera()` i `panel.js`.
 - Serwer ufa zapisowi z przeglądarki, więc gracz może oszukać własny stan. Do rankingów trzeba by liczyć połowy na serwerze.
 
 ## Zapis gry

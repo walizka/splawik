@@ -5,7 +5,7 @@ ini_set('display_errors', '0');
 
 const ONLINE_S = 8;            // po tylu sekundach ciszy gracz znika z mapy
 const ZAPIS_MAX = 1500000;     // największy zapis gry w bajtach
-const TYPY_PREZENTOW = ['kasa', 'xp', 'poziom', 'perki', 'wedka', 'ryba', 'nastepna', 'kompan', 'stroj', 'lodz', 'przyneta'];
+const TYPY_PREZENTOW = ['kasa', 'xp', 'poziom', 'perki', 'wedka', 'ryba', 'nastepna', 'kompan', 'stroj', 'lodz', 'przyneta', 'mapa', 'runa', 'ulepszenie', 'perk', 'relikt', 'puchar', 'danie', 'nurkowanie', 'akwarium', 'wyprawa', 'fala', 'komplet'];
 const TYPY_EVENTOW = ['wydarzenie', 'mutacja', 'mnoznik', 'pogoda', 'lowy'];
 
 function baza(): PDO {

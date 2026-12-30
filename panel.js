@@ -22,14 +22,21 @@ const E = {
   lowy: [() => wybor('e1', 'Bestia', BESTIE.map(b => [b.id, b.n])) + wybor('e2', 'Łowisko', STREFY.slice(0, TAJNE).map((s, i) => [i, s.n])), () => ({ id: $('e1').value, z: lz('e2') }), () => nazwa('e1') + ', ' + nazwa('e2')],
   pogoda: [() => wybor('e1', 'Pogoda', Object.entries(POGODY).map(([k, p]) => [k, p.n || k])), () => ({ id: $('e1').value }), () => 'pogoda ' + nazwa('e1')],
 };
-const rybaPola = () => wybor('p1', 'Ryba', RYB) + wybor('p2', 'Mutacja', [['', 'bez mutacji'], ...MUT]) + `<label style="display:flex;gap:8px;align-items:center"><input id="p3" type="checkbox"> Olbrzym</label>`, rybaDane = () => ({ f: $('p1').value, m: $('p2').value, o: $('p3').checked }), rybaOpis = () => nazwa('p1') + ($('p2').value ? ', ' + nazwa('p2') : '') + ($('p3').checked ? ', olbrzym' : '');
+const WLAD = Object.values(RYBA).filter(f => !RYBY.includes(f)).map(f => [f.id, f.n + (f.bestia ? ' (bestia)' : ' (władca)')]);
+const rybaPola = (l = RYB) => wybor('p1', 'Ryba', l) + wybor('p2', 'Mutacja', [['', 'bez mutacji'], ...MUT]) + `<label style="display:flex;gap:8px;align-items:center"><input id="p3" type="checkbox"> Olbrzym</label>`, rybaDane = () => ({ f: $('p1').value, m: $('p2').value, o: $('p3').checked }), rybaOpis = () => nazwa('p1') + ($('p2').value ? ', ' + nazwa('p2') : '') + ($('p3').checked ? ', olbrzym' : '');
+// Prezent z listy: jedna rzecz albo wszystkie ('*'), czasem z liczbą
+const zListy = (et, wsz, lista, ile) => [() => { const l = lista(), nr = typeof l[0][0] === 'number'; return wybor('p1', et, [['*', wsz], ...alfa(l)]).replace('<select', `<select data-nr="${nr ? 1 : ''}"`) + (ile ? pole('p2', ile[0], ile[1], 1, ile[2]) : ''); }, () => { const v = $('p1').value, d = { id: v !== '*' && $('p1').dataset.nr ? +v : v }; if (ile) d.n = lz('p2'); return d; }, () => et.split(' (')[0] + ': ' + nazwa('p1') + (ile ? ' × ' + lz('p2') : '')];
 const P = {
-  nastepna: [rybaPola, rybaDane, () => 'następna ryba: ' + rybaOpis()], ryba: [rybaPola, rybaDane, () => 'ryba: ' + rybaOpis()],
-  kompan: [() => wybor('p1', 'Kompan', alfa(Object.entries(KOMPANI).map(([k, q]) => [k, q.n]))), () => ({ id: $('p1').value }), () => 'kompan ' + nazwa('p1')],
-  wedka: [() => wybor('p1', 'Wędka', alfa(WEDKI.map((w, i) => [i, w.n]))), () => ({ i: lz('p1') }), () => 'wędka ' + nazwa('p1')],
-  stroj: [() => wybor('p1', 'Strój', alfa(Object.entries(STROJE).map(([k, q]) => [k, q.n]))), () => ({ id: $('p1').value }), () => 'strój ' + nazwa('p1')],
-  lodz: [() => wybor('p1', 'Łódź', alfa(LODZIE.map((l, i) => [i, l.n]))), () => ({ i: lz('p1') }), () => 'łódź ' + nazwa('p1')],
-  przyneta: [() => wybor('p1', 'Przynęta', Object.entries(PRZYNETY).map(([k, q]) => [k, q.n])) + pole('p2', 'Ile', 10, 1, 10000), () => ({ id: $('p1').value, n: lz('p2') }), () => nazwa('p1') + ' × ' + lz('p2')],
+  nastepna: [() => rybaPola(), rybaDane, () => 'następna ryba: ' + rybaOpis()], ryba: [() => rybaPola([['*', 'Po jednej z każdej ryby'], ...RYB, ...WLAD]), rybaDane, () => 'ryba: ' + rybaOpis()],
+  kompan: zListy('Kompan', 'Wszyscy kompani', () => Object.entries(KOMPANI).map(([k, q]) => [k, q.n])), wedka: zListy('Wędka', 'Wszystkie wędki', () => WEDKI.map((w, i) => [i, w.n])),
+  mapa: zListy('Mapa', 'Wszystkie mapy', () => STREFY.map((q, i) => [i, q.n + (i >= TAJNE ? ' (tajna)' : '')])), stroj: zListy('Strój', 'Wszystkie stroje', () => Object.entries(STROJE).map(([k, q]) => [k, q.n])),
+  lodz: zListy('Łódź', 'Wszystkie łodzie', () => LODZIE.map((l, i) => [i, l.n])), relikt: zListy('Relikt', 'Wszystkie relikty', () => RELIKTY.map((q, i) => [i, q[0]])), puchar: zListy('Puchar', 'Wszystkie puchary', () => PUCHARY.map((q, i) => [i, q.n])),
+  nurkowanie: zListy('Sprzęt (od razu najwyższy poziom)', 'Cały sprzęt', () => Object.entries(SPRZET_NUR).map(([k, q]) => [k, q.n])), wyprawa: zListy('Wyprawa (od razu ukończona, z nagrodą)', 'Wszystkie wyprawy', () => WYPRAWY.map(w => [w.id, w.n + (w.perk ? ' (perki do ' + w.perk + ')' : '')])),
+  perk: zListy('Perk', 'Wszystkie perki', () => Object.entries(TALENTY).map(([k, q]) => [k, q.n]), ['O ile poziomów', 5, 15]), przyneta: zListy('Przynęta', 'Wszystkie przynęty', () => Object.entries(PRZYNETY).map(([k, q]) => [k, q.n]), ['Ile', 10, 10000]),
+  runa: [() => wybor('p1', 'Runa na wędkę, którą gracz ma w łapie', Object.entries(RUNY).map(([k, q]) => [k, q.n + ': ' + q.d])), () => ({ id: $('p1').value }), () => nazwa('p1')], danie: [() => wybor('p1', 'Danie (działa od razu)', Object.entries(DANIA).map(([k, q]) => [k, q.n + ': ' + q.b])), () => ({ id: $('p1').value }), () => nazwa('p1')],
+  ulepszenie: [() => wybor('p1', 'Które wędki', [['', 'Ta, którą gracz ma w łapie'], ['1', 'Wszystkie wędki gracza']]) + pole('p2', 'O ile (najwyżej do +10)', 10, 1, 10), () => ({ wsz: !!$('p1').value, n: lz('p2') }), () => 'ulepszenie wędek +' + lz('p2')],
+  akwarium: [() => pole('p1', 'Ile miejsc w akwarium', 8, 1, 8), () => ({ n: lz('p1') }), () => lz('p1') + ' miejsc w akwarium'], fala: [() => pole('p1', 'Ile fal (bonusy bez resetu gry)', 1, 1, 100), () => ({ n: lz('p1') }), () => 'fale +' + lz('p1')],
+  komplet: [() => '<p>Wszystkie wędki +10, mapy, wyprawy, kompani, stroje, łodzie, perki, relikty, puchary, sprzęt i przynęty. Tego nie da się cofnąć.</p>', () => ({}), () => 'WSZYSTKO'],
   kasa: [() => pole('p1', 'Ile monet', 10000, 1, 1e11), () => ({ n: lz('p1') }), () => li(lz('p1')) + ' monet'], xp: [() => pole('p1', 'Ile doświadczenia', 1000, 1, 1e9), () => ({ n: lz('p1') }), () => li(lz('p1')) + ' doświadczenia'],
   poziom: [() => pole('p1', 'O ile poziomów', 5, 1, 900), () => ({ n: lz('p1') }), () => '+' + lz('p1') + ' poziomów'], perki: [() => pole('p1', 'Ile punktów', 5, 1, 1000), () => ({ n: lz('p1') }), () => lz('p1') + ' punktów perków'],
 };

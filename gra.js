@@ -11,7 +11,7 @@ let KLUCZ = 'splawik-zapis-1', bezZapisu = false; // po zalogowaniu konto ma wł
 const SIEC = { nick: null, czat: false, inni: new Map(), dymki: new Map(), mn: { cena: 1, xp: 1, szcz: 0, tempo: 1, mut: [] }, poZapisie: null, wyloguj: null };
 
 // ---------- zapis ----------
-const nowy = () => ({ kasa: 0, xp: 0, poz: 1, wedki: [0], wedka: 0, runy: {}, lodzie: [0], lodz: 0, przynety: { robak: 5 }, przyneta: 'robak', siatka: [], atlas: {}, zlecenia: [], x: 1090, kier: 1, tryb: 'lad', wyspa: 0, lodzX: 1240, czas: 9, zlowione: 0, zarobek: 0, dalej: 0, fab: { i: 0, ile: 0 }, muty: {}, osi: {}, wyp: {}, ulep: {}, wladcy: {}, kompani: [], kompan: null, akw: [], akwM: 4, akwT: 0, dzien: '', seriaD: 0, tal: {}, stroje: ['klasyk'], stroj: 'klasyk', bestie: {}, nur: { butla: 0, pletwy: 0, lampa: 0, rekord: 0, ile: 0 }, relikty: [], med: PUCHARY.map(() => 0), danie: null, dania: 0, fala: 0, bonus: false, dzwiek: true, muzyka: true, samouczek: 0, prez: [], perkiX: 0, nast: [], ukryj: false, kiedy: 0 });
+const nowy = () => ({ kasa: 0, xp: 0, poz: 1, wedki: [0], wedka: 0, runy: {}, lodzie: [0], lodz: 0, przynety: { robak: 5 }, przyneta: 'robak', siatka: [], atlas: {}, zlecenia: [], x: 1090, kier: 1, tryb: 'lad', wyspa: 0, lodzX: 1240, czas: 9, zlowione: 0, zarobek: 0, dalej: 0, fab: { i: 0, ile: 0 }, muty: {}, osi: {}, wyp: {}, ulep: {}, wladcy: {}, kompani: [], kompan: null, akw: [], akwM: 4, akwT: 0, dzien: '', seriaD: 0, tal: {}, stroje: ['klasyk'], stroj: 'klasyk', bestie: {}, nur: { butla: 0, pletwy: 0, lampa: 0, rekord: 0, ile: 0 }, relikty: [], med: PUCHARY.map(() => 0), danie: null, dania: 0, fala: 0, bonus: false, dzwiek: true, muzyka: true, samouczek: 0, prez: [], perkiX: 0, nast: [], mapy: [], ukryj: false, kiedy: 0 });
 // Odczyt nie ufa danym: bierze tylko znane pola o poprawnych wartościach.
 function oczysc(d) {
   const s = nowy(); if (!d || typeof d !== 'object') return s;
@@ -37,6 +37,7 @@ function oczysc(d) {
   for (const b of BESTIE) { const n = C(d.bestie?.[b.id], 0, 1e6, 0); if (n) s.bestie[b.id] = n; }
   for (const w of WYPRAWY) { const q = d.wyp?.[w.id]; if (q) s.wyp[w.id] = { k: C(q.k, 0, w.kroki.length, 0), ile: C(q.ile, 0, 1e9, 0) }; }
   if (Array.isArray(d.prez)) s.prez = d.prez.filter(Number.isInteger).slice(-400); s.perkiX = C(d.perkiX, 0, 99999, 0); s.ukryj = d.ukryj === true; s.kiedy = L(d.kiedy, 0, 1e15, 0);
+  if (Array.isArray(d.mapy)) s.mapy = STREFY.map((q, i) => i).filter(i => i >= TAJNE && d.mapy.includes(i));
   if (Array.isArray(d.nast)) s.nast = d.nast.filter(q => q && RYBY.some(r => r.id === q.f)).slice(0, 200).map(q => ({ f: q.f, m: Object.hasOwn(MUTACJE, q.m) ? q.m : null, o: q.o === true }));
   { let wolne = s.poz - 1 + s.perkiX + pktWyp(s); for (const k in TALENTY) { const n = Math.min(wolne, C(d.tal?.[k], 0, talMax(s), 0)); if (n) { s.tal[k] = n; wolne -= n; } } }
   s.stroje = Object.keys(STROJE).filter(k => k === 'klasyk' || (Array.isArray(d.stroje) && d.stroje.includes(k))); s.stroj = s.stroje.includes(d.stroj) ? d.stroj : 'klasyk';
@@ -359,7 +360,7 @@ function osiagniecia() {
 // Wyprawy: kilka kroków, na końcu wędka
 const stanWyp = w => S.wyp[w.id] || (S.dalej >= w.po && (!w.po2 || ukonczona(w.po2)) ? (S.wyp[w.id] = { k: 0, ile: 0 }) : null);
 const ileWyp = (w, q) => { const k = w.kroki[q.k]; return Math.min(k.cel, k.t === 'atlas' ? Object.keys(S.atlas).length : k.t === 'daj' ? S.kasa : q.ile); };
-const otwarte = i => WYPRAWY.some(w => S.wyp[w.id] && w.kroki.some((k, j) => k.otw === i && S.wyp[w.id].k > j));
+const otwarte = i => S.mapy.includes(i) || WYPRAWY.some(w => S.wyp[w.id] && w.kroki.some((k, j) => k.otw === i && S.wyp[w.id].k > j));
 const opisKroku = k => ({ noc: 'Złów ryby nocą', mokro: 'Złów ryby w deszczu lub burzy', czysto: 'Zrób czyste hole (ryba cały czas w polu)', szybko: 'Zatnij błyskawicznie i złów', olb: 'Złów olbrzymy', daj: 'Zapłać monety' })[k.t] || opisFab(k);
 function wyprawy(o) {
   const mokro = pogoda === 'deszcz' || pogoda === 'burza';
@@ -429,7 +430,7 @@ function rysujWyd() {
 const mozeFala = () => S.dalej >= TAJNE - 1 && S.kasa >= FALA_KOSZT(S.fala);
 function nowaFala() {
   if (!mozeFala() || tur) return; const s = S, n = nowy(), zost = s.wedki.filter(i => !WEDKI[i].cena);
-  for (const k of ['xp', 'poz', 'atlas', 'fab', 'muty', 'osi', 'wyp', 'wladcy', 'kompani', 'kompan', 'akwM', 'dzien', 'seriaD', 'tal', 'stroje', 'stroj', 'relikty', 'bestie', 'med', 'nur', 'dania', 'zlowione', 'zarobek', 'dzwiek', 'muzyka']) n[k] = s[k];
+  for (const k of ['xp', 'poz', 'atlas', 'fab', 'muty', 'osi', 'wyp', 'wladcy', 'kompani', 'kompan', 'akwM', 'dzien', 'seriaD', 'tal', 'stroje', 'stroj', 'relikty', 'bestie', 'med', 'nur', 'dania', 'zlowione', 'zarobek', 'dzwiek', 'muzyka', 'prez', 'perkiX', 'nast', 'mapy', 'ukryj']) n[k] = s[k];
   n.fala = s.fala + 1; n.kasa = 1000 * n.fala; n.bonus = true; n.samouczek = 4; n.akwT = Date.now(); n.lodzie = s.lodzie.filter(i => !i || LODZIE[i].lim); n.przynety = { robak: 20 };
   n.siatka = [...s.siatka.filter(q => q.z), ...s.akw].filter(q => RYBA[q.f].r > 4).map(q => ({ ...q, v: Math.min(q.v, 5000), z: true }));
   const w = FALA_WEDKI[n.fala]; n.wedki = [...new Set([0, ...zost, ...(w ? [w] : [])])]; n.wedka = w || [...n.wedki].sort((a, b) => WEDKI[b].szcz - WEDKI[a].szcz)[0];
@@ -954,6 +955,25 @@ const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.sna
 
 // ---------- połączenie z serwerem (używa tego siec.js) ----------
 const ma = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), calk = (v, max) => Math.max(0, Math.min(max, Math.floor(+v) || 0));
+// Rozdaje jedną rzecz albo wszystkie z danego rodzaju ('*'); zwraca nazwę do pokazania
+const RODZAJE = {
+  wedka: [() => WEDKI.map((w, i) => i), i => { if (!S.wedki.includes(i)) S.wedki.push(i); }, i => 'wędka ' + WEDKI[i].n, 'wszystkie wędki'],
+  lodz: [() => LODZIE.map((l, i) => i), i => { if (!S.lodzie.includes(i)) S.lodzie.push(i); }, i => 'łódź ' + LODZIE[i].n, 'wszystkie łodzie'],
+  kompan: [() => Object.keys(KOMPANI), k => { if (!S.kompani.includes(k)) S.kompani.push(k); S.kompan = S.kompan || k; }, k => 'kompan ' + KOMPANI[k].n, 'wszyscy kompani'],
+  stroj: [() => Object.keys(STROJE), k => { if (!S.stroje.includes(k)) S.stroje.push(k); }, k => 'strój ' + STROJE[k].n, 'wszystkie stroje'],
+  // Zwykłe łowiska otwierają się po kolei, więc mapa otwiera też wszystkie bliższe
+  mapa: [() => STREFY.map((s, i) => i), i => { if (i < TAJNE) S.dalej = Math.max(S.dalej, i); else if (!S.mapy.includes(i)) S.mapy.push(i); }, i => 'mapa ' + STREFY[i].n + '. Popłyniesz tam z Mapy', 'wszystkie mapy'],
+  relikt: [() => RELIKTY.map((q, i) => i), i => { if (!S.relikty.includes(i)) S.relikty.push(i); }, i => 'relikt ' + RELIKTY[i][0], 'wszystkie relikty'],
+  puchar: [() => PUCHARY.map((q, i) => i), i => { S.med[i] = (S.med[i] || 0) + 1; }, i => PUCHARY[i].n, 'wszystkie puchary'],
+  nurkowanie: [() => Object.keys(SPRZET_NUR), k => { S.nur[k] = NUR_MAX; }, k => SPRZET_NUR[k].n + ' na najwyższym poziomie', 'cały sprzęt do nurkowania'],
+  perk: [() => Object.keys(TALENTY), (k, n) => { const ile = Math.min(n, talMax() - tal(k)); if (ile > 0) { S.perkiX += ile; S.tal[k] = tal(k) + ile; } }, k => 'perk ' + TALENTY[k].n, 'wszystkie perki'],
+  wyprawa: [() => WYPRAWY.map(w => w.id), k => { const w = WYPRAWY.find(q => q.id === k); S.wyp[k] = { k: w.kroki.length, ile: 0 }; if (WEDKI[w.w] && !S.wedki.includes(w.w)) S.wedki.push(w.w); }, k => 'ukończona wyprawa ' + WYPRAWY.find(q => q.id === k).n, 'wszystkie wyprawy ukończone'],
+  przyneta: [() => Object.keys(PRZYNETY), (k, n) => { S.przynety[k] = Math.min(1e6, (S.przynety[k] || 0) + n); S.przyneta = S.przyneta || k; }, (k, n) => PRZYNETY[k].n + ' × ' + n, 'wszystkie przynęty'],
+  ryba: [() => Object.keys(RYBA), (k, n, d) => { const f = RYBA[k], m = ma(MUTACJE, d.m) ? d.m : null, w = d.o ? f.kg[1] * 1.2 : los(f.kg[0], f.kg[1]), zwykla = RYBY.includes(f); S.siatka.push({ f: k, w, v: zwykla ? wartosc(f, w, m, !!d.o) : Math.round((STREFY[f.z] || STREFY[TAJNE - 1]).baza * (f.bestia ? 140 : 60) * (m ? MUTACJE[m].x : 1)), m, o: !!d.o, z: !zwykla || f.r > 4 }); if (zwykla) { const y = S.atlas[k]; S.atlas[k] = { n: (y ? y.n : 0) + 1, w: Math.max(w, y ? y.w : 0) }; } if (m) S.muty[m] = (S.muty[m] || 0) + 1; }, (k, n, d) => RYBA[k].n + (ma(MUTACJE, d.m) ? ', ' + MUTACJE[d.m].n : '') + ' w siatce', 'po jednej z każdej ryby'],
+};
+function rozdaj(typ, co, n = 1, d = {}) {
+  const [lista, daj, opis, wsz] = RODZAJE[typ], l = lista(); if (co === '*') { for (const q of l) daj(q, n, d); return wsz; } if (!l.includes(co)) return ''; daj(co, n, d); return opis(co, n, d);
+}
 function dar(p) {
   if (S.prez.includes(p.id)) return; const d = p.dane || {}; let co = '';
   switch (p.typ) {
@@ -961,14 +981,14 @@ function dar(p) {
     case 'xp': dodajXp(calk(d.n, 1e9)); co = kasa(calk(d.n, 1e9)) + ' doświadczenia'; break;
     case 'poziom': S.poz = Math.min(999, S.poz + calk(d.n, 998)); co = 'poziomy: ' + calk(d.n, 998); break;
     case 'perki': S.perkiX = Math.min(99999, S.perkiX + calk(d.n, 9999)); co = 'punkty perków: ' + calk(d.n, 9999); break;
-    case 'wedka': if (WEDKI[d.i]) { if (!S.wedki.includes(d.i)) S.wedki.push(d.i); co = 'wędka ' + WEDKI[d.i].n; } break;
-    case 'lodz': if (LODZIE[d.i]) { if (!S.lodzie.includes(d.i)) S.lodzie.push(d.i); co = 'łódź ' + LODZIE[d.i].n; } break;
-    case 'kompan': if (ma(KOMPANI, d.id)) { if (!S.kompani.includes(d.id)) S.kompani.push(d.id); S.kompan = S.kompan || d.id; co = 'kompan ' + KOMPANI[d.id].n; } break;
-    case 'stroj': if (ma(STROJE, d.id)) { if (!S.stroje.includes(d.id)) S.stroje.push(d.id); co = 'strój ' + STROJE[d.id].n; } break;
-    case 'przyneta': if (ma(PRZYNETY, d.id)) { S.przynety[d.id] = Math.min(1e6, (S.przynety[d.id] || 0) + calk(d.n, 1e4)); S.przyneta = S.przyneta || d.id; co = PRZYNETY[d.id].n + ' × ' + calk(d.n, 1e4); } break;
-    case 'nastepna': case 'ryba': { const f = RYBY.find(q => q.id === d.f), m = ma(MUTACJE, d.m) ? d.m : null; if (!f) break;
-      if (p.typ === 'nastepna') { S.nast.push({ f: f.id, m, o: !!d.o }); co = 'coś dużego krąży przy twoim spławiku. Zarzuć wędkę!'; break; }
-      const w = d.o ? f.kg[1] * 1.2 : los(f.kg[0], f.kg[1]), y = S.atlas[f.id]; S.siatka.push({ f: f.id, w, v: wartosc(f, w, m, !!d.o), m, o: !!d.o, z: f.r > 4 }); S.atlas[f.id] = { n: (y ? y.n : 0) + 1, w: Math.max(w, y ? y.w : 0) }; if (m) S.muty[m] = (S.muty[m] || 0) + 1; co = f.n + (m ? ', ' + MUTACJE[m].n : '') + ' w siatce'; }
+    case 'nastepna': { const f = RYBY.find(q => q.id === d.f); if (f) { S.nast.push({ f: f.id, m: ma(MUTACJE, d.m) ? d.m : null, o: !!d.o }); co = 'coś dużego krąży przy twoim spławiku. Zarzuć wędkę!'; } break; }
+    case 'runa': if (ma(RUNY, d.id)) { S.runy[S.wedka] = d.id; co = RUNY[d.id].n + ' na wędce ' + WEDKI[S.wedka].n; } break;
+    case 'ulepszenie': { const l = d.wsz ? S.wedki : [S.wedka]; for (const i of l) S.ulep[i] = Math.min(10, ulep(i) + calk(d.n, 10)); co = d.wsz ? 'ulepszone wszystkie twoje wędki' : 'ulepszona wędka: ' + nazwaW(S.wedka); break; }
+    case 'danie': if (ma(DANIA, d.id)) { S.danie = { id: d.id, t: DANIA[d.id].czas * (1 + tal('kucharz') * .1) }; co = DANIA[d.id].n + ': ' + DANIA[d.id].b; } break;
+    case 'akwarium': S.akwM = Math.min(12, S.akwM + calk(d.n, 8)); co = 'miejsca w akwarium: ' + S.akwM; break;
+    case 'fala': S.fala = Math.min(999, S.fala + calk(d.n, 100)); for (const k in FALA_WEDKI) if (S.fala >= +k && !S.wedki.includes(FALA_WEDKI[k])) S.wedki.push(FALA_WEDKI[k]); co = 'bonusy fali: ' + S.fala; break;
+    case 'komplet': for (const k of ['wyprawa', 'mapa', 'wedka', 'lodz', 'kompan', 'stroj', 'relikt', 'puchar', 'nurkowanie']) rozdaj(k, '*'); rozdaj('perk', '*', 15); rozdaj('przyneta', '*', 100); S.akwM = 12; for (const i of S.wedki) S.ulep[i] = 10; co = 'WSZYSTKO, co jest w grze!'; break;
+    default: if (ma(RODZAJE, p.typ)) co = rozdaj(p.typ, d.id ?? d.i ?? d.f, p.typ === 'przyneta' ? calk(d.n, 1e4) : Math.max(1, calk(d.n, 15)), d);
   }
   S.prez.push(p.id); if (S.prez.length > 400) S.prez.splice(0, S.prez.length - 400); if (co) { toast('Prezent: ' + co, 'dobrze'); dz('zdobycz', 3); } osiagniecia(); hud();
 }
