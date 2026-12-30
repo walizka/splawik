@@ -18,7 +18,7 @@ function zaloguj(o, zapis) {
 }
 $('kForm').onsubmit = async e => {
   e.preventDefault(); const co = e.submitter?.value || 'zaloguj'; $('kInfo').textContent = 'Chwilka...'; for (const b of $('kForm').querySelectorAll('button')) b.disabled = true;
-  try { const o = await api(co, { nick: $('kNick').value.trim(), haslo: $('kHaslo').value }); $('kHaslo').value = ''; zaloguj(o, co === 'rejestruj' && $('kPrzen').checked ? SIEC.lokalny : o.zapis); }
+  try { const o = await api(co, { nick: $('kNick').value.trim(), haslo: $('kHaslo').value }); $('kHaslo').value = ''; zaloguj(o, o.zapis); }
   catch (b) { $('kInfo').textContent = b.kod ? b.message : 'Brak połączenia z serwerem.'; }
   for (const b of $('kForm').querySelectorAll('button')) b.disabled = false;
 };
@@ -55,5 +55,5 @@ $('czat').onsubmit = async e => { e.preventDefault(); const s = $('czatT').value
 $('czatT').addEventListener('keydown', e => { if (e.key === 'Escape') zamknijCzat(); });
 addEventListener('keydown', e => { if (e.key === 'Enter' && dziala && SIEC.czat && SIEC.gra && $('panel').hidden && $('zdobycz').hidden && !e.target.closest('input,button,textarea')) { e.preventDefault(); otworzCzat(); } });
 
-(async () => { try { const o = await api('ja'); $('konto').hidden = false; if (o.zalogowany) zaloguj(o, o.zapis); else $('kPrzenL').hidden = !SIEC.lokalny; } catch { /* brak serwera: gra dla jednej osoby */ } })();
+(async () => { try { const o = await api('ja'); $('konto').hidden = false; if (o.zalogowany) zaloguj(o, o.zapis); } catch { /* brak serwera: gra dla jednej osoby */ } })();
 }
