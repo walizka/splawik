@@ -173,12 +173,15 @@ function rysujBudynek(c, typ, x, y, t, noc) {
 function rysujLodz(c, nr, x, y, kier, t, przod) {
   const l = LODZIE[nr]; c.save(); c.translate(x, y); c.scale(kier, 1);
   if (!przod) {
-    if (nr === 1) { c.fillStyle = '#6e4122'; c.fillRect(-32, -106, 4, 100); c.fillStyle = '#fffaf0'; c.beginPath(); c.moveTo(-34, -104); c.quadraticCurveTo(-82, -58, -68, -24); c.lineTo(-34, -24); c.fill(); wielokat(c, [[-28, -106], [-10, -100], [-28, -94]], l.k2); }
-    if (nr === 2) { prost(c, -58, -46, 36, 36, 4, '#fff1d2'); prost(c, -50, -39, 14, 13, 3, '#8fc4c6'); prost(c, -46, -78, 13, 34, 2, '#26383b'); prost(c, -46, -72, 13, 6, 0, l.k2); for (let i = 0; i < 3; i++) { const u = (t * .5 + i / 3) % 1; c.globalAlpha = (1 - u) * .5; owal(c, -42 - u * 34, -82 - u * 38, 5 + u * 11, 5 + u * 11, '#fff'); } c.globalAlpha = 1; }
-    if (nr === 3) { wielokat(c, [[18, -14], [30, -36], [36, -36], [32, -14]], '#bfeaf2'); prost(c, -82, -32, 17, 28, 4, '#26383b'); prost(c, -84, -37, 21, 9, 4, l.k2); }
+    if (l.typ === 1) { c.fillStyle = '#6e4122'; c.fillRect(-32, -106, 4, 100); c.fillStyle = '#fffaf0'; c.beginPath(); c.moveTo(-34, -104); c.quadraticCurveTo(-82, -58, -68, -24); c.lineTo(-34, -24); c.fill(); wielokat(c, [[-28, -106], [-10, -100], [-28, -94]], l.k2); }
+    if (l.typ === 2) { prost(c, -58, -46, 36, 36, 4, '#fff1d2'); prost(c, -50, -39, 14, 13, 3, '#8fc4c6'); prost(c, -46, -78, 13, 34, 2, '#26383b'); prost(c, -46, -72, 13, 6, 0, l.k2); for (let i = 0; i < 3; i++) { const u = (t * .5 + i / 3) % 1; c.globalAlpha = (1 - u) * .5; owal(c, -42 - u * 34, -82 - u * 38, 5 + u * 11, 5 + u * 11, '#fff'); } c.globalAlpha = 1; }
+    if (l.typ === 3) { wielokat(c, [[18, -14], [30, -36], [36, -36], [32, -14]], '#bfeaf2'); prost(c, -82, -32, 17, 28, 4, '#26383b'); prost(c, -84, -37, 21, 9, 4, l.k2); }
     c.fillStyle = l.k2; c.fillRect(-52, -12, 100, 6); c.restore(); return;
   }
-  const w = nr > 1 ? 80 : 64, p = () => { c.beginPath(); c.moveTo(-w, -14); c.quadraticCurveTo(0, -5, w + 12, -20); c.quadraticCurveTo(w - 6, 16, w - 26, 16); c.lineTo(-w + 14, 16); c.quadraticCurveTo(-w, 10, -w, -14); };
+  const w = l.typ > 1 ? 80 : 64, p = () => { c.beginPath(); c.moveTo(-w, -14); c.quadraticCurveTo(0, -5, w + 12, -20); c.quadraticCurveTo(w - 6, 16, w - 26, 16); c.lineTo(-w + 14, 16); c.quadraticCurveTo(-w, 10, -w, -14); };
   p(); c.fillStyle = l.k; c.fill(); c.save(); p(); c.clip(); c.fillStyle = mieszaj(l.k, '#10131f', .28); c.fillRect(-120, 5, 260, 20); c.strokeStyle = l.k2; c.lineWidth = 5; c.beginPath(); c.moveTo(-w, -11); c.quadraticCurveTo(0, -2, w + 12, -17); c.stroke(); c.restore();
+  if (l.glowa) { const x = w + 8, kac = l.glowa === 'kaczka'; c.strokeStyle = l.k; c.lineWidth = 13; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 10, -14); c.quadraticCurveTo(x + 8, -26, x, -42); c.stroke(); owal(c, x + 2, -48, 13, 11, l.k);
+    if (kac) { c.fillStyle = '#ff8a2f'; c.beginPath(); c.ellipse(x + 17, -45, 9, 4.5, .1, 0, 7); c.fill(); } else { prost(c, x + 4, -52, 20, 11, 5, l.k); wielokat(c, [[x - 6, -56], [x - 14, -70], [x + 2, -58]], l.k2); wielokat(c, [[x - 10, -44], [x - 20, -48], [x - 9, -36]], l.k2); owal(c, x + 21, -49, 1.6, 1.6, '#14100a'); }
+    owal(c, x + 4, -51, 2.6, 2.8, '#fff'); owal(c, x + 5, -51, 1.5, 1.7, '#14100a'); }
   c.restore();
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Spławik</title>
-<meta name="claude:search" content="Spławik to przeglądarkowa gra wędkarska 2D po polsku. Gracz jako wydra zarzuca wędkę, zacina i holuje ryby, sprzedaje je, kupuje wędki i łodzie i odkrywa sześć łowisk. Kolorowa, rysowana kodem scena morska z dniem, nocą i pogodą. Fishing game, symulator łowienia ryb w przeglądarce.">
+<meta name="claude:search" content="Spławik to przeglądarkowa gra wędkarska 2D po polsku. Gracz jako wydra zarzuca wędkę, zacina i holuje ryby, sprzedaje je, zbiera sto wędek z pasywami, mutacje i łodzie, przechodzi fabułę i odkrywa dziewięć łowisk. Kolorowa, rysowana kodem scena morska z dniem, nocą i pogodą. Fishing game, symulator łowienia ryb w przeglądarce.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@600;800&display=swap">
@@ -23,6 +23,7 @@
     <button data-panel="sprzet">Sprzęt</button>
     <button data-panel="atlas">Atlas</button>
     <button data-panel="zlecenia">Zlecenia <em id="hZlec" hidden>!</em></button>
+    <button data-panel="kolekcja">Kolekcja</button>
     <button data-panel="mapa">Mapa</button>
     <button data-panel="opcje">Opcje</button>
   </nav>
@@ -57,13 +58,14 @@
 <section id="tytul">
   <div>
     <h1>Spławik</h1>
-    <p>Jedna wydra, jedna wędka i sześć mórz pełnych ryb.</p>
+    <p>Jedna wydra, jedna wędka i dziewięć mórz pełnych ryb.</p>
     <button id="start">Na ryby</button>
     <small>Spacja albo klik: łowienie. A i D: ruch. E: rozmowa i łódź.</small>
   </div>
 </section>
 
 <script src="dane.js"></script>
+<script src="dane2.js"></script>
 <script src="rysunki.js"></script>
 <script src="gra.js"></script>
 </body>
