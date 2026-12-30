@@ -19,7 +19,7 @@ const ziarno = (a, b = 0, c = 0) => { let h = Math.imul(a | 0, 374761393) ^ Math
 const zap = (...a) => { if (SIEC.nick) SIEC.log.push(a); };
 
 // ---------- zapis ----------
-const nowy = () => ({ kasa: 0, xp: 0, poz: 1, wedki: [0], wedka: 0, runy: {}, lodzie: [0], lodz: 0, przynety: { robak: 5 }, przyneta: 'robak', siatka: [], atlas: {}, zlecenia: [], x: 1090, kier: 1, tryb: 'lad', wyspa: 0, lodzX: 1240, czas: 9, zlowione: 0, zarobek: 0, dalej: 0, fab: { i: 0, ile: 0 }, muty: {}, osi: {}, wyp: {}, ulep: {}, wladcy: {}, kompani: [], kompan: null, akw: [], akwM: 4, akwT: 0, dzien: '', seriaD: 0, tal: {}, stroje: ['klasyk'], stroj: 'klasyk', bestie: {}, nur: { butla: 0, pletwy: 0, lampa: 0, rekord: 0, ile: 0 }, relikty: [], med: PUCHARY.map(() => 0), danie: null, dania: 0, fala: 0, bonus: false, dzwiek: true, muzyka: true, samouczek: 0, prez: [], but: [], perkiX: 0, nast: [], mapy: [], ukryj: false, efInni: true, bezHandlu: false, kiedy: 0 });
+const nowy = () => ({ kasa: 0, xp: 0, poz: 1, wedki: [0], wedka: 0, runy: {}, lodzie: [0], lodz: 0, przynety: { robak: 5 }, przyneta: 'robak', siatka: [], atlas: {}, zlecenia: [], x: 1090, kier: 1, tryb: 'lad', wyspa: 0, lodzX: 1240, czas: 9, zlowione: 0, zarobek: 0, dalej: 0, fab: { i: 0, ile: 0 }, muty: {}, osi: {}, wyp: {}, ulep: {}, wladcy: {}, kompani: [], kompan: null, akw: [], akwM: 4, akwT: 0, dzien: '', seriaD: 0, tal: {}, stroje: ['klasyk'], stroj: 'klasyk', bestie: {}, nur: { butla: 0, pletwy: 0, lampa: 0, rekord: 0, ile: 0 }, relikty: [], med: PUCHARY.map(() => 0), danie: null, dania: 0, fala: 0, bonus: false, dzwiek: true, muzyka: true, samouczek: 0, prez: [], but: [], szum: true, tik: true, glos: { szum: 100, muzyka: 100, dzwiek: 100, tik: 100 }, perkiX: 0, nast: [], mapy: [], ukryj: false, efInni: true, bezHandlu: false, kiedy: 0 });
 // Odczyt nie ufa danym: bierze tylko znane pola o poprawnych wartościach.
 function oczysc(d) {
   const s = nowy(); if (!d || typeof d !== 'object') return s;
@@ -56,7 +56,7 @@ function oczysc(d) {
   if (Array.isArray(d.relikty)) s.relikty = RELIKTY.map((q, i) => i).filter(i => d.relikty.includes(i)); s.med = PUCHARY.map((q, i) => C(d.med?.[i], 0, 1e6, 0));
   for (const k in MUTACJE) { const n = C(d.muty?.[k], 0, 1e9, 0) || (d.muty ? 0 : s.siatka.filter(q => q.m === k).length); if (n) s.muty[k] = n; }
   for (const o of OSIAGNIECIA) { const n = C(d.osi?.[o[0]], 0, o[2].length, 0); if (n) s.osi[o[0]] = n; }
-  s.samouczek = C(d.samouczek, 0, 9, 0); s.bonus = d.bonus === true; s.dzwiek = d.dzwiek !== false; s.muzyka = d.muzyka !== false;
+  s.samouczek = C(d.samouczek, 0, 9, 0); s.bonus = d.bonus === true; s.dzwiek = d.dzwiek !== false; s.muzyka = d.muzyka !== false; s.szum = (d.szum ?? d.dzwiek) !== false; s.tik = (d.tik ?? d.dzwiek) !== false; for (const k in s.glos) s.glos[k] = C(d.glos?.[k], 0, 100, 100);
   return s;
 }
 // Questy na perki: podnoszą limit punktów i dają punkty
@@ -69,7 +69,12 @@ let S = nowy(), brudny = 0;
 function zapisz() { brudny = 0; if (bezZapisu) return; S.kiedy = Date.now(); if (SIEC.poZapisie) SIEC.poZapisie(); try { localStorage.setItem(KLUCZ, JSON.stringify(S)); } catch { /* tryb prywatny: gra działa bez zapisu */ } }
 
 // ---------- dźwięk ----------
-let A = null, szum = null, szyna = null;
+let A = null, szum = null, szyna = null, wyEf = null, wyTik = null;
+// Rodzaje dźwięku: pole zapisu z włącznikiem, nazwa, opis. Głośność 0-100 jest w S.glos
+const DZWIEKI = { szum: ['Szum', 'woda, deszcz i burza w tle'], muzyka: ['Muzyka', 'melodia w tle i przy walce'], dzwiek: ['Efekty', 'plusk, branie, monety, pokazy wędek'], tik: ['Tykanie', 'gdy ryba jest w polu holu'] };
+const glosnosc = k => S[k] ? Math.pow(S.glos[k] / 100, 2) : 0;
+const ustawSzum = () => { szum.gain.value = glosnosc('szum') * (pogoda === 'burza' ? .5 : pogoda === 'deszcz' ? .35 : .13); };
+function ustawGlos() { if (!A) return; ustawSzum(); const T = A.currentTime; for (const [w, k] of [[szyna, 'muzyka'], [wyEf, 'dzwiek'], [wyTik, 'tik']]) w.gain.setTargetAtTime(glosnosc(k), T, .02); }
 function audio() {
   if (A) { if (A.state === 'suspended') A.resume(); return; }
   try {
@@ -77,21 +82,22 @@ function audio() {
     const b = A.createBuffer(1, A.sampleRate * 3, A.sampleRate), d = b.getChannelData(0); let q = 0;
     for (let i = 0; i < d.length; i++) d[i] = q = q * .97 + (Math.random() * 2 - 1) * .03;
     const n = A.createBufferSource(); n.buffer = b; n.loop = true; szum = A.createGain(); szum.gain.value = 0; n.connect(szum).connect(A.destination); n.start();
+    wyEf = A.createGain(); wyEf.connect(A.destination); wyTik = A.createGain(); wyTik.connect(A.destination);
     szyna = A.createGain(); szyna.connect(A.destination); const ech = A.createConvolver(), mok = A.createGain(), ib = A.createBuffer(1, A.sampleRate * 2.4, A.sampleRate), id = ib.getChannelData(0);
-    for (let i = 0; i < id.length; i++) id[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / id.length, 3); ech.buffer = ib; mok.gain.value = .45; szyna.connect(ech).connect(mok).connect(A.destination);
+    for (let i = 0; i < id.length; i++) id[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / id.length, 3); ech.buffer = ib; mok.gain.value = .45; szyna.connect(ech).connect(mok).connect(A.destination); ustawGlos();
   } catch { A = null; }
 }
-function ton(f, dl = .15, gl = .1, typ = 'sine', op = 0, f2 = f, wy = A && A.destination) {
+function ton(f, dl = .15, gl = .1, typ = 'sine', op = 0, f2 = f, wy = wyEf) {
   if (!A) return; const t = A.currentTime + op, o = A.createOscillator(), g = A.createGain();
   o.type = typ; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dl);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gl, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dl);
   o.connect(g).connect(wy); o.start(t); o.stop(t + dl + .05);
 }
 const graj = { plusk: () => { ton(420, .18, .12, 'sine', 0, 90); ton(800, .1, .05, 'sine', .06, 200); }, rzut: () => ton(260, .25, .06, 'triangle', 0, 900), skub: () => ton(520, .07, .06),
-  branie: () => { ton(880, .1, .14, 'triangle'); ton(1175, .18, .14, 'triangle', .1); }, tik: () => ton(1500, .025, .018, 'square'), kasa: () => { ton(988, .08, .08, 'triangle'); ton(1319, .22, .08, 'triangle', .08); },
+  branie: () => { ton(880, .1, .14, 'triangle'); ton(1175, .18, .14, 'triangle', .1); }, tik: () => ton(1500, .025, .018, 'square', 0, 1500, wyTik), kasa: () => { ton(988, .08, .08, 'triangle'); ton(1319, .22, .08, 'triangle', .08); },
   zle: () => { ton(300, .18, .1, 'triangle', 0, 200); ton(210, .3, .1, 'triangle', .16, 120); }, klik: () => ton(600, .05, .05, 'triangle'),
   zdobycz: r => [523, 659, 784, 1047, 1319, 1568].slice(0, 3 + Math.min(3, r)).forEach((f, i) => ton(f, .35, .1, 'triangle', i * .09)) };
-const dz = (n, a) => { if (S.dzwiek) graj[n](a); };
+const dz = (n, a) => { if (n === 'tik' ? S.tik : S.dzwiek) graj[n](a); };
 // Muzyka układa się sama: akordy w półtonach, losowa melodia, inna dla dnia, nocy, tajnych miejsc i walki
 const NASTROJE = {
   dzien: { T: .27, a: [[0, 4, 7, 11], [5, 9, 12, 16], [2, 5, 9, 12], [7, 11, 14, 17]], g: .5 },
@@ -101,7 +107,7 @@ const NASTROJE = {
 };
 let nastNuta = 0, krokM = 0, ostNuta = 4;
 function muzyka(t) {
-  if (!A) return; szum.gain.value = S.dzwiek ? (pogoda === 'burza' ? .5 : pogoda === 'deszcz' ? .35 : .13) : 0;
+  if (!A) return; ustawSzum();
   if (!S.muzyka || t < nastNuta) return; if (t - nastNuta > 1) nastNuta = t;
   const z = strefa(S.x), m = NASTROJE[(R.boss && R.st === 'hol') || (wyd && wyd.id === 'ksiezyc') ? 'walka' : z >= TAJNE || R.st === 'nurek' ? 'cisza' : noc() > .5 ? 'noc' : 'dzien'], ak = m.a[Math.floor(krokM / 16) % 4], i = krokM % 16, f = q => 196 * Math.pow(2, (z * 5 % 12 - 5 + q) / 12);
   const walka = m === NASTROJE.walka;
@@ -472,7 +478,7 @@ function rysujWyd() {
 const mozeFala = () => S.dalej >= TAJNE - 1 && S.kasa >= FALA_KOSZT(S.fala);
 function nowaFala() {
   if (!mozeFala() || tur) return; const s = S, n = nowy(), zost = s.wedki.filter(i => !WEDKI[i].cena);
-  for (const k of ['xp', 'poz', 'atlas', 'fab', 'muty', 'osi', 'wyp', 'wladcy', 'kompani', 'kompan', 'akwM', 'dzien', 'seriaD', 'tal', 'stroje', 'stroj', 'relikty', 'bestie', 'med', 'nur', 'dania', 'zlowione', 'zarobek', 'dzwiek', 'muzyka', 'prez', 'but', 'perkiX', 'nast', 'mapy', 'ukryj', 'efInni', 'bezHandlu']) n[k] = s[k];
+  for (const k of ['xp', 'poz', 'atlas', 'fab', 'muty', 'osi', 'wyp', 'wladcy', 'kompani', 'kompan', 'akwM', 'dzien', 'seriaD', 'tal', 'stroje', 'stroj', 'relikty', 'bestie', 'med', 'nur', 'dania', 'zlowione', 'zarobek', 'dzwiek', 'muzyka', 'szum', 'tik', 'glos', 'prez', 'but', 'perkiX', 'nast', 'mapy', 'ukryj', 'efInni', 'bezHandlu']) n[k] = s[k];
   n.fala = s.fala + 1; n.kasa = 1000 * n.fala; n.bonus = true; n.samouczek = 4; n.akwT = Date.now(); n.lodzie = s.lodzie.filter(i => !i || LODZIE[i].lim); n.przynety = { robak: 20 };
   n.siatka = [...s.siatka.filter(q => q.z), ...s.akw].filter(q => RYBA[q.f].r > 4).map(q => ({ ...q, v: Math.min(q.v, 5000), z: true }));
   const w = FALA_WEDKI[n.fala]; n.wedki = [...new Set([0, ...zost, ...(w ? [w] : [])])]; n.wedka = w || [...n.wedki].sort((a, b) => WEDKI[b].szcz - WEDKI[a].szcz)[0];
@@ -933,7 +939,7 @@ const PANELE = {
   kolekcja: ['Kolekcja', () => `<h3>Osiągnięcia</h3>${OSIAGNIECIA.map(([k, n, p, f]) => { const i = S.osi[k] || 0, cel = p[Math.min(i, p.length - 1)], v = f(S); return `<div class="wiersz"><b>${n}: ${i >= p.length ? 'komplet' : v + ' z ' + cel}</b><div class="post"><s style="width:${ogr(v / cel * 100, 0, 100)}%"></s></div></div>`; }).join('')}<h3>Mutacje: ${Object.keys(S.muty).length} z ${Object.keys(MUTACJE).length}</h3><p>Komplet zwykłych mutacji daje wędkę ${WEDKI[98].n}, a 60 wędek daje ${WEDKI[99].n}.</p><div class="siatka">${Object.entries(MUTACJE).sort((a, b) => a[1].x - b[1].x).map(([k, m]) => `<div class="poz ${S.muty[k] ? 'mam' : ''}"><canvas width="300" height="150" data-ryba="karp" data-mut="${k}" ${S.muty[k] ? '' : 'data-cien="1"'}></canvas><b>${S.muty[k] ? m.n : 'Nieznana'} ×${m.x}</b><small>${m.tylko ? m.tylko : m.w ? 'Tylko ' + WARUNKI[m.w].replace('tylko ', '') : 'Zawsze możliwa'}${S.muty[k] ? '<br>Złowione: ' + S.muty[k] : ''}</small></div>`).join('')}</div>`],
   mapa: ['Mapa', () => `<div class="tor">${STREFY.slice(0, TAJNE).map(s => `<span style="width:${(s.do - s.od) / ((KONIEC + 900) / 100)}%;background:${s.woda[0]}"></span>`).join('')}<i style="left:${ogr((S.x + 900) / ((KONIEC + 900) / 100), 0, 100)}%"></i></div>${STREFY.map((s, i) => { const w = WYSPY[i], tu = strefa(S.x) === i; if (i >= TAJNE && !otwarte(i)) return `<div class="wiersz"><b>Tajne miejsce</b><small>Odkryjesz je w wyprawie „${WYPRAWY.find(q => q.kroki.some(k => k.otw === i)).n}”.</small></div>`; return `<div class="wiersz"><b>${s.n}${tu ? ' (tu jesteś)' : ''}</b>${(SIEC.wladcy || []).some(e => e.dane.z === i) ? '<span class="alarm">Pod wodą krąży władca łowiska!</span>' : ''}${lowy && lowy.z === i ? `<span class="alarm">Wielkie Łowy: ${lowy.b.n} jest tutaj jeszcze ${mmss(lowy.t)}!</span>` : ''}<span>${w.n + ': ' + w.st.map(q => STACJE[q[0]].n.toLowerCase()).join(', ')}. Gatunki: ${RYBY.filter(r => r.z === i && S.atlas[r.id]).length} z ${RYBY.filter(r => r.z === i).length}.</span>${s.opis ? '<span>' + s.opis + '</span>' : ''}${(i < TAJNE ? i <= S.dalej : otwarte(i)) ? guzik('podroz', i, S.tryb === 'lad' && S.wyspa === i ? 'Jesteś tutaj' : 'Płyń tam od razu', S.tryb === 'lad' && S.wyspa === i, 'cicho') : '<small>Dopłyń tu raz łodzią, żeby odblokować szybką podróż.</small>'}</div>`; }).join('')}<p>Płyń łodzią w prawo, żeby dotrzeć na dalsze łowiska. Im dalej, tym cenniejsze i cięższe ryby.</p>`],
   gracze: ['Gracze online', () => SIEC.nick ? `<p>Razem z tobą: ${SIEC.inni.size + 1}</p>` + ([...SIEC.inni.values()].map(q => `<div class="wiersz"><b>${q.nick}</b><span>Poziom ${q.poz}, ${STREFY[strefa(q.x)].n}</span><div class="pasek">${guzik('handluj', q.id, 'Handluj', !!SIEC.handel)}</div></div>`).join('') || '<div class="wiersz"><span>Nikogo innego teraz nie ma. Zaproś znajomych!</span></div>') : '<div class="wiersz"><span>Zaloguj się na ekranie startowym, żeby grać z innymi.</span></div>'],
-  opcje: ['Opcje', () => `<div class="pasek"><div>${guzik('dzwiek', 0, 'Dźwięki: ' + (S.dzwiek ? 'włączone' : 'wyłączone'), false, 'cicho')}${guzik('muzyka', 0, 'Muzyka: ' + (S.muzyka ? 'włączona' : 'wyłączona'), false, 'cicho')}${SIEC.nick ? guzik('ukryj', 0, 'Inni gracze: ' + (S.ukryj ? 'ukryci' : 'widoczni'), false, 'cicho') + guzik('efInni', 0, 'Efekty wędek innych: ' + (S.efInni ? 'włączone' : 'wyłączone'), false, 'cicho') + guzik('bezHandlu', 0, 'Zaproszenia do handlu: ' + (S.bezHandlu ? 'wyłączone' : 'włączone'), false, 'cicho') + guzik('wyloguj', 0, 'Wyloguj', false, 'cicho') : ''}</div></div>${SIEC.nick ? '<p>Grasz jako <b>' + SIEC.nick + '</b>. Postęp zapisuje się na twoim koncie.</p>' : ''}<p>Złowione ryby: ${kasa(S.zlowione)}. Zarobek ze skupu: ${kasa(S.zarobek)} monet.</p><div class="wiersz"><b>Sterowanie</b><span>A i D lub strzałki: ruch. Spacja lub klik: rzut, zacięcie i hol. E: użyj. Esc: zamknij okno.</span></div>${SIEC.nick ? '' : `<div class="wiersz"><b>Kod zapisu</b><span>Gra zapisuje się sama w tej przeglądarce. Kodem przeniesiesz ją na inne urządzenie.</span><textarea id="kod" aria-label="Kod zapisu" spellcheck="false">${btoa(JSON.stringify(S))}</textarea><div class="pasek"><div>${guzik('kopiuj', 0, 'Kopiuj kod')}${guzik('wczytaj', 0, 'Wczytaj wklejony kod', false, 'cicho')}</div></div></div>`}<div>${guzik('reset', 0, reset ? 'Na pewno? Kliknij, by skasować grę' : 'Zacznij od nowa', false, reset ? '' : 'cicho')}</div>`],
+  opcje: ['Opcje', () => `<div class="wiersz glosy"><b>Dźwięk</b>${Object.entries(DZWIEKI).map(([k, [n, d]]) => `<div><label for="gl-${k}">${n}<small>${d}</small></label><input type="range" id="gl-${k}" data-gl="${k}" min="0" max="100" step="5" value="${S[k] ? S.glos[k] : 0}"><output>${S[k] ? S.glos[k] : 0}%</output>${guzik('wycisz', k, S[k] ? 'Wycisz' : 'Włącz', false, 'cicho')}</div>`).join('')}</div><div class="pasek"><div>${SIEC.nick ? guzik('ukryj', 0, 'Inni gracze: ' + (S.ukryj ? 'ukryci' : 'widoczni'), false, 'cicho') + guzik('efInni', 0, 'Efekty wędek innych: ' + (S.efInni ? 'włączone' : 'wyłączone'), false, 'cicho') + guzik('bezHandlu', 0, 'Zaproszenia do handlu: ' + (S.bezHandlu ? 'wyłączone' : 'włączone'), false, 'cicho') + guzik('wyloguj', 0, 'Wyloguj', false, 'cicho') : ''}</div></div>${SIEC.nick ? '<p>Grasz jako <b>' + SIEC.nick + '</b>. Postęp zapisuje się na twoim koncie.</p>' : ''}<p>Złowione ryby: ${kasa(S.zlowione)}. Zarobek ze skupu: ${kasa(S.zarobek)} monet.</p><div class="wiersz"><b>Sterowanie</b><span>A i D lub strzałki: ruch. Spacja lub klik: rzut, zacięcie i hol. E: użyj. Esc: zamknij okno.</span></div>${SIEC.nick ? '' : `<div class="wiersz"><b>Kod zapisu</b><span>Gra zapisuje się sama w tej przeglądarce. Kodem przeniesiesz ją na inne urządzenie.</span><textarea id="kod" aria-label="Kod zapisu" spellcheck="false">${btoa(JSON.stringify(S))}</textarea><div class="pasek"><div>${guzik('kopiuj', 0, 'Kopiuj kod')}${guzik('wczytaj', 0, 'Wczytaj wklejony kod', false, 'cicho')}</div></div></div>`}<div>${guzik('reset', 0, reset ? 'Na pewno? Kliknij, by skasować grę' : 'Zacznij od nowa', false, reset ? '' : 'cicho')}</div>`],
 };
 let wroc = null;
 function otworz(n) {
@@ -1046,7 +1052,7 @@ const AKCJE = {
   odbierz: i => { const q = S.zlecenia[i]; if (!q || q.ile < q.cel) return; S.kasa += q.nag; zap('zlec', q.nag, q.z); dodajXp(25 * (1 + q.z * .6)); S.zlecenia[i] = noweZlecenie(); dz('kasa'); toast('Nagroda: ' + kasa(q.nag) + ' monet.', 'dobrze'); },
   wymien: i => { S.zlecenia[i] = noweZlecenie(); },
   efInni: () => { S.efInni = !S.efInni; }, bezHandlu: () => { S.bezHandlu = !S.bezHandlu; }, ...AKCJE_HANDLU, ukryj: () => { S.ukryj = !S.ukryj; }, wyloguj: () => { if (SIEC.wyloguj) SIEC.wyloguj(); return true; },
-  dzwiek: () => { S.dzwiek = !S.dzwiek; }, muzyka: () => { S.muzyka = !S.muzyka; },
+  wycisz: k => { if (!ma(DZWIEKI, k)) return; S[k] = !S[k]; if (S[k] && !S.glos[k]) S.glos[k] = 50; ustawGlos(); },
   kopiuj: () => { const p = $('kod'); p.select(); const nie = () => toast('Zaznaczyłem kod. Skopiuj go skrótem Ctrl+C.'); try { navigator.clipboard.writeText(p.value).then(() => toast('Kod skopiowany.', 'dobrze'), nie); } catch { nie(); } return true; },
   wczytaj: () => { if (SIEC.nick) return; try { const d = JSON.parse(atob($('kod').value.trim())); if (!d || !Array.isArray(d.wedki)) throw 0; S = oczysc(d); poWczytaniu(); toast('Zapis wczytany.', 'dobrze'); } catch { toast('Ten kod jest niepoprawny.', 'zle'); return true; } },
   reset: () => { if (!reset) { reset = true; return; } reset = false; S = nowy(); S.bonus = true; poWczytaniu(); toast('Nowa gra. Powodzenia!'); },
@@ -1055,6 +1061,12 @@ function sprzedane(v) { S.kasa += v; S.zarobek += v; dz('kasa'); toast('Sprzedan
 function kupPrz(k, n) { if (Object.hasOwn(PRZYNETY, k) && plac(PRZYNETY[k].cena * n)) { S.przynety[k] = (S.przynety[k] || 0) + n; if (!S.przyneta) S.przyneta = k; } }
 function poWczytaniu() { while (S.zlecenia.length < 3) S.zlecenia.push(noweZlecenie()); kam = S.x; ostStrefa = strefa(S.x); vx = 0; if (!gra && innerWidth > 760) kam -= 215; cienie.length = 0; WYGLAD.id = S.stroj; lawica = butelka = wladca = null; komX = S.x; lowy = null; gosc = 0; efekty = []; napisy = []; if (!S.akwT) S.akwT = Date.now(); passa = licznik = 0; R = { st: 'spokoj' }; }
 
+// Suwaki głośności: działają od razu, bez przerysowania panelu
+$('pTresc').addEventListener('input', e => {
+  const k = e.target.dataset.gl; if (!k) return; const v = +e.target.value; S[k] = v > 0; if (v) S.glos[k] = v; ustawGlos();
+  const w = e.target.parentElement; w.querySelector('output').textContent = v + '%'; w.querySelector('button').textContent = v ? 'Wycisz' : 'Włącz';
+});
+$('pTresc').addEventListener('change', e => { const k = e.target.dataset.gl; if (!k) return; if (k === 'dzwiek' || k === 'tik') dz(k === 'tik' ? 'tik' : 'kasa'); zapisz(); });
 $('pTresc').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return; dz('klik'); const { a, v } = b.dataset; if (!AKCJE[a](v)) { maluj(); const q = [...$('pTresc').querySelectorAll('button')].find(z => z.dataset.a === a && z.dataset.v === v && !z.disabled); (q || $('pX')).focus({ preventScroll: true }); } hud(); zapisz(); });
 $('pKarty').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dz('klik'); panel = b.dataset.tab; reset = false; maluj(true); $('pKarty').querySelector('[aria-pressed=true]').focus(); });
 $('pX').onclick = zamknij; $('panel').addEventListener('click', e => { if (e.target === $('panel')) zamknij(); });
@@ -1072,7 +1084,7 @@ for (const [i, k] of [['bL', 'l'], ['bP', 'p']]) { $(i).addEventListener('pointe
 addEventListener('contextmenu', e => { if (!e.target.closest('textarea')) e.preventDefault(); });
 const KIER = { KeyA: 'l', ArrowLeft: 'l', KeyD: 'p', ArrowRight: 'p', KeyW: 'g', ArrowUp: 'g', KeyS: 'd', ArrowDown: 'd' };
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || !gra || bezZapisu || e.target.closest?.('input')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || !gra || bezZapisu || e.target.closest?.('input:not([type=range])')) return;
   if (panel) { if (e.code === 'Escape') zamknij(); if (e.code === 'Tab') { const l = [...$('panel').querySelectorAll('button:not(:disabled),textarea,input')], a = l[0], z = l[l.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } return; }
   if (R.st === 'pokaz') { if (['Space', 'Enter', 'Escape', 'KeyE'].includes(e.code)) { e.preventDefault(); if (!e.repeat) schowajZdobycz(); } return; }
   if (KIER[e.code]) { klaw[KIER[e.code]] = true; e.preventDefault(); }
@@ -1208,5 +1220,5 @@ Object.defineProperties(SIEC, Object.getOwnPropertyDescriptors({
 window.SIEC = SIEC;
 
 // Do testów w konsoli
-window.SPLAWIK = { get jakosc() { return jakosc; }, set jakosc(v) { jakosc = v; stala = true; rozmiar(); }, get N() { return N; }, get tur() { return tur; }, get wyd() { return wyd; }, zacznijWyd, skladniki, nowaFala, moc, zanurz, wypusc, odpal, zacznijLowy, get lowy() { return lowy; }, talMax, punkty, holX, szczescie, startTur, get S() { return S; }, get R() { return R; }, krok: d => { t += d; krok(d); }, wcisnij, pusc, schowajZdobycz, otworz, zamknij, oczysc, losujRybe, uzyj, BESTIA, WLADCA, wladca: z => { wladca = z ? { x: S.x + z, z: strefa(S.x + z), t: 100 } : wladca; return wladca; }, ustaw: p => { pogoda = p; nastPog = 999; }, zegar, swiat: () => ({ lawica, butelka, cienie, monetyN, skoki, czas: S.czas, pogoda }), klaw, rysuj };
+window.SPLAWIK = { get jakosc() { return jakosc; }, set jakosc(v) { jakosc = v; stala = true; rozmiar(); }, get N() { return N; }, get tur() { return tur; }, get wyd() { return wyd; }, zacznijWyd, skladniki, nowaFala, moc, zanurz, wypusc, odpal, zacznijLowy, get lowy() { return lowy; }, talMax, punkty, holX, szczescie, startTur, get S() { return S; }, get R() { return R; }, krok: d => { t += d; krok(d); }, wcisnij, pusc, schowajZdobycz, otworz, zamknij, oczysc, losujRybe, uzyj, BESTIA, WLADCA, glosy: () => A && { szum: szum.gain.value, muzyka: szyna.gain.value, dzwiek: wyEf.gain.value, tik: wyTik.gain.value }, wladca: z => { wladca = z ? { x: S.x + z, z: strefa(S.x + z), t: 100 } : wladca; return wladca; }, ustaw: p => { pogoda = p; nastPog = 999; }, zegar, swiat: () => ({ lawica, butelka, cienie, monetyN, skoki, czas: S.czas, pogoda }), klaw, rysuj };
 }
