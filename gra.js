@@ -10,7 +10,7 @@ const spokojnie = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KLUCZ = 'splawik-zapis-1';
 
 // ---------- zapis ----------
-const nowy = () => ({ kasa: 0, xp: 0, poz: 1, wedki: [0], wedka: 0, runy: {}, lodzie: [0], lodz: 0, przynety: { robak: 5 }, przyneta: 'robak', siatka: [], atlas: {}, zlecenia: [], x: 1090, kier: 1, tryb: 'lad', wyspa: 0, lodzX: 1240, czas: 9, zlowione: 0, zarobek: 0, dalej: 0, fab: { i: 0, ile: 0 }, muty: {}, osi: {}, bonus: false, dzwiek: true, muzyka: true, samouczek: 0 });
+const nowy = () => ({ kasa: 0, xp: 0, poz: 1, wedki: [0], wedka: 0, runy: {}, lodzie: [0], lodz: 0, przynety: { robak: 5 }, przyneta: 'robak', siatka: [], atlas: {}, zlecenia: [], x: 1090, kier: 1, tryb: 'lad', wyspa: 0, lodzX: 1240, czas: 9, zlowione: 0, zarobek: 0, dalej: 0, fab: { i: 0, ile: 0 }, muty: {}, osi: {}, wyp: {}, bonus: false, dzwiek: true, muzyka: true, samouczek: 0 });
 // Odczyt nie ufa danym: bierze tylko znane pola o poprawnych wartościach.
 function oczysc(d) {
   const s = nowy(); if (!d || typeof d !== 'object') return s;
@@ -26,10 +26,11 @@ function oczysc(d) {
   for (const r of RYBY) { const a = d.atlas?.[r.id]; if (a && a.n > 0) s.atlas[r.id] = { n: C(a.n, 1, 1e9, 1), w: L(a.w, 0, 1e6, r.kg[0]) }; }
   if (Array.isArray(d.zlecenia)) s.zlecenia = d.zlecenia.filter(q => q && ['ryba', 'strefa', 'rzad', 'kg'].includes(q.t) && STREFY[q.z] && q.cel > 0 && q.ile >= 0 && q.nag > 0 && (q.t !== 'ryba' || Object.hasOwn(RYBA, q.f)) && (q.t !== 'rzad' || RZADKOSCI[q.r])).slice(0, 3).map(q => ({ t: q.t, z: q.z, f: q.f, r: q.r, cel: +q.cel, ile: +q.ile, nag: +q.nag }));
   s.tryb = d.tryb === 'lodz' ? 'lodz' : 'lad'; s.wyspa = C(d.wyspa, 0, WYSPY.length - 1, 0); s.kier = d.kier === -1 ? -1 : 1;
-  s.lodzX = L(d.lodzX, 1240, KONIEC - 100, 1240); const [a, b] = zakres(s.wyspa); s.x = s.tryb === 'lad' ? L(d.x, a, b, b) : s.lodzX;
+  s.lodzX = L(d.lodzX, 1240, 45000, 1240); if (s.lodzX > KONIEC - 100 && !STREFY.some((q, i) => i >= TAJNE && s.lodzX > q.od && s.lodzX < q.do)) s.lodzX = 1240; const [a, b] = zakres(s.wyspa); s.x = s.tryb === 'lad' ? L(d.x, a, b, b) : s.lodzX;
   if (s.tryb === 'lad' && !konce(s.wyspa).some(p => Math.abs(p - s.lodzX) < 90)) s.lodzX = WYSPY[s.wyspa].p1 + 60;
   s.czas = L(d.czas, 0, 24, 9) % 24; for (const k of ['zlowione', 'zarobek']) s[k] = L(d[k], 0, 1e12, 0);
-  s.dalej = C(d.dalej, 0, STREFY.length - 1, 0); s.fab = { i: C(d.fab?.i, 0, FABULA.length, 0), ile: C(d.fab?.ile, 0, 1e9, 0) };
+  s.dalej = C(d.dalej, 0, TAJNE - 1, 0); s.fab = { i: C(d.fab?.i, 0, FABULA.length, 0), ile: C(d.fab?.ile, 0, 1e9, 0) };
+  for (const w of WYPRAWY) { const q = d.wyp?.[w.id]; if (q) s.wyp[w.id] = { k: C(q.k, 0, w.kroki.length, 0), ile: C(q.ile, 0, 1e9, 0) }; }
   for (const k in MUTACJE) { const n = C(d.muty?.[k], 0, 1e9, 0) || s.siatka.filter(q => q.m === k).length; if (n) s.muty[k] = n; }
   for (const o of OSIAGNIECIA) { const n = C(d.osi?.[o[0]], 0, o[2].length, 0); if (n) s.osi[o[0]] = n; }
   s.samouczek = C(d.samouczek, 0, 9, 0); s.bonus = d.bonus === true; s.dzwiek = d.dzwiek !== false; s.muzyka = d.muzyka !== false;
@@ -78,16 +79,19 @@ let kam = 1090, mgla = 0, ciemno = 0, vx = 0, ostStrefa = -1;
 const klaw = {}, czastki = [], cienie = [];
 let R = { st: 'spokoj' }; // stan łowienia
 const strefa = x => { const i = STREFY.findIndex(s => x < s.do); return i < 0 ? STREFY.length - 1 : i; };
+const morze = x => { const i = strefa(x); return i < TAJNE ? [1240, KONIEC - 100] : [STREFY[i].od + 150, STREFY[i].do - 150]; };
+const bon = k => (STREFY[strefa(S.x)].bon || {})[k] || 0;
+const godz = () => STREFY[strefa(S.x)].godz ?? S.czas;
 const flora = i => STREFY[i].fl ?? i;
-const noc = () => { const h = S.czas; return h < 5 || h > 21 ? 1 : h < 7 ? (7 - h) / 2 : h > 19 ? (h - 19) / 2 : 0; };
+const noc = () => { const h = godz(); return h < 5 || h > 21 ? 1 : h < 7 ? (7 - h) / 2 : h > 19 ? (h - 19) / 2 : 0; };
 const spelnia = w => !w || (w === 'noc' ? noc() > .5 : w === 'dzien' ? noc() <= .5 : w === 'deszcz' ? pogoda === 'deszcz' || pogoda === 'burza' : pogoda === w);
 const naLadzie = x => WYSPY.some(w => x > w.x0 - 45 && x < w.x1 + 45);
-function dno(x) { const i = strefa(x), s = STREFY[i]; let g = s.dno; const n = STREFY[i + 1], p = STREFY[i - 1]; if (n && x > s.do - 500) g = lerp(g, (g + n.dno) / 2, (x - s.do + 500) / 500); if (p && x < s.od + 500) g = lerp((g + p.dno) / 2, g, (x - s.od) / 500); return g + Math.sin(x * .004) * 28 + Math.sin(x * .013) * 12; }
+function dno(x) { const i = strefa(x), s = STREFY[i]; let g = s.dno; const n = STREFY[i + 1], p = STREFY[i - 1]; if (n && i < TAJNE - 1 && x > s.do - 500) g = lerp(g, (g + n.dno) / 2, (x - s.do + 500) / 500); if (p && i < TAJNE && x < s.od + 500) g = lerp((g + p.dno) / 2, g, (x - s.od) / 500); return g + Math.sin(x * .004) * 28 + Math.sin(x * .013) * 12; }
 function grunt(x) { const w = WYSPY[S.wyspa]; if (x < w.x0 || x > w.x1) return -34; return -34 - 18 * Math.min(1, Math.min(x - w.x0, w.x1 - x) / 90); }
 const fala = x => Math.sin(x * .021 + t * 1.5) * 2.6 + Math.sin(x * .009 - t) * 3 * (pogoda === 'burza' ? 2.6 : 1);
 const pas = id => { let v = 0; for (const p of WEDKI[S.wedka].pas || []) if (p[0] === id) v = p[1]; return v; };
 const opisPas = w => (w.pas || []).map(([k, v]) => `<small><b>${PASYWY[k][0]}</b>: ${PASYWY[k][1](String(v).replace('.', ','))}</small>`).join('');
-let passa = 0, licznik = 0;
+let passa = 0, licznik = 0, echo = false;
 const moc = () => { const w = WEDKI[S.wedka], r = RUNY[S.runy[S.wedka]] || {}; return { szcz: w.szcz + (r.szcz || 0) + (S.poz - 1) * .015, tempo: w.tempo * (r.tempo || 1), kontr: w.kontr + (r.kontr || 0), spok: Math.min(.72, w.spok + (r.spok || 0)), kg: w.kg * (r.kg || 1), mut: (r.mut || 1) * (pas('mut') || 1), cena: (r.cena || 1) * (1 + pas('cena') / 100) * (POGODY[pogoda].cena || 1) }; };
 const przyneta = () => S.przyneta && S.przynety[S.przyneta] > 0 ? PRZYNETY[S.przyneta] : null;
 
@@ -120,28 +124,29 @@ function pusc() {
 function zwin() { R = { st: 'spokoj', blok: t + .25 }; }
 function wyladuj() {
   const x = R.cel, ide = R.ide;
-  if (naLadzie(x) || x > KONIEC) { zwin(); toast(x > KONIEC ? 'Dalej jest już koniec mapy.' : 'Spławik spadł na ląd. Rzuć w stronę wody.', 'zle'); return; }
+  if (naLadzie(x) || x > morze(S.x)[1] + 100) { zwin(); toast(x > morze(S.x)[1] + 100 ? 'Dalej jest już koniec mapy.' : 'Spławik spadł na ląd. Rzuć w stronę wody.', 'zle'); return; }
   bryzg(x, 0, 14); dz('plusk'); R = { st: 'czeka', x, ide, skub: 0 }; planuj();
   if (wLawicy(x)) toast('Trafiony środek ławicy!', 'dobrze');
 }
 const wLawicy = x => lawica && Math.abs(lawica.x - x) < 120;
 function planuj() {
-  const p = przyneta(), m = moc(), tempo = m.tempo * (p ? p.tempo : .85) * POGODY[pogoda].tempo * (wLawicy(R.x) ? 1.6 : 1);
+  const p = przyneta(), m = moc(), tempo = m.tempo * (p ? p.tempo : .85) * POGODY[pogoda].tempo * (bon('tempo') || 1) * (wLawicy(R.x) ? 1.6 : 1);
   R.st = 'czeka'; R.f = 0; R.ile = Math.max(1.3, los(5, 11) / tempo); R.nast = R.ile * los(.3, .6);
 }
-function szczescie(x, ide) { const p = przyneta(); return moc().szcz + (p ? p.szcz : 0) + POGODY[pogoda].szcz + (ide ? .3 : 0) + (wLawicy(x) ? .5 : 0) + (noc() > .5 ? pas('noc') : pas('dzien')) + (pogoda === 'deszcz' || pogoda === 'burza' ? pas('sztorm') : 0) + pas('seria') * Math.min(10, passa); }
+function szczescie(x, ide) { const p = przyneta(); return moc().szcz + (p ? p.szcz : 0) + POGODY[pogoda].szcz + (ide ? .3 : 0) + (wLawicy(x) ? .5 : 0) + (noc() > .5 ? pas('noc') : pas('dzien')) + (pogoda === 'deszcz' || pogoda === 'burza' ? pas('sztorm') : 0) + pas('seria') * Math.min(10, passa) + bon('szcz') + (echo ? pas('echo') : 0); }
 function losujRybe(x, szcz) { return losWaga(RYBY.filter(r => r.z === strefa(x) && spelnia(r.w)).map(r => [r, RZADKOSCI[r.r].waga * Math.pow(1 + szcz, r.r * .55)])); }
 function zatnij() {
   const p = przyneta(), szcz = szczescie(R.x, R.ide), f = losujRybe(R.x, szcz), m = moc();
   let w = lerp(f.kg[0], f.kg[1], Math.pow(Math.random(), 1.9)), olb = false;
   if (Math.random() < .04 + szcz * .01 + pas('olbrzym') / 100) { olb = true; w = f.kg[1] * los(1.05, 1.5); }
   const naladowana = pas('ladunek') && ++licznik >= pas('ladunek'); if (naladowana) licznik = 0;
-  let mut = null; if (naladowana || Math.random() < .055 * m.mut * (p ? p.mut : 1) * (1 + szcz * .15)) mut = losWaga(Object.entries(MUTACJE).filter(e => spelnia(e[1].w)).map(e => [e[0], e[1].waga]));
+  let mut = null; if (naladowana || Math.random() < .055 * (bon('mut') || 1) * m.mut * (p ? p.mut : 1) * (1 + szcz * .15)) mut = losWaga(Object.entries(MUTACJE).filter(e => spelnia(e[1].w)).map(e => [e[0], e[1].waga]));
+  if (!mut && Math.random() * 100 < pas('brokat')) mut = 'teczowa';
   if (p && Math.random() * 100 >= pas('oszcz') && --S.przynety[S.przyneta] <= 0) { delete S.przynety[S.przyneta]; toast('Skończyła się przynęta: ' + p.n + '.'); S.przyneta = null; }
   const szybko = R.f < .4, tr = RZADKOSCI[f.r].trud, ciezka = w > m.kg;
   // Rzadka i za ciężka ryba osłabia Spokój wędki (może spaść poniżej zera), nie Kontrolę.
-  const spok = m.spok - tr * .35 - (ciezka ? .3 : 0);
-  R = { st: 'hol', x: R.x, f, w, olb, mut, ciezka, ps: (szybko ? .42 : .3) + pas('start') / 100, dz: 3, mr: 5, lod: 0, pole: .5, v: 0, szer: .19 + m.kontr, ryba: .5, cel: .5, zmiana: .7, tr: Math.min(1.3, tr * (1 - spok * .6)), trzyma: false, tik: 0, czas: 0 };
+  const spok = m.spok + bon('spok') - tr * .35 - (ciezka ? .3 : 0);
+  R = { st: 'hol', x: R.x, f, w, olb, mut, ciezka, ps: (szybko ? .42 : .3) + pas('start') / 100, dz: 3, mr: 5, lod: 0, szybko, czysto: true, pole: .5, v: 0, szer: .19 + m.kontr, ryba: .5, cel: .5, zmiana: .7, tr: Math.min(1.3, tr * (1 - spok * .6)), trzyma: false, tik: 0, czas: 0 };
   dz('branie'); bryzg(R.x, 0, 18); if (szybko) toast('Błyskawiczne zacięcie!', 'dobrze'); if (ciezka) toast('Ta ryba jest za ciężka na twoją wędkę. Będzie trudno!', 'zle');
 }
 function hol(dt) {
@@ -150,24 +155,26 @@ function hol(dt) {
   if ((R.zmiana -= dt) <= 0) { const s = .18 + R.tr * .55; R.cel = ogr(R.ryba + los(-s, s), .06, .94); if (Math.abs(R.cel - R.ryba) < .06) R.cel = ogr(1 - R.ryba, .06, .94) * .3 + R.ryba * .7; R.zmiana = los(.8, 2) * (1.35 - R.tr * .75); }
   if (pas('dzgn') && (R.dz -= dt) <= 0) { R.dz = 3; R.ps += pas('dzgn') / 100; bryzg(R.x, 0, 8, WEDKI[S.wedka].k); dz('klik'); }
   if (pas('mroz') && (R.mr -= dt) <= 0) { R.mr = 5; R.lod = pas('mroz'); } R.lod = Math.max(0, R.lod - dt);
+  if (R.w_polu && pas('cisza')) R.tr = Math.max(.05, R.tr * Math.exp(-pas('cisza') / 100 * dt)); if (pas('magnes')) R.v += ogr(R.ryba - R.pole, -.3, .3) * pas('magnes') * 9 * dt;
   const mx = R.lod ? 0 : (.2 + R.tr * .62) * dt; R.ryba += ogr((R.cel - R.ryba) * 4 * dt, -mx, mx);
   if (WEDKI[S.wedka].fx === 'gwiazdy' && S.dzwiek && (R.nuta = (R.nuta || 0) - dt) <= 0) { R.nuta = .32; ton([523, 587, 698, 784, 880, 1047][Math.floor(los(0, 6))], .7, .045); }
   R.w_polu = Math.abs(R.ryba - R.pole) < a + .012;
   R.ps += R.w_polu ? dt / (5 + RZADKOSCI[R.f.r].trud * 7) * (R.ciezka ? .5 : 1) : R.czas < 1.2 ? 0 : -dt / (8.5 - R.tr * 3.5);
   if (R.w_polu && (R.tik -= dt) <= 0) { dz('tik'); R.tik = .11; } if (Math.random() < dt * 8) bryzg(R.x, 0, 2);
+  if (!R.w_polu && R.czas > 1.2) R.czysto = false; if (pas('cios') && R.ps >= pas('cios') / 100) R.ps = 1;
   if (R.ps <= 0 && pas('ratunek') && !R.ratunek) { R.ratunek = true; R.ps = pas('ratunek') / 100; toast('Druga szansa! Ryba wraca.', 'dobrze'); }
   if (R.ps >= 1) zlap(); else if (R.ps <= 0) { passa = 0; dz('zle'); toast(R.f.r > 2 ? 'Zerwała się! ' + RZADKOSCI[R.f.r].n + ' ryba uciekła.' : 'Ryba uciekła. Spróbuj jeszcze raz.', 'zle'); zwin(); }
 }
 function wartosc(f, w, mut, olb) { const sr = (f.kg[0] + f.kg[1]) / 2; return Math.max(1, Math.round(STREFY[f.z].baza * RZADKOSCI[f.r].mnoz * Math.pow(w / sr, .6) * (mut ? MUTACJE[mut].x : 1) * (olb ? 1.4 : 1) * moc().cena)); }
 function zlap() {
-  const { f, w, mut, olb } = R, v = wartosc(f, w, mut, olb), rz = RZADKOSCI[f.r], byl = S.atlas[f.id], nowa = !byl;
+  const { f, w, mut, olb, szybko, czysto } = R, v = Math.round(wartosc(f, w, mut, olb) * (czysto ? 1.15 : 1) * (1 + Math.min(10, passa) * .02)), rz = RZADKOSCI[f.r], byl = S.atlas[f.id], nowa = !byl;
   S.siatka.push({ f: f.id, w, v, m: mut, o: olb, z: false }); S.zlowione++; S.atlas[f.id] = { n: (byl ? byl.n : 0) + 1, w: Math.max(w, byl ? byl.w : 0) };
   passa++; if (mut) S.muty[mut] = (S.muty[mut] || 0) + 1;
-  let extra = ''; if (Math.random() * 100 < pas('podwoj')) { S.siatka.push({ f: f.id, w, v, m: mut, o: olb, z: false }); S.zlowione++; extra += ' Podwójny połów!'; }
+  echo = f.r >= 2; let extra = czysto ? ' Czysty hol: +15%.' : ''; if (passa > 2) extra += ' Passa ' + passa + '.'; if (Math.random() * 100 < pas('podwoj')) { S.siatka.push({ f: f.id, w, v, m: mut, o: olb, z: false }); S.zlowione++; extra += ' Podwójny połów!'; }
   if (Math.random() * 100 < pas('skarb')) { const q = Math.round(STREFY[f.z].baza * los(3, 8)); S.kasa += q; extra += ' Skarb: ' + kasa(q) + ' monet!'; }
   let info = waga(w) + ', wartość ' + kasa(v) + ' monet.';
   if (nowa) { const b = Math.round(STREFY[f.z].baza * rz.mnoz * 1.5); S.kasa += b; info += ' Nowy gatunek, premia ' + kasa(b) + '.'; } else if (w > byl.w) info += ' Twój nowy rekord!'; info += extra;
-  dodajXp(rz.xp * (1 + f.z * .5) * (nowa ? 2 : 1) * (1 + pas('xp') / 100)); postepZlecen(f, w); fabula(f, mut); osiagniecia();
+  dodajXp(rz.xp * (1 + f.z * .5) * (nowa ? 2 : 1) * (1 + pas('xp') / 100) * (bon('xp') || 1)); postepZlecen(f, w); fabula(f, mut); wyprawy({ f, mut, olb, szybko, czysto }); osiagniecia();
   if (Object.keys(S.atlas).length === RYBY.length && !S.wedki.includes(8)) { S.wedki.push(8); toast('Komplet atlasu! Dostajesz wędkę Wąs Pramatki.', 'dobrze'); }
   dz('zdobycz', f.r); bryzg(R.x, 0, 24); R = { st: 'pokaz', f, mut, od: performance.now() };
   $('zRzad').textContent = rz.n; $('zRzad').style.background = rz.k; $('zNazwa').textContent = (olb ? 'Olbrzym: ' : '') + (mut ? MUTACJE[mut].n + ' odmiana: ' : '') + f.n;
@@ -199,6 +206,24 @@ function osiagniecia() {
   for (const [k, n, progi, fn] of OSIAGNIECIA) while ((S.osi[k] || 0) < progi.length && fn(S) >= progi[S.osi[k] || 0]) { S.osi[k] = (S.osi[k] || 0) + 1; const v = Math.round(60 * Math.pow(7, S.osi[k])); S.kasa += v; toast('Osiągnięcie: ' + n + ' ' + progi[S.osi[k] - 1] + '. Premia ' + kasa(v) + '.', 'dobrze'); }
   if (Object.keys(S.muty).length >= Object.keys(MUTACJE).length) dajWedke(98); if (S.wedki.length >= 60) dajWedke(99);
 }
+// Wyprawy: kilka kroków, na końcu wędka
+const stanWyp = w => S.wyp[w.id] || (S.dalej >= w.po ? (S.wyp[w.id] = { k: 0, ile: 0 }) : null);
+const ileWyp = (w, q) => { const k = w.kroki[q.k]; return Math.min(k.cel, k.t === 'atlas' ? Object.keys(S.atlas).length : k.t === 'daj' ? S.kasa : q.ile); };
+const otwarte = i => WYPRAWY.some(w => S.wyp[w.id] && w.kroki.some((k, j) => k.otw === i && S.wyp[w.id].k > j));
+const opisKroku = k => ({ noc: 'Złów ryby nocą', mokro: 'Złów ryby w deszczu lub burzy', czysto: 'Zrób czyste hole (ryba cały czas w polu)', szybko: 'Zatnij błyskawicznie i złów', olb: 'Złów olbrzymy', daj: 'Zapłać monety' })[k.t] || opisFab(k);
+function wyprawy(o) {
+  const mokro = pogoda === 'deszcz' || pogoda === 'burza';
+  for (const w of WYPRAWY) { const q = stanWyp(w); if (!q || q.k >= w.kroki.length) continue; const k = w.kroki[q.k], przed = ileWyp(w, q);
+    if ({ noc: noc() > .5, mokro, czysto: o.czysto, szybko: o.szybko, olb: o.olb, mut: !!o.mut, strefa: o.f.z === k.z, rzad: o.f.r >= k.r }[k.t]) q.ile++;
+    if (k.t !== 'daj' && przed < k.cel && ileWyp(w, q) >= k.cel) toast('Krok wyprawy gotowy: ' + w.n, 'dobrze'); }
+}
+// Najbliższy cel pokazywany na ekranie
+function cel() {
+  const g = krokFab(); if (g && stanFab(g) >= g.cel) return ['Fabuła: ' + g.n, 'Gotowe! Odbierz nagrodę.', 1];
+  let naj = null; for (const w of WYPRAWY) { const q = stanWyp(w); if (!q || q.k >= w.kroki.length) continue; const k = w.kroki[q.k], u = ileWyp(w, q) / k.cel; if (u >= 1) return ['Wyprawa: ' + w.n, 'Krok gotowy. Kliknij!', 1, 1]; if (!naj || u > naj[2]) naj = ['Wyprawa: ' + w.n, opisKroku(k) + ': ' + kasa(ileWyp(w, q)) + ' z ' + kasa(k.cel), u, 1]; }
+  if (g && (S.samouczek < 4 || !naj || stanFab(g) / g.cel >= naj[2])) return ['Fabuła: ' + g.n, opisFab(g) + ': ' + stanFab(g) + ' z ' + g.cel, stanFab(g) / g.cel]; return naj;
+}
+
 // Limitowane łodzie: dwie dziennie, zmiana o północy czasu gracza
 const LIM = LODZIE.map((l, i) => l.lim ? i : -1).filter(i => i >= 0);
 function dzisLim() { const d = new Date(), n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return [LIM[n % LIM.length], LIM[(n + 2) % LIM.length]]; }
@@ -215,22 +240,23 @@ function uzyj() {
   if (!gra || panel) return; const b = bliskie(); if (!b) return; dz('klik');
   if (b.t === 'wsiadz') { S.tryb = 'lodz'; S.x = S.lodzX; vx = 0; bryzg(S.x, 0, 8); if (S.samouczek === 3) S.samouczek = 4; }
   else if (b.t === 'wysiadz') { S.tryb = 'lad'; S.wyspa = b.i; S.lodzX = b.p; const [q, w] = zakres(b.i); S.x = Math.abs(b.p - q) < Math.abs(b.p - w) ? q + 12 : w - 12; vx = 0; zapisz(); }
-  else otworz(b.s);
+  else otworz(b.s === 'mistrz' ? 'wyprawy' : b.s);
 }
 function ruch(dt) {
   const d = (klaw.p ? 1 : 0) - (klaw.l ? 1 : 0), moze = R.st === 'spokoj' && !panel && gra;
   if (S.tryb === 'lad') { vx = moze ? d * 200 : 0; if (vx) S.kier = d; const [a, b] = zakres(S.wyspa); S.x = ogr(S.x + vx * dt, a, b); }
-  else { const m = LODZIE[S.lodz].v; vx += ((moze ? d * m : 0) - vx) * Math.min(1, dt * 1.7); if (moze && d) S.kier = d; S.x = ogr(S.x + vx * dt, 1240, KONIEC - 100); S.lodzX = S.x; if (Math.abs(vx) > 80 && Math.random() < dt * 24) bryzg(S.x - Math.sign(vx) * 66, 2, LODZIE[S.lodz].fx ? 3 : 1, barwa(LODZIE[S.lodz].fx || '#e9fbf6'), .6); }
-  const s = strefa(S.x); if (s !== ostStrefa) { if (ostStrefa >= 0) toast('Wpływasz na łowisko: ' + STREFY[s].n); ostStrefa = s; if (s > S.dalej) { S.dalej = s; const q = krokFab(); if (q && q.t === 'plyn' && s >= q.z) toast('Rozdział gotowy. Zajrzyj do Zleceń!', 'dobrze'); zapisz(); } }
+  else { const m = LODZIE[S.lodz].v; vx += ((moze ? d * m : 0) - vx) * Math.min(1, dt * 1.7); if (moze && d) S.kier = d; S.x = ogr(S.x + vx * dt, ...morze(S.x)); S.lodzX = S.x; if (Math.abs(vx) > 80 && Math.random() < dt * 24) bryzg(S.x - Math.sign(vx) * 66, 2, LODZIE[S.lodz].fx ? 3 : 1, barwa(LODZIE[S.lodz].fx || '#e9fbf6'), .6); }
+  const s = strefa(S.x); if (s !== ostStrefa) { if (ostStrefa >= 0) toast('Wpływasz na łowisko: ' + STREFY[s].n); ostStrefa = s; if (s > S.dalej && s < TAJNE) { S.dalej = s; const q = krokFab(); if (q && q.t === 'plyn' && s >= q.z) toast('Rozdział gotowy. Zajrzyj do Zleceń!', 'dobrze'); zapisz(); } }
 }
 function swiat(dt) {
   S.czas = (S.czas + dt / 20) % 24;
-  if ((nastPog -= dt) <= 0) { pogoda = losWaga(Object.entries(POGODY).filter(e => e[0] !== pogoda).map(e => [e[0], e[1].waga])); nastPog = los(80, 160); toast('Zmiana pogody: ' + POGODY[pogoda].n.toLowerCase() + '.'); }
+  const stala = STREFY[strefa(S.x)].pog; if (stala) { pogoda = stala; nastPog = 1; }
+  else if ((nastPog -= dt) <= 0) { pogoda = losWaga(Object.entries(POGODY).filter(e => e[0] !== pogoda).map(e => [e[0], e[1].waga])); nastPog = los(80, 160); toast('Zmiana pogody: ' + POGODY[pogoda].n.toLowerCase() + '.'); }
   mgla += ((pogoda === 'mgla' ? .55 : strefa(kam) === 2 ? .2 : 0) - mgla) * dt * .5; ciemno += ((pogoda === 'burza' ? .4 : pogoda === 'deszcz' ? .22 : pogoda === 'chmury' ? .1 : 0) - ciemno) * dt * .5;
   if (pogoda === 'burza' && Math.random() < dt * .09) { blysk = spokojnie ? 0 : 1; if (S.dzwiek) ton(70, 1.6, .16, 'sawtooth', .3, 28); } blysk = Math.max(0, blysk - dt * 3);
-  if (lawica) { if ((lawica.t -= dt) <= 0) lawica = null; } else if ((nastLaw -= dt) <= 0) { nastLaw = los(50, 100); for (let i = 0; i < 12; i++) { const x = S.x + los(-900, 900); if (x > 1350 && x < KONIEC - 200 && !naLadzie(x - 130) && !naLadzie(x + 130) && strefa(x) === strefa(S.x)) { lawica = { x, t: 75 }; toast('W pobliżu kotłuje się ławica!', 'dobrze'); break; } } }
+  if (lawica) { if ((lawica.t -= dt) <= 0) lawica = null; } else if ((nastLaw -= dt) <= 0) { nastLaw = los(50, 100); for (let i = 0; i < 12; i++) { const x = S.x + los(-900, 900); if (x > morze(S.x)[0] + 110 && x < morze(S.x)[1] - 100 && !naLadzie(x - 130) && !naLadzie(x + 130) && strefa(x) === strefa(S.x)) { lawica = { x, t: 75 }; toast('W pobliżu kotłuje się ławica!', 'dobrze'); break; } } }
   if (butelka) { if ((butelka.t -= dt) <= 0) butelka = null; else if ((S.tryb === 'lodz' && Math.abs(S.x - butelka.x) < 60) || (R.st === 'czeka' && Math.abs(R.x - butelka.x) < 28)) { const v = Math.round(STREFY[strefa(butelka.x)].baza * los(2, 5)); S.kasa += v; toast('Butelka z monetami: ' + kasa(v) + '!', 'dobrze'); dz('kasa'); bryzg(butelka.x, 0, 10, '#ffc83d'); butelka = null; } }
-  else if ((nastBut -= dt) <= 0) { nastBut = los(50, 110); const x = S.x + los(300, 900) * (Math.random() < .5 ? -1 : 1); if (x > 1300 && x < KONIEC - 200 && !naLadzie(x)) butelka = { x, t: 90 }; }
+  else if ((nastBut -= dt) <= 0) { nastBut = los(50, 110); const x = S.x + los(300, 900) * (Math.random() < .5 ? -1 : 1); if (x > morze(S.x)[0] + 60 && x < morze(S.x)[1] - 100 && !naLadzie(x)) butelka = { x, t: 90 }; }
   for (let i = czastki.length; i--;) { const p = czastki[i]; p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if ((p.z -= dt) <= 0) czastki.splice(i, 1); }
   if (czastki.length > 260) czastki.splice(0, 60);
   while (cienie.length < 16) nowyCien(los(-900, 900)); for (const f of cienie) { f.x += f.v * dt; if (Math.abs(f.x - kam) > 1100) { cienie.splice(cienie.indexOf(f), 1); break; } }
@@ -251,28 +277,32 @@ function krok(dt) {
 
 // ---------- obraz ----------
 const NIEBO = [[0, '#0c1738', '#2a3f6b'], [5, '#1f2c5a', '#7b5f86'], [6.5, '#5a7fae', '#ffb58a'], [9, '#5fc0d8', '#d9f2e4'], [16, '#54b3d3', '#ffeebc'], [19, '#6a6aa8', '#ff9a6e'], [20.5, '#27305f', '#a7597a'], [22, '#0c1738', '#2a3f6b'], [24, '#0c1738', '#2a3f6b']];
-function niebo() { const h = S.czas; let i = 0; while (h >= NIEBO[i + 1][0] && i < NIEBO.length - 2) i++; const a = NIEBO[i], b = NIEBO[i + 1], u = (h - a[0]) / (b[0] - a[0]); return [mieszaj(a[1], b[1], u), mieszaj(a[2], b[2], u)]; }
+function niebo() { const h = godz(); let i = 0; while (h >= NIEBO[i + 1][0] && i < NIEBO.length - 2) i++; const a = NIEBO[i], b = NIEBO[i + 1], u = (h - a[0]) / (b[0] - a[0]); return [mieszaj(a[1], b[1], u), mieszaj(a[2], b[2], u)]; }
 function rozmiar() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; Z = Math.max(H / 700, .62); if (W / Z < 560) Z = Math.max(.6, W / 560); }
 function rysuj() {
   const n = noc(), sy = H * .5 / Z, w2 = W / Z / 2, L = kam - w2 - 20, P = kam + w2 + 20, zi = strefa(kam), s = STREFY[zi], dol = H / Z - sy + 10;
-  let u = 0, s2 = s; if (STREFY[zi + 1] && kam > s.do - 400) { s2 = STREFY[zi + 1]; u = (kam - s.do + 400) / 800; } else if (zi && kam < s.od + 400) { s2 = STREFY[zi - 1]; u = (s.od + 400 - kam) / 800; }
+  let u = 0, s2 = s; if (zi < TAJNE - 1 && kam > s.do - 400) { s2 = STREFY[zi + 1]; u = (kam - s.do + 400) / 800; } else if (zi && zi < TAJNE && kam < s.od + 400) { s2 = STREFY[zi - 1]; u = (s.od + 400 - kam) / 800; }
   const mix = (a, b) => mieszaj(a, b, u), cn = k => mieszaj(k, '#0b1430', n * .55 + ciemno * .4), [n1, n2] = niebo(), nb = s.nieb || '', g1 = nb ? mieszaj(n1, nb, .28) : n1, g2 = nb ? mieszaj(n2, nb, .4) : n2;
   c.setTransform(D * Z, 0, 0, D * Z, 0, 0); const wys = H / Z, szer = W / Z;
   let g = c.createLinearGradient(0, 0, 0, sy); g.addColorStop(0, mieszaj(g1, '#4a5563', ciemno)); g.addColorStop(1, mieszaj(g2, '#7c8890', ciemno)); c.fillStyle = g; c.fillRect(0, 0, szer, sy + 6);
   if (n > .1) { c.fillStyle = '#fff'; for (let i = 0; i < 70; i++) { c.globalAlpha = n * (1 - ciemno * 2) * (.35 + .5 * Math.abs(Math.sin(t * .7 + i))); if (c.globalAlpha > 0) c.fillRect((i * 137.5) % szer, (i * 61.7) % (sy * .75), i % 4 ? 1.6 : 2.6, i % 4 ? 1.6 : 2.6); } c.globalAlpha = 1; }
   if (n > .5 && (zi === 3 || zi === 8)) for (let k = 0; k < 3; k++) { c.globalAlpha = .16 * n; c.fillStyle = ['#4fe0b3', '#8de0ff', '#c89bf5'][k]; c.beginPath(); for (let x = 0; x <= szer; x += 24) c.lineTo(x, 50 + k * 26 + Math.sin(x * .008 + t * .3 + k) * 26); for (let x = szer; x >= -24; x -= 24) c.lineTo(x, 125 + k * 26 + Math.sin(x * .011 + t * .4 + k) * 20); c.fill(); c.globalAlpha = 1; }
-  const dzien = (S.czas - 5.5) / 14.5; if (dzien > 0 && dzien < 1) { const x = szer * (.08 + dzien * .84), y = sy * (.95 - Math.sin(dzien * 3.14) * .78); c.globalAlpha = .22 * (1 - ciemno); owal(c, x, y, 62, 62, '#fff3bd'); c.globalAlpha = 1 - ciemno; owal(c, x, y, 36, 36, '#ffe28a'); c.globalAlpha = 1; }
-  const nc = ((S.czas + 4) % 24) / 9.5; if (nc < 1) { const x = szer * (.1 + nc * .8), y = sy * (.9 - Math.sin(nc * 3.14) * .68); owal(c, x, y, 27, 27, '#fff6d8'); owal(c, x - 8, y - 5, 6, 6, '#e7dcb5'); owal(c, x + 9, y + 8, 4, 4, '#e7dcb5'); }
+  let slX = -1; const dzien = (godz() - 5.5) / 14.5; if (dzien > 0 && dzien < 1) { const x = szer * (.08 + dzien * .84), y = sy * (.95 - Math.sin(dzien * 3.14) * .78); slX = x; const q = c.createRadialGradient(x, y, 20, x, y, 240); q.addColorStop(0, '#fff3bdcc'); q.addColorStop(.35, '#ffe9a844'); q.addColorStop(1, '#ffe9a800'); c.globalAlpha = 1 - ciemno; c.fillStyle = q; c.fillRect(x - 240, 0, 480, sy + 4); c.globalAlpha = 1 - ciemno; owal(c, x, y, 36, 36, '#ffe28a'); c.globalAlpha = 1; }
+  const nc = ((godz() + 4) % 24) / 9.5; if (nc < 1) { const x = szer * (.1 + nc * .8), y = sy * (.9 - Math.sin(nc * 3.14) * .68); slX = x; c.globalAlpha = .14; owal(c, x, y, 74, 74, '#fff6d8'); owal(c, x, y, 48, 48, '#fff6d8'); c.globalAlpha = 1; owal(c, x, y, 27, 27, '#fff6d8'); owal(c, x - 8, y - 5, 6, 6, '#e7dcb5'); owal(c, x + 9, y + 8, 4, 4, '#e7dcb5'); }
   if (pogoda === 'tecza') for (let i = 0; i < 6; i++) { c.globalAlpha = .4 * (1 - n * .6); c.strokeStyle = ['#ff6f7f', '#ffb04f', '#fff06f', '#6fe08f', '#6fb0ff', '#b08fff'][i]; c.lineWidth = 11; c.beginPath(); c.arc(szer * .62, sy + 40, sy * .95 - i * 11, 3.14, 6.29); c.stroke(); } c.globalAlpha = 1;
   if (pogoda === 'meteory') { c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const u = (t * .45 + i * .37) % 1, x = (i * 211 + Math.floor(t * .45 + i * .37) * 97) % szer + u * 190, y = u * sy * .8; c.globalAlpha = Math.sin(u * 3.14); c.strokeStyle = i % 2 ? '#ffe9a8' : '#ffb06f'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 42, y - 38); c.stroke(); owal(c, x, y, 4, 4, '#fff'); } c.globalAlpha = 1; }
   // chmury i góry w tle
   const ck = mieszaj(mieszaj('#ffffff', g2, .25), '#465061', Math.min(1, ciemno * 1.7 + n * .55));
   for (let i = 0; i < 7; i++) { const x = ((i * 311 + t * (5 + i) - kam * .05) % (szer + 340) + szer + 340) % (szer + 340) - 170, y = 34 + (i * 47) % (sy * .42), q = .7 + (i % 3) * .3; c.globalAlpha = .8; owal(c, x, y, 62 * q, 15 * q, ck); owal(c, x - 18 * q, y - 11 * q, 26 * q, 19 * q, ck); owal(c, x + 18 * q, y - 8 * q, 21 * q, 15 * q, ck); } c.globalAlpha = 1;
   const gk = mix(s.gory, s2.gory);
-  for (const [pr, wy, bl] of [[.1, 118, .62], [.22, 72, .3]]) { c.fillStyle = mieszaj(cn(gk), g2, bl); c.beginPath(); c.moveTo(0, sy + 4); for (let x = 0; x <= szer + 16; x += 16) { const q = x + kam * pr; c.lineTo(x, sy - Math.max(3, wy * (.45 + .32 * Math.sin(q * .0061 + wy) + .22 * Math.sin(q * .015 + 2)))); } c.lineTo(szer, sy + 4); c.fill(); }
+  for (const [pr, wy, bl] of [[.1, 118, .62], [.22, 72, .3]]) { c.fillStyle = mieszaj(cn(gk), g2, bl); c.beginPath(); c.moveTo(0, sy + 4); for (let x = 0; x <= szer + 16; x += 16) { const q = x + kam * pr; c.lineTo(x, sy - Math.max(3, wy * (.45 + .32 * Math.sin(q * .0061 + wy) + .22 * Math.sin(q * .015 + 2)))); } c.lineTo(szer, sy + 4); c.fill();
+    if (wy === 72) { const ks = c.fillStyle, a = Math.floor(kam * pr / 19); for (let i = a; i < a + szer / 19 + 2; i++) { const o = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1; if (o < .3) continue; const q = i * 19, x = q - kam * pr, y = sy - Math.max(3, wy * (.45 + .32 * Math.sin(q * .0061 + wy) + .22 * Math.sin(q * .015 + 2))) + 3, h = 13 + o * 20; wielokat(c, [[x - h * .3, y], [x, y - h], [x + h * .3, y]], ks); wielokat(c, [[x - h * .22, y - h * .4], [x, y - h * 1.2], [x + h * .22, y - h * .4]], ks); } } }
+  if (n < .5 && ciemno < .3) { c.strokeStyle = '#ffffffcc'; c.lineWidth = 2; c.lineCap = 'round'; for (let i = 0; i < 6; i++) { const x = ((i * 233 + t * (16 + i * 3) - kam * .15) % (szer + 100) + szer + 100) % (szer + 100) - 50, y = sy * .28 + (i * 37) % 80 + Math.sin(t + i) * 7, f = Math.sin(t * 5 + i * 2) * 4; c.beginPath(); c.moveTo(x - 10, y - 3 - f); c.quadraticCurveTo(x - 4, y - 5, x, y); c.quadraticCurveTo(x + 4, y - 5, x + 10, y - 3 - f); c.stroke(); } }
   // woda
   const wg = cn(mix(s.woda[0], s2.woda[0])), wd = cn(mix(s.woda[1], s2.woda[1]));
   g = c.createLinearGradient(0, sy, 0, sy + Math.max(330, wys - sy)); g.addColorStop(0, wg); g.addColorStop(1, wd); c.fillStyle = g; c.fillRect(0, sy, szer, wys);
+  if (slX >= 0) for (let i = 0; i < 15; i++) { const y = sy + 7 + i * 9, l = (15 + i * 5) * (.6 + .4 * Math.sin(t * 2.2 + i * 1.9)); c.globalAlpha = (1 - i / 15) * .5 * (1 - ciemno); owal(c, slX + Math.sin(t * 1.3 + i * 2.1) * 7, y, l, 2.1, n > .5 ? '#fff6d8' : '#ffeeb0'); } c.globalAlpha = 1;
+  for (let i = 0; i < 22; i++) { const d = i / 22, x = ((i * 173 - kam * (.4 + d * .5) + t * 7) % (szer + 200) + szer + 200) % (szer + 200) - 100; c.globalAlpha = .13 * (1 - d); owal(c, x, sy + 12 + d * 150, 30 + (i * 17) % 50, 1.8, '#fff'); } c.globalAlpha = 1;
   c.save(); c.translate(w2 - kam, sy);
   // dno
   const pk = mieszaj(cn(mix(s.piach, s2.piach)), wd, .35); c.fillStyle = pk; c.beginPath(); c.moveTo(L, 2000); for (let x = Math.floor(L / 20) * 20; x <= P + 20; x += 20) c.lineTo(x, dno(x)); c.lineTo(P + 20, 2000); c.fill();
@@ -281,11 +311,12 @@ function rysuj() {
   // zabarwienie wody nad skałami
   c.globalAlpha = .42; c.fillStyle = wg; c.fillRect(L, 0, P - L, dol); c.globalAlpha = 1;
   if (n < .6 && ciemno < .3) { c.fillStyle = '#fff'; for (let i = Math.floor(L / 170); i < P / 170 + 1; i++) { c.globalAlpha = .05 * (1 - n) * (1 + Math.sin(t * .6 + i * 2)); const x = i * 170; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 40, 0); c.lineTo(x - 50, dol); c.lineTo(x - 130, dol); c.fill(); } c.globalAlpha = 1; }
-  for (const f of cienie) if (!naLadzie(f.x)) { c.globalAlpha = .38; rysujRybe(c, f.f, f.x, 34 + f.g * (Math.min(dno(f.x), dol) - 80) + Math.sin(t + f.o) * 5, f.d, t + f.o, { cien: mieszaj(wd, '#02070f', .35), lustro: f.v < 0 }); } c.globalAlpha = 1;
+  for (const f of cienie) if (!naLadzie(f.x)) { c.globalAlpha = f.o > 4 ? .34 : .82; rysujRybe(c, f.f, f.x, 34 + f.g * (Math.min(dno(f.x), dol) - 80) + Math.sin(t + f.o) * 5, f.d, t + f.o, { cien: f.o > 4 ? mieszaj(wd, '#02070f', .35) : '', lustro: f.v < 0 }); } c.globalAlpha = 1;
   if (lawica) for (let i = 0; i < 14; i++) { const a = t * 1.1 + i * .9; c.globalAlpha = .85; rysujRybe(c, RYBY.find(q => q.z === strefa(lawica.x)), lawica.x + Math.cos(a) * (40 + i * 5), 46 + (i * 13) % 62 + Math.sin(a) * 9, 26, t + i, { cien: '#eafff4', lustro: Math.sin(a) > 0 }); c.globalAlpha = .7; owal(c, lawica.x + Math.sin(i * 5) * 95, 26 - (t * 30 + i * 9) % 26, 2.4, 2.4, '#fff'); } c.globalAlpha = 1;
   if (R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 90, 74 - R.ps * 48, 72, t * 1.8, { cien: '#06161c', lustro: R.cel < R.ryba });
   // łódź i wydra
-  const ly = fala(S.lodzX); if (S.tryb === 'lodz' || (S.lodzX > L - 100 && S.lodzX < P + 100)) { rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, false); if (S.tryb === 'lodz') wydra(); rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, true); }
+  const ly = fala(S.lodzX); if (S.tryb === 'lodz' || (S.lodzX > L - 100 && S.lodzX < P + 100)) { rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, false); if (S.tryb === 'lodz') wydra(); rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, true);
+    c.save(); c.beginPath(); c.rect(L, 15, P - L, 90); c.clip(); c.globalAlpha = .2; c.translate(Math.sin(t * 2) * 2, 26); c.scale(1, -.6); rysujLodz(c, S.lodz, S.lodzX, -ly, S.kier, t, false); if (S.tryb === 'lodz') rysujWydre(c, S.x, -ly - 9, S.kier, t, false, katWedki()); rysujLodz(c, S.lodz, S.lodzX, -ly, S.kier, t, true); c.restore(); }
   if (S.tryb === 'lad') wydra();
   if (butelka) { c.save(); c.translate(butelka.x, fala(butelka.x)); c.rotate(.5 + Math.sin(t * 2) * .2); prost(c, -6, -14, 12, 22, 5, '#7fd3a0'); prost(c, -3, -23, 6, 10, 2, '#7fd3a0'); prost(c, -3, -27, 6, 6, 2, '#a4683a'); prost(c, -3, -9, 6, 12, 1, '#fff1d2'); c.restore(); }
   splawik();
@@ -293,8 +324,14 @@ function rysuj() {
   c.globalAlpha = .55; c.fillStyle = wg; c.beginPath(); c.moveTo(L, 16); for (let x = Math.floor(L / 12) * 12; x <= P + 12; x += 12) c.lineTo(x, fala(x)); c.lineTo(P + 12, 16); c.fill();
   c.globalAlpha = .85; c.strokeStyle = mieszaj('#f2fffb', wg, n * .5); c.lineWidth = 2.4; c.beginPath(); for (let x = Math.floor(L / 12) * 12; x <= P + 12; x += 12) c.lineTo(x, fala(x)); c.stroke(); c.globalAlpha = 1;
   for (const p of czastki) { c.globalAlpha = Math.min(1, p.z * 2.5); owal(c, p.x, p.y, p.r, p.r, p.k); } c.globalAlpha = 1; c.restore();
+  // bąbelki, wodorosty na pierwszym planie i winieta
+  for (let i = 0; i < 16; i++) { const u = (t * (.06 + i % 4 * .02) + i * .137) % 1, x = ((i * 191 - kam) % szer + szer) % szer + Math.sin(t + i) * 6; c.globalAlpha = .3 * Math.sin(u * 3.14); c.strokeStyle = '#fff'; c.lineWidth = 1.2; c.beginPath(); c.arc(x, wys - u * (wys - sy - 20), 2 + i % 4, 0, 7); c.stroke(); }
+  c.globalAlpha = .55; c.strokeStyle = mieszaj(wd, '#02070f', .45); c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = ((i * 217 - kam * 1.35) % (szer + 160) + szer + 160) % (szer + 160) - 80, h = 60 + (i * 41) % 70, q = Math.sin(t * .9 + i) * 12; c.lineWidth = 13 - i % 3 * 3; c.beginPath(); c.moveTo(x, wys + 12); c.quadraticCurveTo(x - q, wys - h * .5, x + q, wys - h); c.stroke(); } c.globalAlpha = 1;
+  { const q = c.createRadialGradient(w2, wys * .48, wys * .45, w2, wys * .5, Math.max(szer, wys) * .75); q.addColorStop(0, '#04122000'); q.addColorStop(1, '#04122077'); c.fillStyle = q; c.fillRect(0, 0, szer, wys); }
   // pogoda i noc
   if (n > 0 || ciemno > .02) { c.globalAlpha = n * .24 + ciemno * .22; c.fillStyle = '#0a1233'; c.fillRect(0, 0, szer, wys); c.globalAlpha = 1; }
+  if (n > .3) for (const w of WYSPY) for (const [q, x] of w.st) { const X = x + 22 + w2 - kam; if (q === 'oltarz' || q === 'mistrz' || X < -150 || X > szer + 150) continue; const y = sy - 98, G = c.createRadialGradient(X - 29, y, 4, X - 29, y, 95); G.addColorStop(0, '#ffd97799'); G.addColorStop(1, '#ffd97700'); c.globalAlpha = n; c.fillStyle = G; c.fillRect(X - 124, y - 95, 190, 146); c.globalAlpha = 1; }
+  if (zi === 9 || zi === 11) for (let i = 0; i < (spokojnie ? 10 : 34); i++) { const x = ((i * 137 - kam * .8 + Math.sin(t * .5 + i) * 40) % szer + szer) % szer, y = sy * .35 + (i * 53) % (sy * .62) + Math.sin(t * .8 + i * 2) * 14; c.globalAlpha = (.35 + .5 * Math.abs(Math.sin(t * 1.4 + i))) * (zi === 9 ? .6 : 1); owal(c, x, y, 6, 6, zi === 9 ? '#fff0c033' : '#e8ff7f44'); owal(c, x, y, 2, 2, zi === 9 ? '#fff6d8' : '#f0ffa0'); } c.globalAlpha = 1;
   if (pogoda === 'deszcz' || pogoda === 'burza') { c.strokeStyle = '#d9f1ff'; c.globalAlpha = .4; c.lineWidth = 1.4; c.beginPath(); for (let i = 0; i < (spokojnie ? 30 : 110); i++) { const y = (i * 71 + t * 720) % (sy + 30) - 20, x = ((i * 97 - y * .25 - kam * .5) % szer + szer) % szer; c.moveTo(x, y); c.lineTo(x - 5, y + 17); } c.stroke(); c.globalAlpha = 1; }
   if (pogoda === 'snieg') { c.globalAlpha = .85; for (let i = 0; i < (spokojnie ? 25 : 90); i++) { const y = (i * 71 + t * (45 + i % 5 * 12)) % (sy + 10), x = ((i * 97 + Math.sin(t + i) * 18 - kam * .5) % szer + szer) % szer; owal(c, x, y, 1.5 + i % 3, 1.5 + i % 3, '#fff'); } c.globalAlpha = 1; }
   if (pogoda === 'zlota') { c.globalAlpha = .16; c.fillStyle = '#ffb52f'; c.fillRect(0, 0, szer, wys); c.globalAlpha = 1; }
@@ -323,7 +360,7 @@ function rosliny(x, i, cn) {
   else if (z === 4) { wielokat(c, [[x - 23, y], [x - 9, y - 38], [x + 9, y - 38], [x + 23, y]], cn('#34212b')); owal(c, x, y - 38, 9, 3, '#ff8a3a'); for (let k = 0; k < 3; k++) { const u = (t * .4 + k / 3 + i * .37) % 1; c.globalAlpha = (1 - u) * .6; owal(c, x + Math.sin(u * 9 + i) * 7, y - 42 - u * 95, 2 + u * 4, 2 + u * 4, '#ffb27a'); } c.globalAlpha = 1; }
 }
 function wyspa(w, nr, L, P, cn, n) {
-  const T = { trawa: ['#6fae5c', '#8a6a45', '#5d4631'], piasek: ['#f3d79a', '#d6ab6c', '#a77e4b'], skala: ['#7f8d80', '#626b6e', '#454d53'], lod: ['#f4fbff', '#a9d4e8', '#6fa8c8'], lawa: ['#54414a', '#3e2c36', '#271a24'], krysztal: ['#e8b8f0', '#a878c8', '#744a98'], grzyb: ['#8fb84f', '#6f5a38', '#4a3b25'], gwiazda: ['#8f86e8', '#4f479f', '#322c70'] }[w.typ].map(cn);
+  const T = { trawa: ['#6fae5c', '#8a6a45', '#5d4631'], piasek: ['#f3d79a', '#d6ab6c', '#a77e4b'], skala: ['#7f8d80', '#626b6e', '#454d53'], lod: ['#f4fbff', '#a9d4e8', '#6fa8c8'], lawa: ['#54414a', '#3e2c36', '#271a24'], krysztal: ['#e8b8f0', '#a878c8', '#744a98'], grzyb: ['#8fb84f', '#6f5a38', '#4a3b25'], gwiazda: ['#8f86e8', '#4f479f', '#322c70'], wierzba: ['#c8b07f', '#8f6f78', '#5f4a60'], lustro: ['#e8f4fa', '#9fb8d0', '#6f88a8'], swietlik: ['#4f8f6f', '#33504a', '#1f3436'], ksiazki: ['#d8b070', '#7f5a48', '#533a38'] }[w.typ].map(cn);
   // pomosty
   const pom = (a, b) => { for (let x = a + 12; x < b; x += 62) { c.fillStyle = cn('#5a3f2b'); c.fillRect(x, -34, 9, dno(x) + 60); } c.fillStyle = cn('#a87748'); c.fillRect(a - 4, -35, b - a + 8, 9); c.fillStyle = cn('#c99560'); c.fillRect(a - 4, -35, b - a + 8, 3); };
   if (w.p0 !== null) pom(w.p0, w.x0 + 30); pom(w.x1 - 30, w.p1);
@@ -331,8 +368,11 @@ function wyspa(w, nr, L, P, cn, n) {
   // ozdoby za budynkami
   for (let x = w.x0 + 80; x < w.x1 - 50; x += 128) if (x > a - 120 && x < P + 120 && !w.st.some(q => Math.abs(q[1] - x) < 92)) drzewo(w.typ, x, -49, cn);
   ksz(0); c.fillStyle = T[1]; c.fill(); c.save(); ksz(0); c.clip(); c.fillStyle = T[2]; for (let i = 0; i < 9; i++) owal(c, w.x0 + ((i * 397) % (w.x1 - w.x0)), 30 + (i * 53) % 210, 60, 17, T[2]);
-  c.fillStyle = T[0]; c.beginPath(); c.moveTo(w.x0 - 60, -80); c.lineTo(w.x1 + 60, -80); c.lineTo(w.x1 + 60, -26); for (let x = w.x1 + 40; x > w.x0 - 60; x -= 22) c.quadraticCurveTo(x + 11, -22 + Math.sin(x) * 5, x, -32); c.closePath(); c.fill(); c.restore();
-  for (const [q, x] of w.st) if (x > L - 120 && x < P + 120) { rysujBudynek(c, q, x + 22, -51, t, n); rysujSprzedawce(c, STACJE[q].kto, x - 54, -51, t); }
+  c.fillStyle = T[0]; c.beginPath(); c.moveTo(w.x0 - 60, -80); c.lineTo(w.x1 + 60, -80); c.lineTo(w.x1 + 60, -26); for (let x = w.x1 + 40; x > w.x0 - 60; x -= 22) c.quadraticCurveTo(x + 11, -22 + Math.sin(x) * 5, x, -32); c.closePath(); c.fill();
+  { const q = c.createLinearGradient(0, -40, 0, 330); q.addColorStop(0, '#0a122000'); q.addColorStop(1, '#0a1220aa'); c.fillStyle = q; c.fillRect(w.x0 - 80, -30, w.x1 - w.x0 + 160, 960); }
+  c.lineWidth = 3; for (let k = 0; k < 4; k++) { c.globalAlpha = .18; c.strokeStyle = k % 2 ? '#fff' : '#000'; c.beginPath(); for (let x = Math.max(w.x0 - 40, L); x < Math.min(w.x1 + 60, P); x += 24) c.lineTo(x, 22 + k * 62 + Math.sin(x * .011 + k * 2) * 13); c.stroke(); } c.globalAlpha = 1; c.restore();
+  const zyw = { trawa: 1, grzyb: 1, wierzba: 1, swietlik: 1, piasek: 1 }[w.typ]; if (zyw) for (let x = w.x0 + 95, i = 0; x < w.x1 - 90; x += 17, i++) if (x > L && x < P) { const q = Math.sin(t * 1.6 + x * .05) * 2.5; c.strokeStyle = mieszaj(T[0], '#1f4030', .25); c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 2, -50); c.lineTo(x - 5 + q, -58 - i % 3 * 2); c.moveTo(x + 1, -50); c.lineTo(x + 3 + q, -60 - i % 4 * 2); c.stroke(); if (i % 5 === 2) { owal(c, x + 3 + q, -63 - i % 4 * 2, 3.4, 3.4, cn(['#ffd24f', '#ff8fb0', '#fff', '#b08fff'][i % 4])); owal(c, x + 3 + q, -63 - i % 4 * 2, 1.3, 1.3, cn('#d97a1f')); } }
+  for (const [q, x] of w.st) if (x > L - 120 && x < P + 120) { if (q !== 'mistrz') rysujBudynek(c, q, x + 22, -51, t, n); else { prost(c, x - 6, -122, 5, 72, 2, cn('#5a3f2b')); prost(c, x + 66, -122, 5, 72, 2, cn('#5a3f2b')); prost(c, x - 14, -126, 92, 50, 5, cn('#a87748')); for (let i = 0; i < 3; i++) prost(c, x - 6 + i * 27, -119, 22, 30 + i % 2 * 6, 2, cn('#fff1d2')); } rysujSprzedawce(c, STACJE[q].kto, x - 54, -51, t); }
   // latarnie na pomoście
   for (const x of [w.p0, w.p1]) if (x !== null) { c.fillStyle = cn('#33434a'); c.fillRect(x - 3, -92, 5, 58); if (n > .1) { c.globalAlpha = n * .28; owal(c, x, -98, 40, 40, '#ffd977'); c.globalAlpha = 1; } prost(c, x - 8, -107, 15, 17, 4, n > .1 ? '#ffd977' : '#dfe9e4'); }
 }
@@ -341,6 +381,10 @@ function drzewo(typ, x, y, cn) {
   if (typ === 'trawa') { c.fillStyle = cn('#6d4a30'); c.fillRect(x - 5, y - 58, 10, 60); owal(c, x + q, y - 84, 36, 33, cn('#3f8a5a')); owal(c, x - 23 + q, y - 66, 23, 20, cn('#357a50')); owal(c, x + 11 + q, y - 97, 20, 17, cn('#5ba76a')); }
   else if (typ === 'piasek') { c.strokeStyle = cn('#a87748'); c.lineWidth = 9; c.beginPath(); c.moveTo(x, y + 2); c.quadraticCurveTo(x + 5, y - 55, x + 22, y - 98); c.stroke(); for (let i = 0; i < 6; i++) { c.save(); c.translate(x + 22, y - 98); c.rotate(-2.9 + i * .56 + q * .02); owal(c, 26, 0, 29, 7, cn(i % 2 ? '#3d9a68' : '#2f8160')); c.restore(); } }
   else if (typ === 'skala') { wielokat(c, [[x - 32, y + 4], [x - 20, y - 56], [x + 5, y - 82], [x + 27, y - 32], [x + 34, y + 4]], cn('#6a7578')); wielokat(c, [[x + 5, y - 82], [x + 27, y - 32], [x + 34, y + 4], [x + 4, y + 4]], cn('#505a60')); }
+  else if (typ === 'wierzba') { c.strokeStyle = cn('#6d4a4a'); c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y + 2); c.quadraticCurveTo(x - 9, y - 50, x + 5, y - 88); c.stroke(); owal(c, x + 5, y - 94, 46, 26, cn('#e08fa8')); owal(c, x - 14, y - 102, 26, 18, cn('#f0a8b8')); c.strokeStyle = cn('#d87f9f'); c.lineWidth = 4; for (let i = 0; i < 9; i++) { const a = x - 36 + i * 10; c.beginPath(); c.moveTo(a, y - 90); c.quadraticCurveTo(a + q * 2, y - 60, a + q * 3, y - 36 - i % 3 * 9); c.stroke(); } }
+  else if (typ === 'lustro') { prost(c, x - 27, y - 98, 54, 102, [27, 27, 4, 4], cn('#d8b050')); prost(c, x - 21, y - 92, 42, 92, [21, 21, 2, 2], cn('#a8d8e8')); c.globalAlpha = .6; wielokat(c, [[x - 14, y - 20], [x + 8, y - 84], [x + 16, y - 78], [x - 6, y - 12]], '#fff'); c.globalAlpha = 1; }
+  else if (typ === 'swietlik') { prost(c, x - 16, y - 46, 32, 50, 5, cn('#5f4a38')); owal(c, x, y - 46, 16, 6, cn('#a88a60')); for (const [a, h] of [[-24, 26], [22, 36], [2, 74]]) { prost(c, x + a - 3, y - h, 6, h, 3, '#d8e8b0'); c.globalAlpha = .25; owal(c, x + a, y - h, 25, 20, '#d8ff6f'); c.globalAlpha = 1; c.fillStyle = '#a8e05f'; c.beginPath(); c.arc(x + a, y - h + 3, 14, 3.14, 6.29); c.fill(); } }
+  else if (typ === 'ksiazki') { let h = 0; for (let i = 0; i < 7; i++) { const g = 11 + i * 5 % 7, w2 = 58 - i * 3, o = Math.sin(i * 4 + x) * 7; prost(c, x - w2 / 2 + o, y + 4 - h - g, w2, g, 2, cn(['#a8443f', '#3f6f7f', '#c89040', '#5f4a7f'][i % 4])); prost(c, x + w2 / 2 + o - 6, y + 6 - h - g, 6, g - 4, 0, cn('#fff1d2')); h += g; } }
   else if (typ === 'krysztal') { for (const [d, h, k, k2] of [[-20, 62, '#d08cf0', '#a05cc8'], [16, 74, '#ff9fd8', '#d06cb0'], [-2, 104, '#c0b0ff', '#8f7ae0']]) { wielokat(c, [[x + d - 13, y + 4], [x + d - 13, y - h + 20], [x + d, y - h], [x + d, y + 4]], cn(k)); wielokat(c, [[x + d, y + 4], [x + d, y - h], [x + d + 13, y - h + 20], [x + d + 13, y + 4]], cn(k2)); } }
   else if (typ === 'grzyb') { prost(c, x - 9, y - 66, 18, 70, 7, cn('#f3e6c8')); c.fillStyle = cn('#d8503f'); c.beginPath(); c.moveTo(x - 46, y - 58); c.bezierCurveTo(x - 42, y - 118, x + 42, y - 118, x + 46, y - 58); c.quadraticCurveTo(x, y - 46, x - 46, y - 58); c.fill(); for (const [a, b, q2] of [[-22, -76, 7], [4, -92, 8], [26, -72, 6]]) owal(c, x + a, y + b, q2, q2 * .8, cn('#fff5e0')); }
   else if (typ === 'gwiazda') { c.fillStyle = cn('#5f55b8'); c.fillRect(x - 3, y - 70, 6, 74); const h = y - 88 + Math.sin(t + x) * 4, p = []; for (let i = 0; i < 10; i++) { const a = -1.571 + i * .6283, l = i % 2 ? 12 : 28; p.push([x + Math.cos(a) * l, h + Math.sin(a) * l]); } c.globalAlpha = .25; owal(c, x, h, 40, 40, '#fff3a0'); c.globalAlpha = 1; wielokat(c, p, '#ffe07a'); }
@@ -365,7 +409,8 @@ function wskaznik() {
 let ostHud = '';
 function hud() {
   $('hKasa').textContent = kasa(S.kasa); $('hPoz').textContent = 'Poziom ' + S.poz; $('hXp').style.width = S.xp / xpDo(S.poz) * 100 + '%'; $('hSiatka').textContent = S.siatka.length; $('hZlec').hidden = !(S.zlecenia.some(q => q.ile >= q.cel) || (krokFab() && stanFab(krokFab()) >= krokFab().cel));
-  const h = Math.floor(S.czas), m = Math.floor((S.czas % 1) * 6) * 10; $('hMiejsce').textContent = S.tryb === 'lad' ? WYSPY[S.wyspa].n : STREFY[strefa(S.x)].n; $('hPogoda').textContent = h + ':' + String(m).padStart(2, '0') + ', ' + POGODY[pogoda].n.toLowerCase();
+  const cl = gra && cel(); $('cel').hidden = !cl || R.st === 'hol'; if (cl) { $('cNazwa').textContent = cl[0]; $('cOpis').textContent = cl[1]; $('cPas').style.width = cl[2] * 100 + '%'; $('cel').dataset.panel = cl[3] ? 'wyprawy' : 'zlecenia'; $('cel').classList.toggle('gotowe', cl[2] >= 1); }
+  const h = Math.floor(godz()), m = Math.floor((godz() % 1) * 6) * 10; $('hMiejsce').textContent = S.tryb === 'lad' ? WYSPY[S.wyspa].n : STREFY[strefa(S.x)].n; $('hPogoda').textContent = h + ':' + String(m).padStart(2, '0') + ', ' + POGODY[pogoda].n.toLowerCase();
   const b = gra && !panel ? bliskie() : null; $('bE').hidden = !b; if (b) $('bE').textContent = b.e + (dotyk ? '' : ' (E)');
   $('dotyk').hidden = !gra || !dotyk || !!panel || R.st !== 'spokoj';
   let p = ''; const pr = przyneta(), tap = dotyk ? 'Dotknij' : 'Spacja lub klik';
@@ -392,8 +437,12 @@ const PANELE = {
   sprzet: ['Sprzęt', () => `<h3>Przynęta</h3><div class="siatka"><div class="poz ${S.przyneta ? '' : 'mam'}"><b>Goły haczyk</b><small>Wolniejsze brania</small><div class="dol">${guzik('przyneta', '', S.przyneta ? 'Wybierz' : 'Na haczyku', !S.przyneta, 'cicho')}</div></div>${Object.keys(PRZYNETY).filter(k => S.przynety[k]).map(k => `<div class="poz ${S.przyneta === k ? 'mam' : ''}"><b>${PRZYNETY[k].n} (${S.przynety[k]})</b><small>${PRZYNETY[k].d}</small><div class="dol">${guzik('przyneta', k, S.przyneta === k ? 'Na haczyku' : 'Wybierz', S.przyneta === k, 'cicho')}</div></div>`).join('')}</div><h3>Wędki</h3><div class="siatka">${[...S.wedki].sort((a, b) => WEDKI[b].szcz - WEDKI[a].szcz).map(i => { const w = WEDKI[i], r = RUNY[S.runy[i]]; return `<div class="poz ${S.wedka === i ? 'mam' : ''}"><b>${w.n}</b>${statWedki(w)}<small>${r ? r.n + ': ' + r.d : 'Bez runy'}</small><div class="dol">${guzik('wedka', i, S.wedka === i ? 'W łapie' : 'Weź', S.wedka === i, 'cicho')}</div></div>`; }).join('')}</div>`],
   atlas: ['Atlas ryb', () => `<p>Odkryte gatunki: ${Object.keys(S.atlas).length} z ${RYBY.length}. Za komplet dostaniesz wędkę ${WEDKI[8].n}.</p>` + STREFY.map((s, z) => { const l = RYBY.filter(r => r.z === z); return `<h3>${s.n}: ${l.filter(r => S.atlas[r.id]).length} z ${l.length}</h3><div class="siatka">${l.map(r => { const a = S.atlas[r.id]; return `<div class="poz"><canvas width="300" height="150" data-ryba="${r.id}" ${a ? '' : 'data-cien="1"'}></canvas><b>${a ? r.n : 'Nieznana'}</b>${etykieta(r.r)}<small>${r.w ? 'Bierze ' + WARUNKI[r.w] : 'Bierze zawsze'}${a ? `<br>Złowione: ${a.n}, rekord ${waga(a.w)}` : ''}</small></div>`; }).join('')}</div>`; }).join('')],
   zlecenia: ['Zlecenia', () => (() => { const q = krokFab(); if (!q) return '<div class="wiersz"><b>Fabuła ukończona. Kapitan ci salutuje.</b></div>'; const n = stanFab(q); return `<h3>Fabuła, rozdział ${S.fab.i + 1} z ${FABULA.length}</h3><div class="wiersz fab"><b>${q.n}</b><span>${q.kto}: „${q.tx}”</span><span>${opisFab(q)}: ${n} z ${q.cel}</span><div class="post"><s style="width:${n / q.cel * 100}%"></s></div><div class="pasek"><span>Nagroda: ${kasa(q.nag)} monet${q.w ? ' i wędka ' + WEDKI[q.w].n : ''}</span>${n >= q.cel ? guzik('rozdzial', 0, 'Odbierz') : ''}</div></div>`; })() + '<h3>Zlecenia</h3>' + S.zlecenia.map((q, i) => `<div class="wiersz"><b>${opisZlec(q)}</b><div class="post"><s style="width:${q.ile / q.cel * 100}%"></s></div><div class="pasek"><span>${q.t === 'kg' ? waga(q.ile) + ' z ' + waga(q.cel) : q.ile + ' z ' + q.cel}. Nagroda: ${kasa(q.nag)} monet</span>${q.ile >= q.cel ? guzik('odbierz', i, 'Odbierz') : guzik('wymien', i, 'Wymień', false, 'cicho')}</div></div>`).join('')],
+  wyprawy: ['Wyprawy po wędki', () => WYPRAWY.map((w, i) => { const q = stanWyp(w), wd = WEDKI[w.w], pr = `<i class="pr" style="background:${wd.fx === 'tecza' ? 'linear-gradient(90deg,#ff6f7f,#ffd24f,#6fe08f,#6fb0ff,#c08fff)' : wd.k}"></i>`;
+    if (!q) return `<div class="wiersz"><b>${w.n}</b><small>Najpierw dopłyń na łowisko ${STREFY[w.po].n}.</small></div>`;
+    if (q.k >= w.kroki.length) return `<div class="wiersz fab"><b>${w.n}: ukończona</b>${pr}<span>Masz wędkę ${wd.n}.</span></div>`;
+    const k = w.kroki[q.k], n = ileWyp(w, q); return `<div class="wiersz"><b>${w.n}, krok ${q.k + 1} z ${w.kroki.length}</b><span>${w.kto}: „${k.tx}”</span><span>${opisKroku(k)}: ${kasa(n)} z ${kasa(k.cel)}</span><div class="post"><s style="width:${n / k.cel * 100}%"></s></div>${pr}<div class="pasek"><div class="nagr"><b>${wd.n}</b>${opisPas(wd)}</div>${n >= k.cel ? guzik('krok', i, k.t === 'daj' ? 'Zapłać' : 'Dalej') : ''}</div></div>`; }).join('')],
   kolekcja: ['Kolekcja', () => `<h3>Osiągnięcia</h3>${OSIAGNIECIA.map(([k, n, p, f]) => { const i = S.osi[k] || 0, cel = p[Math.min(i, p.length - 1)], v = f(S); return `<div class="wiersz"><b>${n}: ${i >= p.length ? 'komplet' : v + ' z ' + cel}</b><div class="post"><s style="width:${ogr(v / cel * 100, 0, 100)}%"></s></div></div>`; }).join('')}<h3>Mutacje: ${Object.keys(S.muty).length} z ${Object.keys(MUTACJE).length}</h3><p>Komplet mutacji daje wędkę ${WEDKI[98].n}, a 60 wędek daje ${WEDKI[99].n}.</p><div class="siatka">${Object.entries(MUTACJE).sort((a, b) => a[1].x - b[1].x).map(([k, m]) => `<div class="poz ${S.muty[k] ? 'mam' : ''}"><canvas width="300" height="150" data-ryba="karp" data-mut="${k}" ${S.muty[k] ? '' : 'data-cien="1"'}></canvas><b>${S.muty[k] ? m.n : 'Nieznana'} ×${m.x}</b><small>${m.w ? 'Tylko ' + WARUNKI[m.w].replace('tylko ', '') : 'Zawsze możliwa'}${S.muty[k] ? '<br>Złowione: ' + S.muty[k] : ''}</small></div>`).join('')}</div>`],
-  mapa: ['Mapa', () => `<div class="tor">${STREFY.map(s => `<span style="width:${(s.do - s.od) / ((KONIEC + 900) / 100)}%;background:${s.woda[0]}"></span>`).join('')}<i style="left:${(S.x + 900) / ((KONIEC + 900) / 100)}%"></i></div>${STREFY.map((s, i) => { const w = WYSPY[i], tu = strefa(S.x) === i; return `<div class="wiersz"><b>${s.n}${tu ? ' (tu jesteś)' : ''}</b><span>${w.n + ': ' + w.st.map(q => STACJE[q[0]].n.toLowerCase()).join(', ')}. Gatunki: ${RYBY.filter(r => r.z === i && S.atlas[r.id]).length} z ${RYBY.filter(r => r.z === i).length}.</span>${i <= S.dalej ? guzik('podroz', i, S.tryb === 'lad' && S.wyspa === i ? 'Jesteś tutaj' : 'Płyń tam od razu', S.tryb === 'lad' && S.wyspa === i, 'cicho') : '<small>Dopłyń tu raz łodzią, żeby odblokować szybką podróż.</small>'}</div>`; }).join('')}<p>Płyń łodzią w prawo, żeby dotrzeć na dalsze łowiska. Im dalej, tym cenniejsze i cięższe ryby.</p>`],
+  mapa: ['Mapa', () => `<div class="tor">${STREFY.slice(0, TAJNE).map(s => `<span style="width:${(s.do - s.od) / ((KONIEC + 900) / 100)}%;background:${s.woda[0]}"></span>`).join('')}<i style="left:${ogr((S.x + 900) / ((KONIEC + 900) / 100), 0, 100)}%"></i></div>${STREFY.map((s, i) => { const w = WYSPY[i], tu = strefa(S.x) === i; if (i >= TAJNE && !otwarte(i)) return `<div class="wiersz"><b>Tajne miejsce</b><small>Odkryjesz je w wyprawie „${WYPRAWY.find(q => q.kroki.some(k => k.otw === i)).n}”.</small></div>`; return `<div class="wiersz"><b>${s.n}${tu ? ' (tu jesteś)' : ''}</b><span>${w.n + ': ' + w.st.map(q => STACJE[q[0]].n.toLowerCase()).join(', ')}. Gatunki: ${RYBY.filter(r => r.z === i && S.atlas[r.id]).length} z ${RYBY.filter(r => r.z === i).length}.</span>${s.opis ? '<span>' + s.opis + '</span>' : ''}${(i < TAJNE ? i <= S.dalej : otwarte(i)) ? guzik('podroz', i, S.tryb === 'lad' && S.wyspa === i ? 'Jesteś tutaj' : 'Płyń tam od razu', S.tryb === 'lad' && S.wyspa === i, 'cicho') : '<small>Dopłyń tu raz łodzią, żeby odblokować szybką podróż.</small>'}</div>`; }).join('')}<p>Płyń łodzią w prawo, żeby dotrzeć na dalsze łowiska. Im dalej, tym cenniejsze i cięższe ryby.</p>`],
   opcje: ['Opcje', () => `<div class="pasek"><div>${guzik('dzwiek', 0, 'Dźwięki: ' + (S.dzwiek ? 'włączone' : 'wyłączone'), false, 'cicho')}${guzik('muzyka', 0, 'Muzyka: ' + (S.muzyka ? 'włączona' : 'wyłączona'), false, 'cicho')}</div></div><p>Złowione ryby: ${kasa(S.zlowione)}. Zarobek ze skupu: ${kasa(S.zarobek)} monet.</p><div class="wiersz"><b>Sterowanie</b><span>A i D lub strzałki: ruch. Spacja lub klik: rzut, zacięcie i hol. E: użyj. Esc: zamknij okno.</span></div><div class="wiersz"><b>Kod zapisu</b><span>Gra zapisuje się sama w tej przeglądarce. Kodem przeniesiesz ją na inne urządzenie.</span><textarea id="kod" aria-label="Kod zapisu" spellcheck="false">${btoa(JSON.stringify(S))}</textarea><div class="pasek"><div>${guzik('kopiuj', 0, 'Kopiuj kod')}${guzik('wczytaj', 0, 'Wczytaj wklejony kod', false, 'cicho')}</div></div></div><div>${guzik('reset', 0, reset ? 'Na pewno? Kliknij, by skasować grę' : 'Zacznij od nowa', false, reset ? '' : 'cicho')}</div>`],
 };
 let wroc = null;
@@ -411,8 +460,9 @@ function tlo(k, w, h, s, szare) { const g = k.createLinearGradient(0, 0, 0, h); 
 function zamknij() { if (!panel) return; panel = null; $('panel').hidden = true; if (wroc && wroc.blur) wroc.blur(); zapisz(); hud(); }
 function plac(n) { if (S.kasa < n) return false; S.kasa -= n; dz('kasa'); return true; }
 const AKCJE = {
+  krok: i => { const w = WYPRAWY[i], q = w && stanWyp(w); if (!q || q.k >= w.kroki.length || ileWyp(w, q) < w.kroki[q.k].cel) return; const k = w.kroki[q.k]; if (k.t === 'daj' && !plac(k.cel)) return; q.k++; q.ile = 0; dz('zdobycz', 3); dodajXp(80 * (w.po + 1)); if (k.otw) toast('Odkryte tajne miejsce: ' + STREFY[k.otw].n + '! Szukaj na mapie.', 'dobrze'); if (q.k >= w.kroki.length) { dajWedke(w.w); osiagniecia(); } },
   rozdzial: () => { const q = krokFab(); if (!q || stanFab(q) < q.cel) return; S.kasa += q.nag; dodajXp(60 * (S.fab.i + 1)); if (q.w) dajWedke(q.w); S.fab = { i: S.fab.i + 1, ile: 0 }; dz('zdobycz', 3); toast('Rozdział ukończony: ' + kasa(q.nag) + ' monet.', 'dobrze'); osiagniecia(); },
-  podroz: i => { i = +i; if (!WYSPY[i] || i > S.dalej) return; S.tryb = 'lad'; S.wyspa = i; S.x = WYSPY[i].p1 - 30; S.lodzX = WYSPY[i].p1 + 60; S.kier = 1; vx = 0; kam = S.x; cienie.length = 0; ostStrefa = strefa(S.x); zamknij(); return true; },
+  podroz: i => { i = +i; if (!WYSPY[i] || (i < TAJNE ? i > S.dalej : !otwarte(i))) return; S.tryb = 'lad'; S.wyspa = i; S.x = WYSPY[i].p1 - 30; S.lodzX = WYSPY[i].p1 + 60; S.kier = 1; vx = 0; kam = S.x; cienie.length = 0; ostStrefa = strefa(S.x); zamknij(); return true; },
   sprzedaj: i => { const r = S.siatka[i]; if (!r || r.z) return; S.siatka.splice(i, 1); sprzedane(r.v); },
   wszystko: () => { const v = suma(wolne()); if (!wolne().length) return; S.siatka = S.siatka.filter(r => r.z); sprzedane(v); },
   zamek: i => { const r = S.siatka[i]; if (r) r.z = !r.z; },
@@ -436,6 +486,7 @@ function poWczytaniu() { while (S.zlecenia.length < 3) S.zlecenia.push(noweZlece
 
 $('pTresc').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return; dz('klik'); const { a, v } = b.dataset; if (!AKCJE[a](v)) { maluj(); const q = [...$('pTresc').querySelectorAll('button')].find(z => z.dataset.a === a && z.dataset.v === v && !z.disabled); (q || $('pX')).focus({ preventScroll: true }); } hud(); zapisz(); });
 $('pX').onclick = zamknij; $('panel').addEventListener('click', e => { if (e.target === $('panel')) zamknij(); });
+$('cel').onclick = () => { dz('klik'); otworz($('cel').dataset.panel); };
 document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { dz('klik'); otworz(b.dataset.panel); if (!panel) b.blur(); } });
 $('zOk').onclick = schowajZdobycz; $('zdobycz').addEventListener('click', e => { if (e.target === $('zdobycz')) schowajZdobycz(); });
 $('bE').onclick = () => { $('bE').blur(); uzyj(); };

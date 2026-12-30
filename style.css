@@ -98,3 +98,9 @@ textarea{width:100%;font:14px/1.4 monospace;padding:10px;border-radius:10px;bord
 .pr{display:block;height:8px;border-radius:4px;box-shadow:inset 0 0 0 1px #0003}
 .poz small b{font-size:14px}
 .fab{background:#bfe6d8}
+#cel{position:fixed;left:12px;top:118px;width:250px;display:grid;gap:3px;text-align:left;background:#0a2f36e6;color:#fff;box-shadow:0 4px 0 #0a2f3677;padding:9px 13px;font:800 14px/1.3 Nunito,sans-serif}
+#cel b{font:800 16px/1.2 "Baloo 2",sans-serif;color:#ffd97a}#cel u{height:7px;border-radius:4px;background:#ffffff2e;overflow:hidden;margin-top:3px}#cel s{display:block;height:100%;background:var(--koral)}
+#cel.gotowe{background:var(--zolty);color:#2b2100}#cel.gotowe b{color:#2b2100}
+.nagr{display:grid!important;gap:2px!important;flex:1}
+@media(max-width:760px){#cel{top:204px;left:8px;width:210px;padding:6px 10px}#toasty{top:290px}}
+@media(max-height:560px){#cel{top:104px}}
