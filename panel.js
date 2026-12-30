@@ -61,12 +61,26 @@ $('gChowaj').onclick = () => chowaj(!$('gCalosc').hidden); { let c = ''; try { c
 $('gracze').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const id = +b.dataset.id, g = dane.gracze.find(q => q.id === id);
   if (b.dataset.a === 'ban' && confirm((g.ban ? 'Odbanować: ' : 'Zbanować: ') + g.nick + '?')) wyslij('gracz', { id, ban: !g.ban });
+  if (b.dataset.a === 'adresy') pokazAdresy(g.nick);
   if (b.dataset.a === 'pisze') wyslij('gracz', { id, pisze: !g.pisze });
   if (b.dataset.a === 'haslo') { const h = prompt('Nowe hasło dla gracza ' + g.nick + ' (co najmniej 6 znaków):'); if (h) wyslij('gracz', { id, haslo: h }); }
 };
+// Historia adresów: dużo różnych w krótkim czasie może oznaczać VPN
+const kiedy = s => new Date(s * 1000).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' });
+let adresyKogo = '';
+async function pokazAdresy(nick) {
+  const o = await wyslij('adresy', { gracz: nick }, true); if (!o) return; adresyKogo = o.nick;
+  $('adresy').innerHTML = `<h2 style="margin-top:16px">Adresy gracza ${esc(o.nick)}: ${o.adresy.length}</h2><div class="tab"><table><thead><tr><th>IP</th><th>Pierwszy raz</th><th>Ostatnio</th><th>Inne konta z tego IP</th><th></th></tr></thead><tbody>${o.adresy.map(a => `<tr><td>${esc(a.ip)}</td><td>${kiedy(a.pierwszy)}</td><td>${kiedy(a.ostatni)}</td><td>${esc(a.inni.join(', ')) || 'nikt'}</td><td><button class="c" data-ip="${esc(a.ip)}" data-ban="${a.ban ? '' : 1}">${a.ban ? 'Odbanuj IP' : 'Zbanuj IP'}</button></td></tr>`).join('') || '<tr><td colspan="5">Ten gracz jeszcze nie wchodził od czasu tej aktualizacji.</td></tr>'}</tbody></table></div><button class="c" data-zamknij="1">Zamknij adresy</button>`; $('adresy').hidden = false;
+}
+async function banIp(ip, ban) { if (ban && !confirm('Zbanować adres ' + ip + '? Zablokuje to wszystkich, którzy z niego grają.')) return; if (await wyslij(ban ? 'banIp' : 'odbanIp', { ip })) { $('bIp').value = ''; odswiez(); if (!$('adresy').hidden) pokazAdresy(adresyKogo); } }
+$('adresy').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.zamknij) $('adresy').hidden = true; else banIp(b.dataset.ip, !!b.dataset.ban); };
+$('bLista').onclick = e => { const b = e.target.closest('button'); if (b) banIp(b.dataset.ip, false); };
+$('bAdres').onclick = () => { const ip = $('bIp').value.trim(); if (!ip) info('Wpisz adres IP.', true); else banIp(ip, true); };
+const banKonto = async ip => { const n = $('bNick').value.trim(); if (!n) { info('Wpisz nick gracza.', true); return; } if (confirm('Zbanować konto ' + n + (ip ? ' i wszystkie jego adresy IP? Zablokuje to też innych, którzy z nich grają.' : '?')) && await wyslij('banKonto', { gracz: n, ip })) { $('bNick').value = ''; odswiez(); } };
+$('bKonto').onclick = () => banKonto(false); $('bWszystko').onclick = () => banKonto(true);
 function rysujGraczy() {
-  const s = $('szukaj').value.toLowerCase(), l = dane.gracze.filter(g => g.nick.toLowerCase().includes(s));
-  $('gracze').innerHTML = l.map(g => { const z = g.x === null ? '' : STREFY.find(q => g.x >= q.od && g.x < q.do)?.n || ''; return `<tr><td><i class="on ${g.online ? 't' : ''}"></i>${esc(g.nick)}${g.ban ? ' (ban)' : ''}</td><td>${g.poziom}</td><td>${li(g.kasa)}</td><td>${g.online ? esc(z) : 'offline'}</td><td>${g.czeka}</td><td><button class="c" data-a="pisze" data-id="${g.id}">${g.pisze ? 'Zabierz czat' : 'Daj czat'}</button><button class="c" data-a="haslo" data-id="${g.id}">Nowe hasło</button><button class="c" data-a="ban" data-id="${g.id}">${g.ban ? 'Odbanuj' : 'Zbanuj'}</button></td></tr>`; }).join('') || '<tr><td colspan="6">Nie ma tu jeszcze graczy.</td></tr>';
+  const s = $('szukaj').value.toLowerCase(), l = dane.gracze.filter(g => g.nick.toLowerCase().includes(s) || (g.ip || '').includes(s));
+  $('gracze').innerHTML = l.map(g => { const z = g.x === null ? '' : STREFY.find(q => g.x >= q.od && g.x < q.do)?.n || ''; return `<tr><td><i class="on ${g.online ? 't' : ''}"></i>${esc(g.nick)}${g.ban ? ' (ban)' : ''}</td><td>${g.poziom}</td><td>${li(g.kasa)}</td><td>${g.online ? esc(z) : 'offline'}</td><td>${g.ip ? `${esc(g.ip)}${g.banIp ? ' (ban)' : ''} <button class="c" data-a="adresy" data-id="${g.id}">Wszystkie: ${g.ileIp}</button>` : 'brak'}</td><td>${g.czeka}</td><td><button class="c" data-a="pisze" data-id="${g.id}">${g.pisze ? 'Zabierz czat' : 'Daj czat'}</button><button class="c" data-a="haslo" data-id="${g.id}">Nowe hasło</button><button class="c" data-a="ban" data-id="${g.id}">${g.ban ? 'Odbanuj' : 'Zbanuj'}</button></td></tr>`; }).join('') || '<tr><td colspan="7">Nie ma tu jeszcze graczy.</td></tr>';
 }
 const opisE = e => { const d = e.dane; return { wydarzenie: () => WYDARZENIA[d.id]?.n, mutacja: () => 'Mutacja ' + MUTACJE[d.m]?.n + ', ' + d.szansa + '%', mnoznik: () => `Ceny ×${d.cena}, doświadczenie ×${d.xp}, szczęście +${Math.round(d.szcz * 100)}, brania ×${d.tempo}`, lowy: () => BESTIE.find(b => b.id === d.id)?.n + ', ' + STREFY[d.z]?.n, pogoda: () => 'Pogoda: ' + (POGODY[d.id]?.n || d.id) }[e.typ](); };
 let pierwszy = true;
@@ -74,6 +88,7 @@ async function odswiez() {
   const o = await wyslij('stan', {}, true); if (!o) return; dane = o; $('ile').textContent = 'Online: ' + o.gracze.filter(g => g.online).length + ' z ' + o.gracze.length;
   if (!$('gracze').contains(document.activeElement)) rysujGraczy();
   $('eLista').innerHTML = o.eventy.map(e => `<div class="ev"><span>${esc(opisE(e))}<br><small>jeszcze ${Math.floor(e.zostalo / 60)}:${String(e.zostalo % 60).padStart(2, '0')}</small></span><button class="c" data-id="${e.id}">Zatrzymaj</button></div>`).join('') || '<p>Nic teraz nie działa.</p>';
+  if (!$('bLista').contains(document.activeElement)) $('bLista').innerHTML = o.bany.map(q => `<div class="ev"><span>${esc(q.ip)}<br><small>${kiedy(q.czas)}</small></span><button class="c" data-ip="${esc(q.ip)}">Odbanuj</button></div>`).join('') || '<p>Żaden adres nie jest zbanowany.</p>';
   $('dziennik').innerHTML = o.dziennik.map(d => `<li>${new Date(d.czas * 1000).toLocaleString('pl-PL')}: ${esc(d.opis)}</li>`).join('');
   if (pierwszy) { pierwszy = false; $('wOd').value = o.ust.nadawca; $('wSek').value = o.ust.admin_s; $('cKto').value = o.ust.czat; $('cSek').value = o.ust.czat_s; }
 }

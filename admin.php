@@ -60,9 +60,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
             if (strlen($h) < 8 || strlen($h) > 72) blad('Hasło admina musi mieć od 8 do 72 znaków.'); ustaw('admin_haslo', password_hash($h, PASSWORD_DEFAULT)); pytaj('DELETE FROM sesje WHERE admin = 1'); nowaSesja('splawik_admin', null, true, 12 * 3600); dziennik('Zmieniono hasło admina'); return [];
 
         case 'stan':
-            $t = microtime(true);
-            return ['gracze' => array_map(function ($g) use ($t) { $s = json_decode((string)$g['stan'], true) ?: []; return ['id' => (int)$g['id'], 'nick' => $g['nick'], 'poziom' => (int)$g['poziom'], 'kasa' => $g['kasa'], 'online' => $g['widziany'] > $t - ONLINE_S && !$g['ban'], 'ban' => (bool)$g['ban'], 'pisze' => (bool)$g['pisze'], 'czeka' => (int)$g['czeka'], 'x' => $s['x'] ?? null]; },
-                    pytaj('SELECT g.*, (SELECT COUNT(*) FROM prezenty p WHERE p.gracz = g.id) AS czeka FROM gracze g ORDER BY widziany DESC, nick LIMIT 1000')->fetchAll()),
+            $t = microtime(true); $bany = array_column(pytaj('SELECT ip, czas FROM bany_ip ORDER BY czas DESC')->fetchAll(), 'czas', 'ip');
+            return ['bany' => array_map(fn($i, $c) => ['ip' => (string)$i, 'czas' => (int)$c], array_keys($bany), $bany), 'gracze' => array_map(function ($g) use ($t, $bany) { $s = json_decode((string)$g['stan'], true) ?: []; return ['id' => (int)$g['id'], 'nick' => $g['nick'], 'poziom' => (int)$g['poziom'], 'kasa' => $g['kasa'], 'online' => $g['widziany'] > $t - ONLINE_S && !$g['ban'], 'ban' => (bool)$g['ban'], 'pisze' => (bool)$g['pisze'], 'czeka' => (int)$g['czeka'], 'ip' => $g['ip'], 'ileIp' => (int)$g['ile_ip'], 'banIp' => $g['ip'] !== null && isset($bany[kluczIp($g['ip'])]), 'x' => $s['x'] ?? null]; },
+                    pytaj('SELECT g.*, (SELECT COUNT(*) FROM prezenty p WHERE p.gracz = g.id) AS czeka, (SELECT a.ip FROM adresy a WHERE a.gracz = g.id ORDER BY a.ostatni DESC, a.pierwszy DESC LIMIT 1) AS ip, (SELECT COUNT(*) FROM adresy a WHERE a.gracz = g.id) AS ile_ip FROM gracze g ORDER BY widziany DESC, nick LIMIT 1000')->fetchAll()),
                 'eventy' => array_map(fn($q) => ['id' => (int)$q['id'], 'typ' => $q['typ'], 'dane' => json_decode($q['dane'], true), 'zostalo' => (int)($q['koniec'] - $t)], pytaj('SELECT * FROM eventy WHERE koniec > ? ORDER BY id DESC', [$t])->fetchAll()),
                 'dziennik' => pytaj('SELECT czas, opis FROM dziennik ORDER BY id DESC LIMIT 25')->fetchAll(),
                 'ust' => ['czat' => ustawienie('czat', 'wszyscy'), 'czat_s' => ustawienie('czat_s', 5), 'nadawca' => ustawienie('nadawca', 'Admin'), 'admin_s' => ustawienie('admin_s', 5)]];
@@ -100,6 +100,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
         case 'czat':
             $c = $d['czat'] ?? ''; if (!in_array($c, ['nikt', 'wszyscy', 'wybrani'], true)) blad('Nieprawidłowe ustawienie.'); ustaw('czat', $c); ustaw('czat_s', (int)liczba($d['sekundy'] ?? 5, 1, 60, 5)); dziennik('Czat: pisze ' . $c); return [];
 
+        case 'adresy': // wszystkie adresy gracza i inne konta z tych samych adresów
+            $g = graczNick($d); $l = pytaj('SELECT ip, pierwszy, ostatni FROM adresy WHERE gracz = ? ORDER BY ostatni DESC LIMIT 200', [$g['id']])->fetchAll();
+            return ['nick' => $g['nick'], 'adresy' => array_map(fn($a) => ['ip' => $a['ip'], 'pierwszy' => (int)$a['pierwszy'], 'ostatni' => (int)$a['ostatni'], 'ban' => zbanowaneIp($a['ip']), 'inni' => pytaj('SELECT g.nick FROM adresy a JOIN gracze g ON g.id = a.gracz WHERE a.ip = ? AND a.gracz <> ? ORDER BY g.nick LIMIT 20', [$a['ip'], $g['id']])->fetchAll(PDO::FETCH_COLUMN)], $l)];
+        case 'banKonto': // ban po nicku, razem z adresami albo bez
+            $g = graczNick($d); $moj = kluczIp(ip()); $n = 0; $pom = 0;
+            if (!empty($d['ip'])) foreach (array_unique(array_map('kluczIp', pytaj('SELECT ip FROM adresy WHERE gracz = ?', [$g['id']])->fetchAll(PDO::FETCH_COLUMN))) as $q) { if ($q === '') continue; if ($q === $moj) { $pom++; continue; } pytaj('REPLACE INTO bany_ip (ip, czas) VALUES (?, ?)', [$q, time()]); $n++; }
+            pytaj('UPDATE gracze SET ban = 1, widziany = 0 WHERE id = ?', [$g['id']]); pytaj('DELETE FROM sesje WHERE gracz = ?', [$g['id']]); dziennik('Ban: ' . $g['nick'] . ($n ? ", zbanowane adresy: $n" : ''));
+            return ['info' => 'Zbanowano konto ' . $g['nick'] . ($n ? " i adresy: $n" : '') . '.' . ($pom ? ' Pominąłem twój własny adres.' : '')];
+        case 'banIp':
+            $q = kluczIp(tekst($d['ip'] ?? '', 60)); if ($q === '') blad('To nie jest poprawny adres IP.'); if ($q === kluczIp(ip())) blad('To twój własny adres. Zbanowałbyś sam siebie.');
+            pytaj('REPLACE INTO bany_ip (ip, czas) VALUES (?, ?)', [$q, time()]); dziennik('Ban IP: ' . $q); return ['info' => 'Zbanowano adres ' . $q . '.'];
+        case 'odbanIp': $q = tekst($d['ip'] ?? '', 60); pytaj('DELETE FROM bany_ip WHERE ip = ?', [str_contains($q, '/') ? $q : kluczIp($q)]); dziennik('Odbanowano IP: ' . $q); return ['info' => 'Odbanowano adres ' . $q . '.'];
         case 'gracz':
             $g = wiersz('SELECT * FROM gracze WHERE id = ?', [(int)liczba($d['id'] ?? 0, 0, 1e12, 0)]); if (!$g) blad('Nie ma takiego gracza.');
             if (isset($d['ban'])) { pytaj('UPDATE gracze SET ban = ?, widziany = 0 WHERE id = ?', [(int)(bool)$d['ban'], $g['id']]); if ($d['ban']) pytaj('DELETE FROM sesje WHERE gracz = ?', [$g['id']]); dziennik(($d['ban'] ? 'Ban: ' : 'Odbanowano: ') . $g['nick']); }
@@ -157,7 +169,10 @@ const f = document.getElementById('log'); if (f) f.onsubmit = async e => { e.pre
   <div class="rzad"><label>Do kogo<select id="wKto"><option value="wszyscy">Wszyscy</option><option value="jeden">Jeden gracz</option></select></label><label id="wGraczL" hidden>Nick gracza<input id="wGracz" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
   <label>Treść<textarea id="wTekst" maxlength="200" rows="3"></textarea></label><button id="wWyslij">Wyślij</button>
   <h2 style="margin-top:18px">Czat graczy</h2><div class="rzad"><label>Kto może pisać<select id="cKto"><option value="nikt">Nikt, tylko admin</option><option value="wybrani">Wybrani gracze</option><option value="wszyscy">Wszyscy</option></select></label><label>Znika po (sekundy)<input id="cSek" type="number" min="1" max="60"></label></div><button id="cZapisz">Zapisz czat</button></section>
-<section class="szer"><div class="rzad" style="justify-content:space-between;align-items:center"><h2>Gracze</h2><button class="c" id="gChowaj" aria-expanded="true" aria-controls="gCalosc">Schowaj</button></div><div id="gCalosc"><label>Szukaj<input id="szukaj" type="search"></label><div class="tab"><table><thead><tr><th>Nick</th><th>Poziom</th><th>Monety</th><th>Łowisko</th><th>Czekające prezenty</th><th></th></tr></thead><tbody id="gracze"></tbody></table></div></div></section>
+<section class="szer"><div class="rzad" style="justify-content:space-between;align-items:center"><h2>Gracze</h2><button class="c" id="gChowaj" aria-expanded="true" aria-controls="gCalosc">Schowaj</button></div><div id="gCalosc"><label>Szukaj<input id="szukaj" type="search"></label><div class="tab"><table><thead><tr><th>Nick</th><th>Poziom</th><th>Monety</th><th>Łowisko</th><th>Ostatnie IP</th><th>Czekające prezenty</th><th></th></tr></thead><tbody id="gracze"></tbody></table></div><div id="adresy" hidden></div></div></section>
+<section><h2>Bany</h2><label>Nick gracza<input id="bNick" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button id="bKonto">Zbanuj konto</button> <button id="bWszystko">Konto i wszystkie jego IP</button>
+  <label style="margin-top:14px">Adres IP<input id="bIp" maxlength="60" autocomplete="off" spellcheck="false"></label><button id="bAdres">Zbanuj IP</button>
+  <h2 style="margin-top:18px">Zbanowane adresy</h2><div id="bLista"></div></section>
 <section><h2>Wczytaj postęp graczowi</h2><p>Wklej kod zapisu z gry bez konta. Obecny postęp tego gracza zostanie zastąpiony.</p><label>Nick gracza<input id="zGracz" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Kod zapisu<textarea id="zKod" rows="3" spellcheck="false"></textarea></label><button id="zWczytaj">Wczytaj postęp</button></section>
 <section><h2>Aktualizacja gry</h2><p id="aInfo" role="status">Pobiera najnowszą wersję z GitHuba. Konta i postęp graczy zostają.</p><button class="c" id="aSprawdz">Sprawdź</button> <button id="aStart">Zaktualizuj do najnowszej</button></section>
 <section><h2>Dziennik</h2><ul id="dziennik"></ul></section>

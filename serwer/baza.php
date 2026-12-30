@@ -12,7 +12,7 @@ const TYPY_EVENTOW = ['wydarzenie', 'mutacja', 'mnoznik', 'pogoda', 'lowy'];
 // serwer/config.php zapisuje instalator. Bez niego gra używa pliku SQLite.
 function config(): array { static $c = null; if ($c === null) { $p = __DIR__ . '/config.php'; $c = !getenv('SPLAWIK_DB') && is_file($p) ? (array)require $p : ['typ' => 'sqlite']; } return $c; }
 function mysql(): bool { return config()['typ'] === 'mysql'; }
-const BAZA_WERSJA = 2;
+const BAZA_WERSJA = 3; // 3: adresy IP graczy i bany IP
 function schemat(bool $my): array {
     $id = $my ? 'BIGINT PRIMARY KEY AUTO_INCREMENT' : 'INTEGER PRIMARY KEY AUTOINCREMENT'; $k = $my ? 'VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin' : 'TEXT'; $d = $my ? 'DOUBLE' : 'REAL'; $t = $my ? 'MEDIUMTEXT' : 'TEXT'; $i = $my ? 'BIGINT' : 'INTEGER'; $e = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4' : '';
     $tab = [
@@ -21,6 +21,7 @@ function schemat(bool $my): array {
         "prezenty (id $id, gracz $i NOT NULL, typ $k NOT NULL, dane $t NOT NULL, czas $i NOT NULL, FOREIGN KEY (gracz) REFERENCES gracze(id) ON DELETE CASCADE)",
         "eventy (id $id, typ $k NOT NULL, dane $t NOT NULL, koniec $d NOT NULL)",
         "wiadomosci (id $id, gracz $i, do_kogo $i, nadawca $k NOT NULL, tekst $t NOT NULL, sekundy $i NOT NULL, czas $d NOT NULL)",
+        "adresy (gracz $i NOT NULL, ip $k NOT NULL, pierwszy $i NOT NULL, ostatni $i NOT NULL, PRIMARY KEY (gracz, ip), FOREIGN KEY (gracz) REFERENCES gracze(id) ON DELETE CASCADE)", "bany_ip (ip $k PRIMARY KEY, czas $i NOT NULL)",
         "ustawienia (klucz $k PRIMARY KEY, wartosc $t NOT NULL)", "proby (klucz $k NOT NULL, czas $i NOT NULL)", "dziennik (id $id, czas $i NOT NULL, opis $t NOT NULL)"];
     return array_map(fn($q) => "CREATE TABLE IF NOT EXISTS $q$e", $tab);
 }
@@ -34,11 +35,13 @@ function polacz(array $c): PDO {
 function zalozTabele(PDO $db, bool $my): void {
     foreach (schemat($my) as $q) $db->exec($q);
     if (!$my) { foreach (['gracze_widziany ON gracze(widziany)', 'prezenty_gracz ON prezenty(gracz)', 'proby_klucz ON proby(klucz, czas)'] as $q) $db->exec("CREATE INDEX IF NOT EXISTS $q");
-        if (!in_array('kontrola', array_column($db->query('PRAGMA table_info(gracze)')->fetchAll(), 'name'), true)) $db->exec('ALTER TABLE gracze ADD COLUMN kontrola TEXT'); $db->exec('PRAGMA user_version=' . BAZA_WERSJA); }
+        if (!in_array('kontrola', array_column($db->query('PRAGMA table_info(gracze)')->fetchAll(), 'name'), true)) $db->exec('ALTER TABLE gracze ADD COLUMN kontrola TEXT'); $db->exec('CREATE INDEX IF NOT EXISTS adresy_ip ON adresy(ip)'); $db->exec('PRAGMA user_version=' . BAZA_WERSJA); }
+    else $db->exec("REPLACE INTO ustawienia (klucz, wartosc) VALUES ('baza_wersja', '" . BAZA_WERSJA . "')");
 }
 function baza(): PDO {
     static $db = null; if ($db) return $db; $db = polacz(config());
     if (!mysql() && (int)$db->query('PRAGMA user_version')->fetchColumn() < BAZA_WERSJA) { $db->exec('BEGIN IMMEDIATE'); zalozTabele($db, false); $db->exec('COMMIT'); }
+    if (mysql()) { try { $w = (int)$db->query("SELECT wartosc FROM ustawienia WHERE klucz = 'baza_wersja'")->fetchColumn(); } catch (PDOException) { $w = 0; } if ($w < BAZA_WERSJA) zalozTabele($db, true); }
     return $db;
 }
 // Całość albo nic; w tym czasie nikt inny nie zmieni tych samych danych
@@ -88,7 +91,16 @@ function hamulec(string $klucz, int $ile, int $sekundy): void {
     if ((int)wartosc('SELECT COUNT(*) FROM proby WHERE klucz = ? AND czas > ?', [$klucz, time() - $sekundy]) >= $ile) blad('Za dużo prób. Odczekaj kilka minut.', 429);
 }
 function proba(string $klucz): void { pytaj('INSERT INTO proby VALUES (?, ?)', [$klucz, time()]); }
-function ip(): string { return (string)($_SERVER['REMOTE_ADDR'] ?? '?'); }
+function ip(): string { $i = (string)($_SERVER['REMOTE_ADDR'] ?? '?'); return stripos($i, '::ffff:') === 0 && str_contains($i, '.') ? substr($i, 7) : $i; }
+// Ban IPv6 obejmuje całą sieć /64, bo jeden komputer łatwo zmienia w niej adresy
+function kluczIp(string $ip): string { $b = @inet_pton($ip); return $b === false ? '' : (strlen($b) === 16 ? inet_ntop(substr($b, 0, 8) . str_repeat("\0", 8)) . '/64' : inet_ntop($b)); }
+function zbanowaneIp(string $ip): bool { $k = kluczIp($ip); return $k !== '' && (bool)wartosc('SELECT 1 FROM bany_ip WHERE ip = ?', [$k]); }
+// Zapamiętuje każdy adres, z którego gracz wchodził; godzinę odświeża najwyżej raz na minutę
+function zapiszAdres(int $gracz): void {
+    $ip = ip(); $t = time(); $o = wartosc('SELECT ostatni FROM adresy WHERE gracz = ? AND ip = ?', [$gracz, $ip]);
+    if ($o === false) { try { pytaj('INSERT INTO adresy (gracz, ip, pierwszy, ostatni) VALUES (?, ?, ?, ?)', [$gracz, $ip, $t, $t]); } catch (PDOException $e) { if ($e->getCode() !== '23000') throw $e; } }
+    elseif ($t - $o >= 60) pytaj('UPDATE adresy SET ostatni = ? WHERE gracz = ? AND ip = ?', [$t, $gracz, $ip]);
+}
 
 function ciastko(string $nazwa, string $v, int $do): void {
     setcookie($nazwa, $v, ['expires' => $do, 'path' => '/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);

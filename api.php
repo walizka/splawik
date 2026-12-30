@@ -12,16 +12,17 @@ function gracz(): array {
 function karta(array $g, array $d): void { if (!hash_equals((string)$g['karta'], tekst($d['karta'] ?? '', 40))) blad('Gra działa w innej karcie albo na innym urządzeniu.', 409); }
 function nickHaslo(array $d): array {
     $n = tekst($d['nick'] ?? '', 40); $h = is_string($d['haslo'] ?? null) ? $d['haslo'] : '';
-    if (!preg_match('/^[\p{L}\p{N}_-]{3,16}$/u', $n)) blad('Nick musi mieć od 3 do 16 liter lub cyfr.');
+    if (!preg_match('/^[\p{L}\p{N}_-]{1,16}$/u', $n)) blad('Nick musi mieć od 1 do 16 liter lub cyfr.');
     if (strlen($h) < 6 || strlen($h) > 72) blad('Hasło musi mieć od 6 do 72 znaków.');
     return [$n, $h];
 }
 function otworzKarte(int $id): array {
-    $k = bin2hex(random_bytes(12)); [$g, $l] = razem(function () use ($k, $id) { $g = wiersz('SELECT * FROM gracze WHERE id = ?' . (mysql() ? ' FOR UPDATE' : ''), [$id]); $q = json_decode((string)$g['kontrola'], true) ?: []; $l = losy($q, zegar()); pytaj('UPDATE gracze SET karta = ?, kontrola = ? WHERE id = ?', [$k, json_encode($q), $id]); return [$g, $l]; });
+    $k = bin2hex(random_bytes(12)); [$g, $l] = razem(function () use ($k, $id) { $g = wiersz('SELECT * FROM gracze WHERE id = ?' . (mysql() ? ' FOR UPDATE' : ''), [$id]); $q = json_decode((string)$g['kontrola'], true) ?: []; $l = losy($q, zegar()); pytaj('UPDATE gracze SET karta = ?, kontrola = ? WHERE id = ?', [$k, json_encode($q), $id]); return [$g, $l]; }); zapiszAdres($id);
     return ['zalogowany' => true, 'id' => $id, 'nick' => $g['nick'], 'karta' => $k, 'losy' => $l, 'zapis' => $g['zapis'] ? json_decode($g['zapis']) : null, 'czat' => array_reverse(pytaj('SELECT gracz, nadawca, tekst FROM wiadomosci WHERE gracz IS NOT NULL ORDER BY id DESC LIMIT 40')->fetchAll()), 'od' => (int)wartosc('SELECT COALESCE(MAX(id), 0) FROM wiadomosci')];
 }
 
 obsluz(function (array $d): array {
+    if (zbanowaneIp(ip())) blad('Dostęp z tego adresu jest zablokowany.', 403);
     switch ($d['a'] ?? '') {
         case 'rejestruj':
             hamulec('nowe:' . ip(), 10, 3600); [$n, $h] = nickHaslo($d);
@@ -70,7 +71,7 @@ obsluz(function (array $d): array {
             $stan = ['x' => round(liczba($p['x'] ?? 0, -2000, 80000, 0), 1), 'kier' => ($p['kier'] ?? 1) === -1 ? -1 : 1, 'tryb' => ($p['tryb'] ?? '') === 'lodz' ? 'lodz' : 'lad', 'wyspa' => (int)liczba($p['wyspa'] ?? 0, 0, 200, 0),
                 'lodz' => (int)liczba($p['lodz'] ?? 0, 0, 999, 0), 'wedka' => (int)liczba($p['wedka'] ?? 0, 0, 9999, 0), 'stroj' => tekst($p['stroj'] ?? '', 30), 'kompan' => tekst($p['kompan'] ?? '', 30),
                 'st' => tekst($p['st'] ?? '', 10), 'hx' => isset($p['hx']) ? round(liczba($p['hx'], -2000, 80000, 0), 1) : null, 'poz' => (int)liczba($p['poz'] ?? 1, 1, 999, 1)];
-            pytaj('UPDATE gracze SET stan = ?, widziany = ? WHERE id = ?', [json_encode($stan, JSON_UNESCAPED_UNICODE), $t, $g['id']]);
+            pytaj('UPDATE gracze SET stan = ?, widziany = ? WHERE id = ?', [json_encode($stan, JSON_UNESCAPED_UNICODE), $t, $g['id']]); zapiszAdres((int)$g['id']);
             $inni = array_map(fn($q) => ['id' => (int)$q['id'], 'nick' => $q['nick']] + (json_decode((string)$q['stan'], true) ?: []), pytaj('SELECT id, nick, stan FROM gracze WHERE widziany > ? AND id <> ? AND ban = 0 AND stan IS NOT NULL ORDER BY id LIMIT 200', [$t - ONLINE_S, $g['id']])->fetchAll());
             $wiad = pytaj('SELECT id, gracz, nadawca, tekst, sekundy FROM wiadomosci WHERE id > ? AND czas > ? AND (do_kogo IS NULL OR do_kogo = ?) ORDER BY id LIMIT 30', [(int)liczba($d['od'] ?? 0, 0, 1e15, 0), $t - 60, $g['id']])->fetchAll();
             $ev = array_map(fn($q) => ['id' => (int)$q['id'], 'typ' => $q['typ'], 'dane' => json_decode($q['dane'], true), 'zostalo' => round($q['koniec'] - $t, 1)], pytaj('SELECT * FROM eventy WHERE koniec > ? ORDER BY id', [$t])->fetchAll());

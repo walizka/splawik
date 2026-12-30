@@ -78,5 +78,5 @@ $('czat').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 
 addEventListener('pointerdown', e => { if (!e.target.closest?.('#czat') && $('czat').contains(document.activeElement)) document.activeElement.blur(); }, true);
 addEventListener('keydown', e => { if ((e.code === 'KeyT' || e.key === 'Enter') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && serwer && SIEC.gra && $('przerwa').hidden && $('panel').hidden && (e.code === 'KeyT' || $('zdobycz').hidden) && !e.target.closest?.(e.code === 'KeyT' ? 'input,textarea' : 'input,button,textarea')) { e.preventDefault(); otworzCzat(); } });
 
-(async () => { try { const o = await api('ja'); serwer = true; $('konto').hidden = false; if (o.zalogowany) zaloguj(o, o.zapis); } catch (e) { if (e.kod) { $('konto').hidden = false; $('kInfo').textContent = e.message + ' Odśwież stronę za chwilę.'; } /* bez kodu nie ma serwera: gra dla jednej osoby */ } })();
+(async () => { try { const o = await api('ja'); serwer = true; $('konto').hidden = false; if (o.zalogowany) zaloguj(o, o.zapis); } catch (e) { if (e.kod) { $('konto').hidden = false; $('kInfo').textContent = e.message + (e.kod >= 500 ? ' Odśwież stronę za chwilę.' : ''); } /* bez kodu nie ma serwera: gra dla jednej osoby */ } })();
 }
