@@ -110,15 +110,14 @@ function rysujWydre(c, x, y, kier, t, idzie, wedka) {
   c.save(); c.translate(0, -Math.abs(k) * 2);
   owal(c, 0, -19, 14, 18, '#7b5033'); c.save(); c.beginPath(); c.ellipse(0, -19, 14, 18, 0, 0, 7); c.clip(); owal(c, 5, -15, 9, 15, '#d9b48a'); owal(c, -13, -17, 8, 22, '#5b3a26'); c.restore();
   // szalik
-  prost(c, -11, -35, 23, 6, 3, '#ffc83d'); wielokat(c, [[-10, -33], [-24 - k * 3, -28 + odd], [-22 - k * 3, -22 + odd], [-7, -29]], '#e0a21d');
+  const sz = STROJE[WYGLAD.id].sz; prost(c, -11, -35, 23, 6, 3, sz[0]); wielokat(c, [[-10, -33], [-24 - k * 3, -28 + odd], [-22 - k * 3, -22 + odd], [-7, -29]], sz[1]);
   // głowa
   c.translate(0, odd * .5);
   owal(c, -9, -50, 4, 4, '#5b3a26'); owal(c, 3, -45, 14, 12, '#7b5033'); owal(c, 11, -41, 8.5, 6.5, '#e6c59c');
   owal(c, 17, -44, 3.2, 2.5, '#231612'); owal(c, 7, -47, 2.2, (t % 4 < .13) ? .4 : 2.6, '#1b1210'); owal(c, 7.7, -48, .7, .7, '#fff');
   c.strokeStyle = '#fff3df'; c.lineWidth = .8; c.beginPath(); c.moveTo(12, -40); c.lineTo(23, -38); c.moveTo(12, -39); c.lineTo(21, -34); c.stroke();
   // czapka
-  c.fillStyle = '#ff6a4d'; c.beginPath(); c.moveTo(-12, -50); c.quadraticCurveTo(-9, -67, 5, -64); c.quadraticCurveTo(15, -62, 14, -53); c.fill();
-  prost(c, -13, -54, 29, 6, 3, '#d9452b'); owal(c, 0, -66, 4.5, 4.5, '#fff1d2');
+  rysujCzapke(c, t);
   c.restore();
   // wędka i łapa
   c.save(); c.translate(9, -24); c.rotate(wedka.kat);

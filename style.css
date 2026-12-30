@@ -107,3 +107,27 @@ textarea{width:100%;font:14px/1.4 monospace;padding:10px;border-radius:10px;bord
 nav{max-width:440px}
 #akwCv{width:100%;border-radius:14px;display:block}
 @media(max-width:760px){nav{max-width:none}#cel{top:256px}#toasty{top:340px}nav button{padding:4px 8px}}
+
+/* menu z ikonami */
+nav{flex-wrap:wrap;max-width:590px;gap:8px}
+nav button{position:relative;display:grid;justify-items:center;gap:1px;width:74px;padding:7px 4px 5px;font-size:14px}
+nav svg{width:26px;height:26px;fill:none;stroke:var(--morze);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav em{position:absolute;top:-6px;right:-5px;font-size:13px;min-width:22px;text-align:center}
+#pKarty{display:flex;gap:6px;background:var(--morze);padding:0 14px;overflow-x:auto}
+#pKarty button{flex:none;border-radius:12px 12px 0 0;box-shadow:none;background:#ffffff24;color:#fff}
+#pKarty button:active{transform:none}
+#pKarty button[aria-pressed=true]{background:var(--papier);color:var(--ink)}
+.kropki{display:flex;gap:5px}.kropki i{width:16px;height:16px;border-radius:50%;background:#0000001f}.kropki .on{background:var(--koral)}
+@media(max-width:1120px){nav{max-width:330px}}
+@media(max-width:760px){
+  nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;gap:7px}
+  nav button{display:flex;align-items:center;justify-content:center;width:auto;gap:4px;padding:4px;font-size:14px}
+  nav svg{width:19px;height:19px;flex:none}
+  #cel{top:212px}#toasty{top:292px}
+}
+.karta header,#pKarty{flex:none}#pTresc{flex:1 1 auto;min-height:0}
+#pKarty{overflow-y:hidden;scrollbar-width:none}#pKarty button{white-space:nowrap}
+.poz .dol button{flex:1 1 auto;min-width:0}
+body:has(#panel:not([hidden])) #toasty{top:auto;bottom:18px}
+@media(min-width:1121px){nav{gap:6px}nav button{width:66px;font-size:13.5px}}
+@media(max-width:760px){.poz .dol button{padding-inline:8px;font-size:14px}}

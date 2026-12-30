@@ -19,16 +19,13 @@
   </div>
   <div class="srodek"><b id="hMiejsce"></b><span id="hPogoda"></span></div>
   <nav>
-    <button data-panel="siatka">Siatka <em id="hSiatka">0</em></button>
-    <button data-panel="sprzet">Sprzęt</button>
-    <button data-panel="atlas">Atlas</button>
-    <button data-panel="zlecenia">Zlecenia <em id="hZlec" hidden>!</em></button>
-    <button data-panel="wyprawy">Wyprawy</button>
-    <button data-panel="akwarium">Akwarium</button>
-    <button data-panel="kompani">Kompani</button>
-    <button data-panel="kolekcja">Kolekcja</button>
-    <button data-panel="mapa">Mapa</button>
-    <button data-panel="opcje">Opcje</button>
+    <button data-panel="siatka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-3 12a5 5 0 0 1-10 0zM9 5l1.5 16M15 5l-1.500 16M5 10h14M6 15h12"/></svg>Siatka<em id="hSiatka">0</em></button>
+    <button data-panel="sprzet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 18 4v8a2.500 2.500 0 1 1-5 0"/></svg>Sprzęt<em id="hTal" hidden></em></button>
+    <button data-panel="zlecenia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Zadania<em id="hZlec" hidden>!</em></button>
+    <button data-panel="atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-7 11-7 14 0-3 7-10 7-14 0zM17 12l4-4v8zM8 11h.01"/></svg>Atlas</button>
+    <button data-panel="kompani"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13c-3 0-5 3-5 5s2 2 5 2 5 0 5-2-2-5-5-5zM6 11h.01M10 7h.01M14 7h.01M18 11h.01"/></svg>Kompani</button>
+    <button data-panel="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Mapa</button>
+    <button data-panel="opcje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6"/></svg>Opcje</button>
   </nav>
 </div>
 
@@ -44,6 +41,7 @@
 <section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="pTyt">
   <div class="karta">
     <header><h2 id="pTyt"></h2><button id="pX" aria-label="Zamknij">Zamknij</button></header>
+    <div id="pKarty" hidden></div>
     <div id="pTresc"></div>
   </div>
 </section>
@@ -73,6 +71,7 @@
 <script src="dane3.js"></script>
 <script src="rysunki.js"></script>
 <script src="dane4.js"></script>
+<script src="dane5.js"></script>
 <script src="gra.js"></script>
 </body>
 </html>
