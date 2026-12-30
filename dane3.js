@@ -69,4 +69,4 @@ const WYPRAWY = [
 PASYWY.rewia = ['Wielki pokaz', v => `co 3 sekundy w polu (pierwszy raz po 1,5) wybucha konfetti: +${v}% postępu i ryba ogłuszona na 1 s`];
 PASYWY.cekin = ['Cekiny', v => `${v}% szans na Cekinową mutację ×12, dostępną tylko z tą wędką`];
 MUTACJE.cekin = { n: 'Cekinowa', x: 12, waga: 0, c: ['#ff5fc8', '#fff2a8', '#7ff0ff'], tylko: 'Tylko z wędką Diamentowa Rewia' };
-wyj('Diamentowa Rewia', 5000, [0], [1.1, 1.6, .085, .28, 500], '#ff5fc8', [['rewia', 8], ['cekin', 20]], 'tecza', 'Światła, brokat, akcja! Ryby same proszą o autograf.');
+wyj('Diamentowa Rewia', 900000, [5], [2.3, 2, .115, .43, 25000], '#ff5fc8', [['rewia', 8], ['cekin', 20]], 'tecza', 'Światła, brokat, akcja! Ryby same proszą o autograf.');

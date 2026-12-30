@@ -13,7 +13,7 @@
 ].forEach(([k, n, x, a, b, d]) => { MUTACJE[k] = { n, x, waga: 0, c: [a, b, d], tylko: '' }; PASYWY['m_' + k] = ['Własna mutacja: ' + n, v => `${v}% szans na mutację ${n} ×${x}, której nie daje zwykłe łowienie`]; });
 const zMut = (i, k, v) => WEDKI[i].pas.push(['m_' + k, v]);
 // Starsze dobre wędki też dostają swoje
-[[84, 'dyskotekowa', 12], [85, 'kolysankowa', 18], [88, 'wulkaniczna', 10], [89, 'zerowa', 9], [91, 'wszechbarwna', 8], [97, 'krolewska', 15], [101, 'brylantowa', 12], [105, 'naelektryzowana', 14], [109, 'senna', 18], [113, 'krolewska', 20]].forEach(q => { WEDKI[q[0]].pas ||= []; zMut(...q); });
+[[84, 'dyskotekowa', 12], [85, 'kolysankowa', 18], [91, 'wszechbarwna', 8], [97, 'krolewska', 15], [101, 'brylantowa', 12], [105, 'naelektryzowana', 14], [109, 'senna', 18], [113, 'krolewska', 20]].forEach(q => { WEDKI[q[0]].pas ||= []; zMut(...q); });
 
 // Numery 114–149. Nie zmieniać kolejności, są w zapisach.
 wyj('Lukrowa Laska', null, [], [1.5, 1.9, .1, .34, 2500], '#ff8fb8', [['tornado', 40], ['turbo', 20]], 'tecza', 'Nie lizać. Dobra, raz można.');
@@ -26,20 +26,20 @@ wyj('Talia Oszusta', null, [], [1.9, 2, .11, .4, 6000], '#e8304f', [['karty', 12
 wyj('Flet Wieloryba', null, [], [3.6, 2.6, .145, .54, 99999], '#5fa8e0', [['wieloryb', 12], ['turbo', 30]], 'lod', 'Zagraj trzy nuty i odsuń się.');
 wyj('Popiół i Blask', null, [], [3.4, 2.5, .14, .52, 50000], '#ff8f3f', [['odrodzenie', 55], ['m_feniksowa', 16]], 'ogien', 'Spala się co wieczór. Rano jak nowa.');
 wyj('Pierwsza Gwiazda', null, [], [6, 3.4, .2, .7, 99999], '#ffffff', [['szal', 3], ['dziura', 2.5], ['turbo', 50], ['m_krolewska', 20]], 'tecza', 'Od niej zaczęło się niebo.');
-wyj('Burzomiot', 6000, [0], [.9, 1.5, .08, .26, 400], '#ffe23f', [['piorun', 7]], 'ogien', 'Prognoza pogody: ty.');
-wyj('Kula Zabawy', 15000, [1], [1.1, 1.6, .085, .3, 700], '#ff8fe0', [['disco', 12]], 'tecza', 'Ryby przychodzą dla muzyki, zostają na kolację.');
-wyj('Ninja z Pomostu', 36000, [2], [1.2, 1.8, .09, .32, 1200], '#8f7fd8', [['klony', 2.5]], '', 'Było was trzech, ale nikt nie zauważył.');
-wyj('Zero Absolutne', 90000, [3], [1.5, 1.8, .1, .36, 3500], '#8fdcff', [['lodospad', 14], ['m_zerowa', 10]], 'lod', 'Zimniej już się nie da. Sprawdzali.');
-wyj('Syn Wulkanu', 220000, [4], [1.9, 1.9, .11, .4, 9000], '#ff5a2f', [['wulkan', 14], ['m_wulkaniczna', 14]], 'ogien', 'Dziedziczny temperament.');
-wyj('Macki z Głębin', 600000, [5], [2.2, 2, .115, .42, 25000], '#a05fe0', [['macki', 10], ['m_glebinowa', 14]], 'gwiazdy', 'Ma osiem pomysłów naraz.');
-wyj('Tysiąc Cięć', 1800000, [6], [2.6, 2.3, .125, .46, 30000], '#ff5f8f', [['ciecia', 1.6], ['turbo', 25]], '', 'Sushi, zanim zdążysz pomyśleć „ryż”.');
+wyj('Burzomiot', 400000, [4], [2, 1.9, .108, .4, 10000], '#ffe23f', [['piorun', 7]], 'ogien', 'Prognoza pogody: ty.');
+wyj('Kula Zabawy', 700000, [5], [2.2, 2, .115, .42, 25000], '#ff8fe0', [['disco', 12]], 'tecza', 'Ryby przychodzą dla muzyki, zostają na kolację.');
+wyj('Ninja z Pomostu', 1200000, [6], [2.4, 2.1, .12, .44, 28000], '#8f7fd8', [['klony', 2.5]], '', 'Było was trzech, ale nikt nie zauważył.');
+wyj('Zero Absolutne', 500000, [3], [2.1, 1.9, .11, .41, 10000], '#8fdcff', [['lodospad', 14], ['m_zerowa', 10]], 'lod', 'Zimniej już się nie da. Sprawdzali.');
+wyj('Syn Wulkanu', 800000, [4], [2.3, 2, .115, .43, 20000], '#ff5a2f', [['wulkan', 14], ['m_wulkaniczna', 14]], 'ogien', 'Dziedziczny temperament.');
+wyj('Macki z Głębin', 1500000, [5], [2.5, 2.1, .12, .45, 30000], '#a05fe0', [['macki', 10], ['m_glebinowa', 14]], 'gwiazdy', 'Ma osiem pomysłów naraz.');
+wyj('Tysiąc Cięć', 3000000, [6], [2.8, 2.4, .128, .47, 35000], '#ff5f8f', [['ciecia', 1.6], ['turbo', 25]], '', 'Sushi, zanim zdążysz pomyśleć „ryż”.');
 wyj('Deszcz Komet', 9000000, [8], [3.4, 2.6, .145, .54, 70000], '#7fe8ff', [['komety', 4], ['m_kometowa', 16]], 'gwiazdy', 'Pomyśl życzenie. Pięć razy.');
 wyj('Horyzont Zdarzeń', 22000000, [8], [4, 2.8, .16, .58, 99999], '#a86fff', [['dziura', 2.5], ['m_zagieta', 16]], 'gwiazdy', 'Stąd nie ucieka nawet światło. Ani okoń.');
-wyj('Królowa Brylantów', 25000, [0], [1.3, 1.8, .095, .34, 1500], '#ff7fd0', [['szal', 2], ['m_brylantowa', 18]], 'tecza', 'Wchodzi pierwsza, świeci ostatnia.');
-wyj('Turbośrubka', 2500, [0], [.5, 1.4, .06, .18, 120], '#ffc83d', [['turbo', 35]], '', 'Mała, tania i bardzo się śpieszy.');
-wyj('Rakieta Dziadka', 70000, [3], [1.2, 2, .09, .3, 2500], '#ff6a4d', [['turbo', 60]], 'ogien', 'Dziadek mówi, że jest legalna.');
+wyj('Królowa Brylantów', null, [], [4.2, 2.8, .16, .58, 99999], '#ff7fd0', [['szal', 4], ['m_brylantowa', 25]], 'tecza', 'Wchodzi pierwsza, świeci ostatnia.');
+wyj('Turbośrubka', 2500, [0], [.5, 1.4, .06, .18, 120], '#ffc83d', [['turbo', 10]], '', 'Mała, tania i bardzo się śpieszy.');
+wyj('Rakieta Dziadka', 900000, [3], [2.2, 2.3, .115, .42, 20000], '#ff6a4d', [['turbo', 60]], 'ogien', 'Dziadek mówi, że jest legalna.');
 wyj('Nadświetlna', 5000000, [7], [2.6, 3, .12, .44, 40000], '#7ff0ff', [['turbo', 110], ['m_swietlna', 15]], 'gwiazdy', 'Złowiłeś rybę, zanim zarzuciłeś.');
-wyj('Karmelowy Błysk', 120000, [13], [1.7, 2, .105, .38, 4000], '#ffb05f', [['gwiazdozbior', 5], ['turbo', 20]], 'tecza', 'Ciągnie się, ale szybko.');
+wyj('Karmelowy Błysk', 600000, [13], [2.2, 2.1, .115, .42, 15000], '#ffb05f', [['gwiazdozbior', 5], ['turbo', 20]], 'tecza', 'Ciągnie się, ale szybko.');
 wyj('Kotwica Bosmana', 900000, [14], [2.4, 2.1, .12, .44, 30000], '#6fd8c8', [['statek', 7], ['skarb', 15], ['m_upiorna', 14]], 'lod', 'Bosman nadal wydaje rozkazy.');
 wyj('Samowar', 2600000, [15], [2.9, 2.3, .13, .48, 35000], '#e07f4f', [['smok', 6], ['xp', 40], ['m_smocza', 15]], 'ogien', 'Herbata z dymem, dym ze smokiem.');
 wyj('Kukułka', 7000000, [16], [3.1, 2.6, .14, .52, 50000], '#e0a85f', [['stopczas', 3], ['turbo', 40], ['m_zatrzymana', 14]], 'gwiazdy', 'Kuka tylko wtedy, gdy ma rację.');
@@ -106,6 +106,8 @@ WYPRAWY.push(
     { tx: 'On lubi duże prezenty.', t: 'olb', cel: 15 }, { tx: 'Mieszka w Czarnej Głębi. Posiedź z nim.', t: 'strefa', z: 5, cel: 30 }, { tx: 'I zagraj mu legendę.', t: 'rzad', r: 4, cel: 5 }] },
   { id: 'sen', n: 'Ostatnia mapa', kto: 'Sowa', po: 8, w: 119, kroki: [
     { tx: 'Są miejsca, do których płynie się z zamkniętymi oczami.', t: 'noc', cel: 35 }, { tx: 'Pokaż mi atlas. Gruby atlas.', t: 'atlas', cel: 90, otw: 18 }, { tx: 'Dno Snów jest na mapie. Wróć, zanim zadzwoni budzik.', t: 'strefa', z: 18, cel: 25 }] },
+  { id: 'brylant', n: 'Pokaz Królowej', kto: 'Czapla', po: 7, w: 133, kroki: [
+    { tx: 'Królowa nie wychodzi do byle kogo. Pokaż styl.', t: 'czysto', cel: 25 }, { tx: 'Publiczność lubi kolory. Dużo kolorów.', t: 'mut', cel: 30 }, { tx: 'Teraz legendy do pierwszego rzędu.', t: 'rzad', r: 4, cel: 8 }, { tx: 'Brylanty kosztują. Dwadzieścia pięć milionów i jest twoja.', t: 'daj', cel: 25000000 }] },
 );
 FABULA.push(
   { n: 'List w butelce', kto: 'Kapitan', tx: 'Myślałeś, że to koniec? Morze dopiero się obudziło.', t: 'mut', cel: 15, nag: 4000000 },

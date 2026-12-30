@@ -8,6 +8,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Właściciel woli widowiskowe pasywy z efektami niż suche bonusy do statystyk, chce szybkich zmian i krótkich raportów.
 - Lepsza ryba osłabia Spokój wędki, nigdy Kontroli (szerokości pola).
 - Własne mutacje mają tylko dobre wędki.
+- Mocne pasywy (pokazy, duże Turbo) tylko na drogich wędkach (od ok. 400 tys.) albo z trudnych wypraw i bestii, nigdy na tanich.
 - Szczęście pokazujemy wszędzie w jednej skali: 0.12 w kodzie to „+12” na ekranie (`szczN`).
 
 ## Pliki, w kolejności ładowania
