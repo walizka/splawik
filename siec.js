@@ -34,8 +34,11 @@ async function zapiszNaSerwer(naKoniec) {
 SIEC.wyloguj = async () => { try { SIEC.zapisz(); await zapiszNaSerwer(); await api('wyloguj'); } catch (e) { if (e.kod === 422) { przerwij(e.message); return; } SIEC.toast('Nie udało się połączyć z serwerem.', 'zle'); return; } dziala = false; SIEC.stop(); location.reload(); };
 $('kWyloguj').onclick = SIEC.wyloguj;
 
+// Wiadomość admina wygląda jak ogłoszenie o evencie; czat graczy idzie na bok i w dymek nad wydrą
 function wiesc(w) {
-  const s = Math.max(1, Math.min(60, +w.sekundy || 5)) * 1000, e = document.createElement('div'), b = document.createElement('b'); b.textContent = w.nadawca + ': '; e.append(b, w.tekst); if (w.gracz) { e.className = 'czat'; SIEC.dymki.set(+w.gracz === ja ? 0 : +w.gracz, { s: w.tekst, do: performance.now() + s }); }
+  const s = Math.max(1, Math.min(60, +w.sekundy || 5)) * 1000;
+  if (!w.gracz) { SIEC.toast(w.nadawca + ': ' + w.tekst, 'dobrze admin', s); return; }
+  const e = document.createElement('div'), b = document.createElement('b'); b.textContent = w.nadawca + ': '; e.append(b, w.tekst); SIEC.dymki.set(+w.gracz === ja ? 0 : +w.gracz, { s: w.tekst, do: performance.now() + s });
   $('wiesci').append(e); while ($('wiesci').children.length > 5) $('wiesci').firstChild.remove(); setTimeout(() => e.remove(), s);
 }
 async function obieg() {

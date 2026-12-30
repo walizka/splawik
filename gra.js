@@ -138,7 +138,7 @@ let passa = 0, licznik = 0, echo = false;
 const moc = () => { const w = WEDKI[S.wedka], r = RUNY[S.runy[S.wedka]] || {}, u = ulep(S.wedka); return { szcz: w.szcz + u * (.05 + w.szcz * .025) + (r.szcz || 0) + (S.poz - 1) * .01 + tal('fart') * .12 + ef('szcz') + falaB('szcz'), tempo: w.tempo * (r.tempo || 1) * (1 + ef('tempo')), kontr: w.kontr + u * .002 + (r.kontr || 0) + tal('chwyt') * .006 + ef('kontr'), spok: Math.min(.8, w.spok + u * .01 + (r.spok || 0) + tal('spokoj') * .025 + ef('spok')), kg: w.kg * (1 + u * .15) * (r.kg || 1) * (1 + tal('krzepa') * .15) * (1 + ef('kg')), mut: (r.mut || 1) * (pas('mut') || 1) * (1 + tal('odmiana') * .08) * (1 + ef('mut')), cena: (r.cena || 1) * (1 + (pas('cena') + tal('handel') * 4 + S.relikty.length * 3) / 100) * (POGODY[pogoda].cena || 1) * (bon('cena') || 1) * (1 + ef('cena')) * (1 + falaB('cena')) }; };
 const przyneta = () => S.przyneta && S.przynety[S.przyneta] > 0 ? PRZYNETY[S.przyneta] : null;
 
-function toast(s, k = '') { const e = document.createElement('div'); e.textContent = s; e.className = k; $('toasty').append(e); while ($('toasty').children.length > 3) $('toasty').firstChild.remove(); setTimeout(() => e.remove(), 3200); }
+function toast(s, k = '', ms = 3200) { const e = document.createElement('div'); e.textContent = s; e.className = k; $('toasty').append(e); const l = [...$('toasty').children].filter(q => !q.classList.contains('admin')); while (l.length > 3) l.shift().remove(); setTimeout(() => e.remove(), ms); return e; }
 function bryzg(x, y, n, k = '#e9fbf6', v = 1) { if (spokojnie) n = Math.min(n, 4); for (let i = 0; i < n; i++) czastki.push({ x, y, vx: los(-70, 70) * v, vy: los(-190, -50) * v, z: los(.4, .9), k, r: los(1.5, 4) }); }
 
 // ---------- łowienie ----------
