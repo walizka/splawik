@@ -6,7 +6,7 @@ const $ = i => document.getElementById(i);
 let karta = '', od = 0, dziala = false, brudne = false, ostZapis = 0, trwa = false, znane = [], ja = 0, bledy = 0;
 async function api(a, d = {}, naKoniec) {
   const tresc = JSON.stringify({ a, karta, ...d }), r = await fetch('api.php', { method: 'POST', credentials: 'same-origin', keepalive: !!naKoniec && tresc.length < 60000, headers: { 'Content-Type': 'application/json', 'X-Splawik': '1' }, body: tresc });
-  if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('brak serwera');
+  if (!(r.headers.get('content-type') || '').includes('json')) { const e = new Error('Błąd serwera ' + r.status + '.'); if (r.status >= 500) e.kod = r.status; throw e; }
   const o = await r.json(); if (!o.ok) { const e = new Error(o.blad); e.kod = r.status; throw e; } return o;
 }
 function przerwij(tekst) { dziala = false; SIEC.stop(); $('przTxt').textContent = tekst; $('przerwa').hidden = false; $('przOk').focus(); }
@@ -78,5 +78,5 @@ $('czat').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 
 addEventListener('pointerdown', e => { if (!e.target.closest?.('#czat') && $('czat').contains(document.activeElement)) document.activeElement.blur(); }, true);
 addEventListener('keydown', e => { if ((e.code === 'KeyT' || e.key === 'Enter') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && serwer && SIEC.gra && $('przerwa').hidden && $('panel').hidden && (e.code === 'KeyT' || $('zdobycz').hidden) && !e.target.closest?.(e.code === 'KeyT' ? 'input,textarea' : 'input,button,textarea')) { e.preventDefault(); otworzCzat(); } });
 
-(async () => { try { const o = await api('ja'); serwer = true; $('konto').hidden = false; if (o.zalogowany) zaloguj(o, o.zapis); } catch { /* brak serwera: gra dla jednej osoby */ } })();
+(async () => { try { const o = await api('ja'); serwer = true; $('konto').hidden = false; if (o.zalogowany) zaloguj(o, o.zapis); } catch (e) { if (e.kod) { $('konto').hidden = false; $('kInfo').textContent = e.message + ' Odśwież stronę za chwilę.'; } /* bez kodu nie ma serwera: gra dla jednej osoby */ } })();
 }
