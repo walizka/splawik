@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=09da0225">
+<link rel="stylesheet" href="style.css?v=f32e8264">
 </head>
 <body>
 <canvas id="scena" aria-label="Scena gry: wydra łowi ryby"></canvas>
@@ -41,7 +41,8 @@
 <button id="bE" hidden></button>
 
 <div id="online" hidden></div>
-<form id="czat" hidden aria-label="Czat graczy"><b>Czat</b><div id="wiesci" role="log"></div><p id="czatInfo" hidden></p><div id="czatPole"><input id="czatT" maxlength="120" aria-label="Wiadomość do graczy" placeholder="Naciśnij T, żeby pisać" autocomplete="off"><button>Wyślij</button></div></form>
+<button id="bCzat" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg><span>Czat</span><em id="czatN" hidden></em></button>
+<form id="czat" hidden aria-label="Czat graczy"><header><b>Czat</b><button type="button" id="czatX">Schowaj</button></header><div id="wiesci" role="log"></div><p id="czatInfo" hidden></p><div id="czatPole"><input id="czatT" maxlength="120" aria-label="Wiadomość do graczy" placeholder="Naciśnij T, żeby pisać" autocomplete="off"><button>Wyślij</button></div></form>
 <div id="hPros" hidden role="alertdialog" aria-labelledby="hProsTxt"><b id="hProsTxt"></b><button id="hTak">Handluj</button><button id="hNie" class="cicho">Nie teraz</button></div>
 <section id="przerwa" hidden role="alertdialog" aria-modal="true"><div class="karta"><h2 id="przTxt"></h2><button id="przOk">Wróć do gry</button></div></section>
 
@@ -93,7 +94,7 @@
 <script src="wyglad.js?v=0f144c29"></script>
 <script src="dane8.js?v=552add8e"></script>
 <script src="dane9.js?v=936b4368"></script>
-<script src="gra.js?v=ea6c5333"></script>
-<script src="siec.js?v=ab4856ff"></script>
+<script src="gra.js?v=e7f2aa76"></script>
+<script src="siec.js?v=bf27e189"></script>
 </body>
 </html>

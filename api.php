@@ -78,7 +78,7 @@ obsluz(function (array $d): array {
             $wiad = pytaj('SELECT id, gracz, nadawca, tekst, sekundy FROM wiadomosci WHERE id > ? AND czas > ? AND (do_kogo IS NULL OR do_kogo = ?) ORDER BY id LIMIT 30', [(int)liczba($d['od'] ?? 0, 0, 1e15, 0), $t - 60, $g['id']])->fetchAll();
             $ev = array_map(fn($q) => ['id' => (int)$q['id'], 'typ' => $q['typ'], 'dane' => json_decode($q['dane'], true), 'zostalo' => round($q['koniec'] - $t, 1)], pytaj('SELECT * FROM eventy WHERE koniec > ? ORDER BY id', [$t])->fetchAll());
             $pr = array_map(fn($q) => ['id' => (int)$q['id'], 'typ' => $q['typ'], 'dane' => json_decode($q['dane'], true)], pytaj('SELECT id, typ, dane FROM prezenty WHERE gracz = ? ORDER BY id LIMIT 50', [$g['id']])->fetchAll());
-            return ['gracze' => $inni, 'wiadomosci' => $wiad, 'eventy' => $ev, 'prezenty' => $pr, 'czat' => mozePisac($g), 'handel' => widokHandlu((int)$g['id']), 'wynik' => wynikHandlu($g, $d['hid'] ?? 0)];
+            return ['t' => microtime(true), 'gracze' => $inni, 'wiadomosci' => $wiad, 'eventy' => $ev, 'prezenty' => $pr, 'czat' => mozePisac($g), 'handel' => widokHandlu((int)$g['id']), 'wynik' => wynikHandlu($g, $d['hid'] ?? 0)];
 
         case 'handel': $g = gracz(); karta($g, $d); return handel($g, $d);
 

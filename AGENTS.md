@@ -32,6 +32,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Po każdej zmianie w `dane*.js` uruchom `node serwer/eksport.js` (odświeża `serwer/gra.json`). `./paczka.sh` robi to sam.
 - Baza: SQLite albo MySQL (`serwer/config.php`, poza gitem). Tabele są w `schemat()` w `serwer/baza.php`; SQL musi działać w obu.
 - `serwer/swiat.php`: pogoda, wydarzenia, władcy i Wielkie Łowy są wspólne, losuje je serwer (tabela `eventy`, `auto` w danych). Dokładne miejsce wylicza `miejsceW(strefa, numer eventu)`, więc u każdego jest to samo. Nigdy nie losuj ich w przeglądarce zalogowanego gracza.
+- Ławice, butelki, pora dnia, spadające monety i paczki, cienie i skoki ryb oraz pioruny każdy wylicza ze wspólnego zegara `zegar()` (czas serwera) i `ziarno(...)`. Wszystko, co widać w świecie, ma być u każdego w tym samym miejscu: nie używaj tam `los()` ani `Math.random()`.
 - `serwer/handel.php`: handel. Serwer zmienia oba zapisy w jednej transakcji i zapisuje numer wymiany (`hid`) w kontroli; zapis z innym `hid` dostaje 425. Lista rzeczy bez handlu jest w `naWymiane()` i w `NAGRODY_W` w `gra.js`: nagród, które gra daje za darmo, nie wolno tam wpuścić.
 - `serwer/aktualizacja.php`: przycisk w panelu admina pobiera pliki z `main` na GitHubie (repo musi być publiczne). Nowy rodzaj pliku dopisz do `plikGry()`. Wszystko, co trafi na `main`, trafi do graczy po kliknięciu, więc `main` musi zawsze działać.
 - `./paczka.sh` dopisuje też w `index.html` skróty plików (`?v=...`), żeby po aktualizacji przeglądarka nie mieszała starych plików z nowymi.
