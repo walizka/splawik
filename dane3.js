@@ -64,3 +64,9 @@ const WYPRAWY = [
   { id: 'koniec', n: 'Zdanie bez kropki', kto: 'Kapitan', po: 8, w: 109, kroki: [
     { tx: 'Chcesz mojej legendy? To zostań nią.', t: 'rzad', r: 5, cel: 5 }, { tx: 'Sto czystych holi. Policzę.', t: 'czysto', cel: 100 }, { tx: 'I jedna ryba, o której nikt ci nie uwierzy.', t: 'rzad', r: 6, cel: 1 }] },
 ];
+
+// Diamentowa Rewia (numer 110): pokaz konfetti i mutacja tylko z tej wędki
+PASYWY.rewia = ['Wielki pokaz', v => `co 3 sekundy w polu (pierwszy raz po 1,5) wybucha konfetti: +${v}% postępu i ryba ogłuszona na 1 s`];
+PASYWY.cekin = ['Cekiny', v => `${v}% szans na Cekinową mutację ×12, dostępną tylko z tą wędką`];
+MUTACJE.cekin = { n: 'Cekinowa', x: 12, waga: 0, c: ['#ff5fc8', '#fff2a8', '#7ff0ff'], tylko: 'Tylko z wędką Diamentowa Rewia' };
+wyj('Diamentowa Rewia', 5000, [0], [1.1, 1.6, .085, .28, 500], '#ff5fc8', [['rewia', 8], ['cekin', 20]], 'tecza', 'Światła, brokat, akcja! Ryby same proszą o autograf.');
