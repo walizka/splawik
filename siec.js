@@ -50,7 +50,7 @@ async function obieg() {
   if (SIEC.gra) { if (o.wynik && o.wynik.id !== hid) { SIEC.poWymianie(o.wynik); hid = o.wynik.id; SIEC.zapisz(); } SIEC.stanHandlu(o.handel || null); }
   SIEC.przyjmij(o.gracze); for (const w of o.wiadomosci) { od = Math.max(od, +w.id); wiesc(w); }
   $('online').textContent = 'Online: ' + (o.gracze.length + 1); SIEC.czat = o.czat; pokazCzat();
-  if (SIEC.gra) { SIEC.eventy(o.eventy); znane = o.prezenty.map(p => p.id); if (o.prezenty.length) { for (const p of o.prezenty) SIEC.dar(p); SIEC.zapisz(); await zapiszNaSerwer(); } }
+  if (SIEC.gra) { SIEC.zlapane(o.zlapane || []); SIEC.eventy(o.eventy); znane = o.prezenty.map(p => p.id); if (o.prezenty.length) { for (const p of o.prezenty) SIEC.dar(p); SIEC.zapisz(); await zapiszNaSerwer(); } }
   if ((brudne || SIEC.losy.length < 6) && performance.now() - ostZapis > 5000) await zapiszNaSerwer();
 }
 // Polecenie handlu. Przed ofertą i zgodą serwer musi znać najnowszy zapis.
@@ -58,6 +58,8 @@ SIEC.handluj = async (co, d = {}) => {
   try { if (co === 'oferta' || co === 'ok') { SIEC.zapisz(); await zapiszNaSerwer(); } const o = await api('handel', { co, nr: SIEC.handel?.id, ...d }); if (co !== 'ok' && dziala) SIEC.stanHandlu(o.handel || null); return true; }
   catch (e) { if (e.kod !== 425) SIEC.toast(e.kod ? e.message : 'Brak połączenia z serwerem.', 'zle'); return false; }
 };
+// Pyta serwer, czy to my złowiliśmy bestię albo władcę jako pierwsi
+SIEC.upoluj = async nr => { for (let i = 0; i < 6; i++) { try { return await api('upoluj', { nr }); } catch (e) { if (e.kod && e.kod < 500) return { moje: false }; await new Promise(r => setTimeout(r, 1500)); } } return { moje: false, siec: true }; };
 async function petla() {
   if (trwa) return; trwa = true;
   while (dziala) {

@@ -129,5 +129,7 @@ const BESTIE = [
   ['latarnik',    'Latarnik Otchłani',    5, 149, 'latarnia',  31, ['#1f1a3f', '#6f5fb0', '#ffe07a'], 'blizny', 'Zaprasza bliżej. Nie idź bliżej.'],
 ].map(([id, n, od, w, s, h, c, p, d]) => ({ id: 'b-' + id, n, od, w, s, h, c, p, d, r: 5, wedka: w, z: 0, kg: [20000, 90000], bestia: true }));
 BESTIE.forEach(b => { RYBA[b.id] = b; });
+// Bestia jest warta tyle samo na każdym łowisku; premia jest za pierwszą wygraną
+const BESTIA_CENA = 5000000, BESTIA_PREMIA = 2500000;
 WLADCY.forEach(w => { RYBA[w.id] = w; });
 OSIAGNIECIA.push(['bestie', 'Różne bestie z Wielkich Łowów', [1, 3, 6], s => Object.keys(s.bestie).length]);
