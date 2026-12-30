@@ -7,6 +7,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Teksty w grze i odpowiedzi dla właściciela: po polsku, krótko i prosto.
 - Właściciel woli widowiskowe pasywy z efektami niż suche bonusy do statystyk, chce szybkich zmian i krótkich raportów.
 - Lepsza ryba osłabia Spokój wędki, nigdy Kontroli (szerokości pola).
+- Bestie z Wielkich Łowów mają być rzadkie i trudne: ustawienia są w `BESTIA` w `gra.js` (szansa na branie, siła, limit postępu). Tanie wędki nie mają szans, najlepsze wygrywają po ok. 30–70 s.
 - Własne mutacje mają tylko dobre wędki.
 - Mocne pasywy (pokazy, duże Turbo) tylko na drogich wędkach (od ok. 400 tys.) albo z trudnych wypraw i bestii, nigdy na tanich.
 - Szczęście pokazujemy wszędzie w jednej skali: 0.12 w kodzie to „+12” na ekranie (`szczN`).
