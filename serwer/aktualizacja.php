@@ -3,12 +3,13 @@
 // Nigdy nie rusza serwer/config.php ani serwer/dane, czyli kont, postępu i danych bazy.
 declare(strict_types=1);
 
+const AKTUALIZACJA_WERSJA = 2; // admin.php pobiera ten plik od nowa, gdy numer jest starszy
 const PACZKA_URL = 'https://codeload.github.com/walizka/splawik/tar.gz/refs/heads/main';
 function plikGry(string $n): bool { return (bool)preg_match('~^(index\.html|style\.css|api\.php|admin\.php|router\.php|start\.sh|\.htaccess|[a-z0-9]+\.js|serwer/(\.htaccess|gra\.json|[a-z0-9]+\.php))$~', $n) && $n !== 'serwer/config.php'; }
 function pobierz(string $url): string {
     $max = 20000000;
     if (function_exists('curl_init')) {
-        $c = curl_init($url); curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 40, CURLOPT_USERAGENT => 'gra-aktualizacja', CURLOPT_NOPROGRESS => false, CURLOPT_XFERINFOFUNCTION => fn($c, $a, $ile) => $ile > $max ? 1 : 0]);
+        $c = curl_init($url); curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 40, CURLOPT_USERAGENT => 'gra-aktualizacja', CURLOPT_NOPROGRESS => false, CURLOPT_PROGRESSFUNCTION => fn($c, $a, $ile) => $ile > $max ? 1 : 0]);
         $t = curl_exec($c); $kod = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE); $powod = curl_error($c);
     } elseif (ini_get('allow_url_fopen') && extension_loaded('openssl')) {
         $t = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 40, 'user_agent' => 'gra-aktualizacja', 'ignore_errors' => true]]), 0, $max); $kod = preg_match('~ (\d{3})~', $http_response_header[0] ?? '', $m) ? (int)$m[1] : 0;
@@ -38,14 +39,14 @@ function podmien(array $p, array $nazwy, string $gdzie): void {
     $stare = []; $tmp = [];
     try {
         foreach ($nazwy as $n) { $c = "$gdzie/$n"; if (!is_dir(dirname($c))) mkdir(dirname($c), 0755, true); if (@file_put_contents("$c.nowy", $p[$n]) !== strlen($p[$n])) throw new RuntimeException($n); $tmp[$n] = "$c.nowy"; }
-        foreach ($nazwy as $n) { $c = "$gdzie/$n"; $stare[$n] = is_file($c) ? file_get_contents($c) : null; $prawa = is_file($c) ? fileperms($c) & 0777 : 0644; if (!@rename("$c.nowy", $c)) throw new RuntimeException($n); unset($tmp[$n]); @chmod($c, $prawa); if (function_exists('opcache_invalidate')) @opcache_invalidate($c, true); }
+        foreach ($nazwy as $n) { $c = "$gdzie/$n"; $stare[$n] = is_file($c) ? file_get_contents($c) : null; $prawa = is_file($c) ? fileperms($c) & 0777 : 0644; if (!@rename("$c.nowy", $c)) throw new RuntimeException($n); unset($tmp[$n]); if (function_exists('chmod')) @chmod($c, $prawa); if (function_exists('opcache_invalidate')) @opcache_invalidate($c, true); }
     } catch (Throwable $e) {
         foreach ($tmp as $x) @unlink($x); foreach ($stare as $n => $t) if ($t !== null) { file_put_contents("$gdzie/$n", $t); if (function_exists('opcache_invalidate')) @opcache_invalidate("$gdzie/$n", true); }
         blad('Nie mogę zapisać pliku ' . $e->getMessage() . '. Sprawdź uprawnienia folderu. Przywróciłem starą wersję.', 500);
     }
 }
 function aktualizuj(bool $tylkoSprawdz): array {
-    $gdzie = dirname(__DIR__); @set_time_limit(90); $p = rozpakuj(pobierz(PACZKA_URL)); sprawdzPliki($p); $r = rozniceWersji($p, $gdzie);
+    $gdzie = dirname(__DIR__); if (function_exists('set_time_limit')) @set_time_limit(90); $p = rozpakuj(pobierz(PACZKA_URL)); sprawdzPliki($p); $r = rozniceWersji($p, $gdzie);
     if (!$r) return ['ile' => 0, 'info' => 'Masz już najnowszą wersję.']; if ($tylkoSprawdz) return ['ile' => count($r), 'info' => 'Jest nowa wersja. Zmienione pliki: ' . count($r) . '.'];
     if (file_exists("$gdzie/.git")) blad('To jest folder projektu z gitem, więc przycisk go nie nadpisze. Wpisz w nim: git pull', 409);
     podmien($p, $r, $gdzie); dziennik('Aktualizacja gry, zmienione pliki: ' . count($r)); return ['ile' => count($r), 'gotowe' => true, 'info' => 'Gotowe, masz najnowszą wersję. Zmienione pliki: ' . count($r) . '.'];

@@ -19,9 +19,9 @@ function odbiorcy(array $d): array {
 }
 // Gdy brakuje serwer/aktualizacja.php (np. ktoś wgrał sam admin.php), pobiera go z GitHuba
 function wczytajAktualizacje(): void {
-    $c = __DIR__ . '/serwer/aktualizacja.php'; $dobry = fn($t) => is_string($t) && str_starts_with($t, '<?php') && str_contains($t, 'function aktualizuj(');
+    $c = __DIR__ . '/serwer/aktualizacja.php'; $dobry = fn($t) => is_string($t) && str_starts_with($t, '<?php') && str_contains($t, 'const AKTUALIZACJA_WERSJA = 2;');
     if (!is_file($c) || !$dobry(file_get_contents($c))) {
-        $u = 'https://raw.githubusercontent.com/walizka/splawik/main/serwer/aktualizacja.php'; $t = false; $p = 'brak curl';
+        $u = 'https://raw.githubusercontent.com/walizka/splawik/main/serwer/aktualizacja.php?t=' . time(); $t = false; $p = 'brak curl';
         if (function_exists('curl_init')) { $q = curl_init($u); curl_setopt_array($q, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 25, CURLOPT_USERAGENT => 'gra-aktualizacja']); $t = curl_exec($q); $p = curl_error($q) ?: 'kod ' . curl_getinfo($q, CURLINFO_RESPONSE_CODE); }
         elseif (ini_get('allow_url_fopen')) { $t = @file_get_contents($u); $p = 'hosting nie wpuszcza na GitHuba'; }
         if (!$dobry($t)) blad("Nie mogę pobrać pliku z GitHuba ($p).", 502);
@@ -82,7 +82,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
             $do = ($d['kto'] ?? '') === 'jeden' ? (int)liczba($d['gracz'] ?? 0, 0, 1e12, 0) : null; if ($do !== null && !wiersz('SELECT id FROM gracze WHERE id = ?', [$do])) blad('Wybierz gracza.');
             pytaj('INSERT INTO wiadomosci (gracz, do_kogo, nadawca, tekst, sekundy, czas) VALUES (NULL, ?, ?, ?, ?, ?)', [$do, $n, $s, $sek, microtime(true)]); ustaw('nadawca', $n); ustaw('admin_s', $sek); dziennik("Wiadomość od $n: $s"); return [];
         case 'aktualizuj':
-            wczytajAktualizacje(); return aktualizuj(!empty($d['sprawdz']));
+            try { wczytajAktualizacje(); return aktualizuj(!empty($d['sprawdz'])); }
+            catch (Blad $e) { throw $e; } catch (Throwable $e) { error_log((string)$e); blad('PHP ' . PHP_VERSION . ': ' . $e->getMessage() . ' (' . basename($e->getFile()) . ', linia ' . $e->getLine() . ')', 500); }
         case 'czat':
             $c = $d['czat'] ?? ''; if (!in_array($c, ['nikt', 'wszyscy', 'wybrani'], true)) blad('Nieprawidłowe ustawienie.'); ustaw('czat', $c); ustaw('czat_s', (int)liczba($d['sekundy'] ?? 5, 1, 60, 5)); dziennik('Czat: pisze ' . $c); return [];
 
