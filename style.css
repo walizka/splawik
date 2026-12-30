@@ -146,3 +146,9 @@ body:has(#panel:not([hidden])) #toasty{top:auto;bottom:18px}
 body:has(#efekty i) #toasty{top:150px}
 @media(max-width:760px){.srodek{position:static}#efekty{position:fixed;top:212px;left:auto;right:8px;transform:none;margin:0;justify-items:end}#efekty i{font-size:13px;padding:4px 8px;max-width:138px;text-align:right}#efekty b{font-size:14px}#efekty em{display:none}body:has(#efekty i) #toasty{top:292px}}
 @media(max-height:560px){body:has(#efekty i) #toasty{top:130px}}
+
+.dwa{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.opis .dwa button{min-width:150px}
+.mala{width:220px;max-width:100%;border-radius:12px;display:block}
+.kropki{flex-wrap:wrap}.kropki:has(i:nth-child(6)) i{width:11px;height:11px}
+.alarm{background:#d9382a;color:#fff;border-radius:8px;padding:4px 10px;font-weight:800}
+#cel.lowy{background:#a8241c}#cel.lowy b{color:#fff}

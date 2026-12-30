@@ -121,9 +121,7 @@ function rysujWydre(c, x, y, kier, t, idzie, wedka) {
   c.restore();
   // wędka i łapa
   c.save(); c.translate(9, -24); c.rotate(wedka.kat);
-  c.strokeStyle = wedka.k; c.lineCap = 'round'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(-9, 0); c.lineTo(20, 0); c.stroke();
-  c.lineWidth = 2; c.beginPath(); c.moveTo(20, 0); c.quadraticCurveTo(46, 0, 66, wedka.ugiecie); c.stroke();
-  owal(c, 4, 4, 4, 4, '#2b3a3f'); owal(c, 4, 4, 1.8, 1.8, '#ffc83d'); c.restore();
+  rysujWedke(c, wedka.i || 0, wedka.ugiecie, t); c.restore();
   c.strokeStyle = '#7b5033'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-1, -27); c.lineTo(9, -24); c.stroke();
   c.restore();
 }

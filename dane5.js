@@ -19,7 +19,7 @@ const STYLE_WLADCY = ['falowa', 'sprinter', 'oszust']; // po jednym na fazę
 
 // Jeden punkt za każdy poziom, do 5 punktów w talencie
 const TALENTY = {
-  fart:      { g: 'Łowca',  n: 'Nos do ryb',     d: n => `+${(n * .12).toFixed(2).replace('.', ',')} szczęścia` },
+  fart:      { g: 'Łowca',  n: 'Nos do ryb',     d: n => `+${n * 12} szczęścia` },
   odmiana:   { g: 'Łowca',  n: 'Oko malarza',    d: n => `mutacje częściej o ${n * 8}%` },
   wielkie:   { g: 'Łowca',  n: 'Duże marzenia',  d: n => `+${n}% szans na olbrzyma` },
   perlarz:   { g: 'Łowca',  n: 'Poławiacz pereł', d: n => `perły dają o ${n}% więcej postępu i ceny` },
@@ -32,7 +32,7 @@ const TALENTY = {
   akwarysta: { g: 'Kupiec', n: 'Akwarysta',      d: n => `akwarium zarabia o ${n * 12}% więcej` },
   zeglarz:   { g: 'Kupiec', n: 'Wilk morski',    d: n => `łodzie szybsze o ${n * 8}%` },
 };
-const TAL_MAX = 5;
+const TAL_MAX = 5; // questy na perki podnoszą to do 10 i 15
 
 const STROJE = {
   klasyk:   { n: 'Klasyk',            cena: 0,        cz: 'bean',  k: ['#ff6a4d', '#d9452b', '#fff1d2'], sz: ['#ffc83d', '#e0a21d'], d: 'Od tego się zaczęło.' },
