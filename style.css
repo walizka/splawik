@@ -157,11 +157,12 @@ body:has(#efekty i) #toasty{top:150px}
 .kPola{display:flex;gap:10px;flex-wrap:wrap}.kPola>*{flex:1 1 150px}#kForm label{font-size:14px}
 #konto input,#czat input{font:600 16px Nunito,sans-serif;width:100%;min-height:44px;padding:8px 11px;border:2px solid #cfa85f;border-radius:10px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 #konto p{font-size:16px;margin:10px 0}input:focus-visible{outline:3px solid var(--zolty);outline-offset:2px}
-#wiesci{position:fixed;left:12px;bottom:104px;z-index:4;display:grid;gap:5px;justify-items:start;width:min(300px,60vw);pointer-events:none}
-#wiesci div{background:#0a2f36e6;color:#fff;border-radius:10px;padding:5px 11px;font-size:15px;overflow-wrap:anywhere;max-width:100%}#wiesci b{color:#ffd97a}#toasty .admin{font-size:18px;overflow-wrap:anywhere;max-width:100%}
+#wiesci{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;touch-action:pan-y}#wiesci:empty::before{content:"Nikt jeszcze nic nie napisał.";opacity:.75;font-size:15px}
+#wiesci div{font-size:15px;line-height:1.35;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#wiesci b{color:#ffd97a}#wiesci .moje b{color:#9fe6d3}#toasty .admin{font-size:18px;overflow-wrap:anywhere;max-width:100%}
 #online{position:fixed;left:12px;bottom:14px;background:#0a2f36cc;color:#fff;border-radius:10px;padding:4px 12px;font-size:14px;pointer-events:none}
-#bCzat{position:fixed;left:12px;bottom:50px}#czat{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;width:min(520px,94vw)}
+#bCzat{position:fixed;left:12px;bottom:50px}#czatN{display:inline-block;margin-left:7px;padding:0 7px;border-radius:9px;background:#fff;color:#a8241c;font-style:normal;font-size:14px}#czatN[hidden]{display:none}
+#czat{position:fixed;left:12px;bottom:50px;z-index:6;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 24px));height:min(340px,46vh);padding:10px 12px;background:#0a2f36f2;color:#fff;border-radius:14px}#czat header{display:flex;justify-content:space-between;align-items:center}#czat header b{font:800 18px/1 "Baloo 2",sans-serif}#czatX{width:36px;height:36px;padding:0;font-size:22px;line-height:1}#czatPole{display:flex;gap:8px}#czatPole[hidden]{display:none}#czatInfo{margin:0;font-size:14px}#czat input{min-width:0}
 #przerwa{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#04122099;padding:20px}#przerwa .karta{height:auto;width:min(440px,100%);padding:22px;display:grid;gap:16px;text-align:center}
 @media(pointer:coarse){#online{bottom:auto;top:auto;bottom:4px}#bCzat{bottom:auto;top:46%}}
 @media(max-width:760px){#bCzat{bottom:auto;top:46%}}
-@media(max-width:760px),(pointer:coarse){#wiesci{left:8px;bottom:auto;top:calc(46% + 52px)}#wiesci div{font-size:14px}#wiesci div:nth-last-child(n+4){display:none}}
+@media(max-width:760px),(pointer:coarse){#czat{left:8px;bottom:auto;top:46%;height:min(280px,40vh)}}

@@ -13,7 +13,7 @@ function przerwij(tekst) { dziala = false; SIEC.stop(); $('przTxt').textContent 
 $('przOk').onclick = () => location.reload();
 
 function zaloguj(o, zapis) {
-  karta = o.karta; SIEC.losDo = 0; noweLosy(o.losy); ja = o.id; od = o.od; SIEC.konto(o.nick, zapis); $('kForm').hidden = true; $('kInfo').textContent = 'Grasz jako ' + o.nick + '.'; $('kWyloguj').hidden = false; $('online').hidden = false;
+  karta = o.karta; SIEC.losDo = 0; noweLosy(o.losy); ja = o.id; od = o.od; $('wiesci').replaceChildren(); for (const w of o.czat || []) doCzatu(w); SIEC.konto(o.nick, zapis); $('kForm').hidden = true; $('kInfo').textContent = 'Grasz jako ' + o.nick + '.'; $('kWyloguj').hidden = false; $('online').hidden = false;
   SIEC.poZapisie = () => { brudne = true; }; brudne = true; dziala = true; petla(); $('start').focus();
 }
 $('kForm').onsubmit = async e => {
@@ -34,17 +34,22 @@ async function zapiszNaSerwer(naKoniec) {
 SIEC.wyloguj = async () => { try { SIEC.zapisz(); await zapiszNaSerwer(); await api('wyloguj'); } catch (e) { if (e.kod === 422) { przerwij(e.message); return; } SIEC.toast('Nie udało się połączyć z serwerem.', 'zle'); return; } dziala = false; SIEC.stop(); location.reload(); };
 $('kWyloguj').onclick = SIEC.wyloguj;
 
-// Wiadomość admina wygląda jak ogłoszenie o evencie; czat graczy idzie na bok i w dymek nad wydrą
+// Wiadomość admina to ogłoszenie na środku; wiadomości graczy są w oknie czatu i w dymku nad głową
+let nowe = 0;
+function doCzatu(w) {
+  const l = $('wiesci'), naDole = l.scrollHeight - l.scrollTop - l.clientHeight < 40, e = document.createElement('div'), b = document.createElement('b');
+  b.textContent = w.nadawca + ': '; e.append(b, w.tekst); if (+w.gracz === ja) e.className = 'moje'; l.append(e); while (l.children.length > 80) l.firstChild.remove(); if (naDole) l.scrollTop = l.scrollHeight;
+}
 function wiesc(w) {
   const s = Math.max(1, Math.min(60, +w.sekundy || 5)) * 1000;
   if (!w.gracz) { SIEC.toast(w.nadawca + ': ' + w.tekst, 'dobrze admin', s); return; }
-  const e = document.createElement('div'), b = document.createElement('b'); b.textContent = w.nadawca + ': '; e.append(b, w.tekst); SIEC.dymki.set(+w.gracz === ja ? 0 : +w.gracz, { s: w.tekst, do: performance.now() + s });
-  $('wiesci').append(e); while ($('wiesci').children.length > 5) $('wiesci').firstChild.remove(); setTimeout(() => e.remove(), s);
+  SIEC.dymki.set(+w.gracz === ja ? 0 : +w.gracz, { s: w.tekst, do: performance.now() + s }); doCzatu(w);
+  if ($('czat').hidden && +w.gracz !== ja) { nowe++; $('czatN').textContent = nowe > 99 ? '99+' : nowe; $('czatN').hidden = false; }
 }
 async function obieg() {
   const o = await api('stan', { od, stan: SIEC.gra ? SIEC.stan() : { ...SIEC.stan(), st: 'spokoj' } }); if (!dziala) return; bledy = 0;
   SIEC.przyjmij(o.gracze); for (const w of o.wiadomosci) { od = Math.max(od, +w.id); wiesc(w); }
-  $('online').textContent = 'Online: ' + (o.gracze.length + 1); SIEC.czat = o.czat; przyciskCzatu(); if (!o.czat) $('czat').hidden = true;
+  $('online').textContent = 'Online: ' + (o.gracze.length + 1); SIEC.czat = o.czat; przyciskCzatu(); poleCzatu();
   if (SIEC.gra) { SIEC.eventy(o.eventy); znane = o.prezenty.map(p => p.id); if (o.prezenty.length) { for (const p of o.prezenty) SIEC.dar(p); SIEC.zapisz(); await zapiszNaSerwer(); } }
   if ((brudne || SIEC.losy.length < 6) && performance.now() - ostZapis > 5000) await zapiszNaSerwer();
 }
@@ -62,15 +67,19 @@ addEventListener('pagehide', () => { if (dziala && SIEC.gra) { SIEC.zapisz(); za
 // Przycisk widać zawsze, gdy jest serwer. Kto nie może pisać, dowie się dlaczego.
 let serwer = false;
 function przyciskCzatu() { $('bCzat').hidden = !(serwer && SIEC.gra && $('czat').hidden); }
+function poleCzatu() { $('czatPole').hidden = !SIEC.czat; $('czatInfo').hidden = SIEC.czat; }
 function otworzCzat() {
   if (!SIEC.gra) return; if (!dziala) { SIEC.toast('Zaloguj się na konto, żeby pisać. Odśwież stronę i wpisz nick z hasłem.', 'zle'); return; }
-  if (!SIEC.czat) { SIEC.toast('Admin wyłączył ci pisanie na czacie.', 'zle'); return; }
-  $('czat').hidden = false; $('bCzat').hidden = true; $('czatT').focus(); }
+  nowe = 0; $('czatN').hidden = true; poleCzatu(); $('czat').hidden = false; $('bCzat').hidden = true; $('wiesci').scrollTop = $('wiesci').scrollHeight; (SIEC.czat ? $('czatT') : $('czatX')).focus();
+}
 const zamknijCzat = () => { $('czat').hidden = true; $('czatT').blur(); przyciskCzatu(); };
 $('start').addEventListener('click', () => setTimeout(przyciskCzatu));
 $('bCzat').onclick = () => { $('bCzat').blur(); otworzCzat(); };
-$('czat').onsubmit = async e => { e.preventDefault(); const s = $('czatT').value.trim(); $('czatT').value = ''; zamknijCzat(); if (s) try { await api('czat', { tekst: s }); } catch (b) { SIEC.toast(b.kod ? b.message : 'Nie udało się wysłać.', 'zle'); } };
-$('czatT').addEventListener('keydown', e => { if (e.key === 'Escape') zamknijCzat(); });
+$('czatX').onclick = zamknijCzat;
+// Po wysłaniu okno zostaje otwarte; pusty Enter je zamyka, a kliknięcie w grę oddaje klawisze wydrze
+$('czat').onsubmit = async e => { e.preventDefault(); const s = $('czatT').value.trim(); if (!s) { zamknijCzat(); return; } $('czatT').value = ''; $('wiesci').scrollTop = $('wiesci').scrollHeight; try { await api('czat', { tekst: s }); } catch (b) { if (!$('czatT').value) $('czatT').value = s; SIEC.toast(b.kod ? b.message : 'Nie udało się wysłać.', 'zle'); } };
+$('czat').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') zamknijCzat(); });
+addEventListener('pointerdown', e => { if (!e.target.closest?.('#czat') && $('czat').contains(document.activeElement)) document.activeElement.blur(); }, true);
 addEventListener('keydown', e => { if ((e.code === 'KeyT' || e.key === 'Enter') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && serwer && SIEC.gra && $('przerwa').hidden && $('panel').hidden && (e.code === 'KeyT' || $('zdobycz').hidden) && !e.target.closest?.(e.code === 'KeyT' ? 'input,textarea' : 'input,button,textarea')) { e.preventDefault(); otworzCzat(); } });
 
 (async () => { try { const o = await api('ja'); serwer = true; $('konto').hidden = false; if (o.zalogowany) zaloguj(o, o.zapis); } catch { /* brak serwera: gra dla jednej osoby */ } })();

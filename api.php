@@ -18,7 +18,7 @@ function nickHaslo(array $d): array {
 }
 function otworzKarte(int $id): array {
     $k = bin2hex(random_bytes(12)); [$g, $l] = razem(function () use ($k, $id) { $g = wiersz('SELECT * FROM gracze WHERE id = ?' . (mysql() ? ' FOR UPDATE' : ''), [$id]); $q = json_decode((string)$g['kontrola'], true) ?: []; $l = losy($q, zegar()); pytaj('UPDATE gracze SET karta = ?, kontrola = ? WHERE id = ?', [$k, json_encode($q), $id]); return [$g, $l]; });
-    return ['zalogowany' => true, 'id' => $id, 'nick' => $g['nick'], 'karta' => $k, 'losy' => $l, 'zapis' => $g['zapis'] ? json_decode($g['zapis']) : null, 'od' => (int)wartosc('SELECT COALESCE(MAX(id), 0) FROM wiadomosci')];
+    return ['zalogowany' => true, 'id' => $id, 'nick' => $g['nick'], 'karta' => $k, 'losy' => $l, 'zapis' => $g['zapis'] ? json_decode($g['zapis']) : null, 'czat' => array_reverse(pytaj('SELECT gracz, nadawca, tekst FROM wiadomosci WHERE gracz IS NOT NULL ORDER BY id DESC LIMIT 40')->fetchAll()), 'od' => (int)wartosc('SELECT COALESCE(MAX(id), 0) FROM wiadomosci')];
 }
 
 obsluz(function (array $d): array {
