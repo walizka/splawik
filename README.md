@@ -23,3 +23,10 @@ Uruchomienie: otwórz `index.html` w przeglądarce.
 3. Panel admina: http://localhost:8347/admin.php. Hasło ustawiasz przy pierwszym wejściu, tylko na komputerze z serwerem.
 
 Konta i zapisy leżą w `serwer/dane/`. Ten folder nie trafia do Gita, więc rób jego kopię.
+
+## Hosting
+
+1. `./paczka.sh` tworzy jeden plik `paczka/install.php` z całą grą.
+2. Wrzuć go do pustego folderu na hostingu z PHP 8.1 lub nowszym.
+3. Otwórz `install.php` w przeglądarce, wpisz nazwę bazy, użytkownika i hasło oraz wymyśl hasło admina.
+4. Instalator zakłada tabele i usuwa się sam.

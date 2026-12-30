@@ -1,43 +1,53 @@
 <?php
-// Baza (SQLite), sesje i wspólne funkcje serwera Spławika.
+// Baza (SQLite albo MySQL), sesje i wspólne funkcje serwera Spławika.
 declare(strict_types=1);
 ini_set('display_errors', '0');
+require_once __DIR__ . '/kontrola.php';
 
 const ONLINE_S = 8;            // po tylu sekundach ciszy gracz znika z mapy
 const ZAPIS_MAX = 1500000;     // największy zapis gry w bajtach
 const TYPY_PREZENTOW = ['kasa', 'xp', 'poziom', 'perki', 'wedka', 'ryba', 'nastepna', 'kompan', 'stroj', 'lodz', 'przyneta', 'mapa', 'runa', 'ulepszenie', 'perk', 'relikt', 'puchar', 'danie', 'nurkowanie', 'akwarium', 'wyprawa', 'fala', 'komplet'];
 const TYPY_EVENTOW = ['wydarzenie', 'mutacja', 'mnoznik', 'pogoda', 'lowy'];
 
+// serwer/config.php zapisuje instalator. Bez niego gra używa pliku SQLite.
+function config(): array { static $c = null; if ($c === null) { $p = __DIR__ . '/config.php'; $c = !getenv('SPLAWIK_DB') && is_file($p) ? (array)require $p : ['typ' => 'sqlite']; } return $c; }
+function mysql(): bool { return config()['typ'] === 'mysql'; }
+const BAZA_WERSJA = 2;
+function schemat(bool $my): array {
+    $id = $my ? 'BIGINT PRIMARY KEY AUTO_INCREMENT' : 'INTEGER PRIMARY KEY AUTOINCREMENT'; $k = $my ? 'VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin' : 'TEXT'; $d = $my ? 'DOUBLE' : 'REAL'; $t = $my ? 'MEDIUMTEXT' : 'TEXT'; $i = $my ? 'BIGINT' : 'INTEGER'; $e = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4' : '';
+    $tab = [
+        "gracze (id $id, nick $k NOT NULL, klucz $k NOT NULL UNIQUE, haslo $k NOT NULL, zapis $t, kontrola $t, poziom $i NOT NULL DEFAULT 1, kasa $d NOT NULL DEFAULT 0, karta $k, ban $i NOT NULL DEFAULT 0, pisze $i NOT NULL DEFAULT 0, stan $t, widziany $d NOT NULL DEFAULT 0, utworzony $i NOT NULL)",
+        "sesje (skrot $k PRIMARY KEY, gracz $i, admin $i NOT NULL DEFAULT 0, wygasa $i NOT NULL, FOREIGN KEY (gracz) REFERENCES gracze(id) ON DELETE CASCADE)",
+        "prezenty (id $id, gracz $i NOT NULL, typ $k NOT NULL, dane $t NOT NULL, czas $i NOT NULL, FOREIGN KEY (gracz) REFERENCES gracze(id) ON DELETE CASCADE)",
+        "eventy (id $id, typ $k NOT NULL, dane $t NOT NULL, koniec $d NOT NULL)",
+        "wiadomosci (id $id, gracz $i, do_kogo $i, nadawca $k NOT NULL, tekst $t NOT NULL, sekundy $i NOT NULL, czas $d NOT NULL)",
+        "ustawienia (klucz $k PRIMARY KEY, wartosc $t NOT NULL)", "proby (klucz $k NOT NULL, czas $i NOT NULL)", "dziennik (id $id, czas $i NOT NULL, opis $t NOT NULL)"];
+    return array_map(fn($q) => "CREATE TABLE IF NOT EXISTS $q$e", $tab);
+}
+function polacz(array $c): PDO {
+    $o = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_TIMEOUT => 5];
+    if ($c['typ'] === 'mysql') return new PDO('mysql:host=' . $c['host'] . ';port=' . (int)($c['port'] ?? 3306) . (($c['baza'] ?? '') !== '' ? ';dbname=' . $c['baza'] : '') . ';charset=utf8mb4', $c['uzytkownik'], $c['haslo'], $o + [PDO::ATTR_EMULATE_PREPARES => false]);
+    $plik = getenv('SPLAWIK_DB') ?: __DIR__ . '/dane/splawik.sqlite'; if (!is_dir(dirname($plik))) mkdir(dirname($plik), 0700, true);
+    $db = new PDO('sqlite:' . $plik, null, null, $o); $db->exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;'); return $db;
+}
+// Zakłada tabele. Zmiana tabel: podbij BAZA_WERSJA i dopisz krok dla starszych baz.
+function zalozTabele(PDO $db, bool $my): void {
+    foreach (schemat($my) as $q) $db->exec($q);
+    if (!$my) { foreach (['gracze_widziany ON gracze(widziany)', 'prezenty_gracz ON prezenty(gracz)', 'proby_klucz ON proby(klucz, czas)'] as $q) $db->exec("CREATE INDEX IF NOT EXISTS $q");
+        if (!in_array('kontrola', array_column($db->query('PRAGMA table_info(gracze)')->fetchAll(), 'name'), true)) $db->exec('ALTER TABLE gracze ADD COLUMN kontrola TEXT'); $db->exec('PRAGMA user_version=' . BAZA_WERSJA); }
+}
 function baza(): PDO {
-    static $db = null;
-    if ($db) return $db;
-    $plik = getenv('SPLAWIK_DB') ?: __DIR__ . '/dane/splawik.sqlite';
-    if (!is_dir(dirname($plik))) mkdir(dirname($plik), 0700, true);
-    $db = new PDO('sqlite:' . $plik, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_TIMEOUT => 5]);
-    $db->exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;');
-    if ((int)$db->query('PRAGMA user_version')->fetchColumn() < 1) {
-        $db->exec('BEGIN IMMEDIATE');
-        $db->exec("
-          CREATE TABLE IF NOT EXISTS gracze (id INTEGER PRIMARY KEY AUTOINCREMENT, nick TEXT NOT NULL, klucz TEXT NOT NULL UNIQUE, haslo TEXT NOT NULL,
-            zapis TEXT, poziom INTEGER NOT NULL DEFAULT 1, kasa REAL NOT NULL DEFAULT 0, karta TEXT, ban INTEGER NOT NULL DEFAULT 0, pisze INTEGER NOT NULL DEFAULT 0,
-            stan TEXT, widziany REAL NOT NULL DEFAULT 0, utworzony INTEGER NOT NULL);
-          CREATE INDEX IF NOT EXISTS gracze_widziany ON gracze(widziany);
-          CREATE TABLE IF NOT EXISTS sesje (skrot TEXT PRIMARY KEY, gracz INTEGER REFERENCES gracze(id) ON DELETE CASCADE, admin INTEGER NOT NULL DEFAULT 0, wygasa INTEGER NOT NULL);
-          CREATE TABLE IF NOT EXISTS prezenty (id INTEGER PRIMARY KEY AUTOINCREMENT, gracz INTEGER NOT NULL REFERENCES gracze(id) ON DELETE CASCADE, typ TEXT NOT NULL, dane TEXT NOT NULL, czas INTEGER NOT NULL);
-          CREATE INDEX IF NOT EXISTS prezenty_gracz ON prezenty(gracz);
-          CREATE TABLE IF NOT EXISTS eventy (id INTEGER PRIMARY KEY AUTOINCREMENT, typ TEXT NOT NULL, dane TEXT NOT NULL, koniec REAL NOT NULL);
-          CREATE TABLE IF NOT EXISTS wiadomosci (id INTEGER PRIMARY KEY AUTOINCREMENT, gracz INTEGER, do_kogo INTEGER, nadawca TEXT NOT NULL, tekst TEXT NOT NULL, sekundy INTEGER NOT NULL, czas REAL NOT NULL);
-          CREATE TABLE IF NOT EXISTS ustawienia (klucz TEXT PRIMARY KEY, wartosc TEXT NOT NULL);
-          CREATE TABLE IF NOT EXISTS proby (klucz TEXT NOT NULL, czas INTEGER NOT NULL);
-          CREATE INDEX IF NOT EXISTS proby_klucz ON proby(klucz, czas);
-          CREATE TABLE IF NOT EXISTS dziennik (id INTEGER PRIMARY KEY AUTOINCREMENT, czas INTEGER NOT NULL, opis TEXT NOT NULL);
-          PRAGMA user_version=1;");
-        $db->exec('COMMIT');
-    }
+    static $db = null; if ($db) return $db; $db = polacz(config());
+    if (!mysql() && (int)$db->query('PRAGMA user_version')->fetchColumn() < BAZA_WERSJA) { $db->exec('BEGIN IMMEDIATE'); zalozTabele($db, false); $db->exec('COMMIT'); }
     return $db;
 }
+// Całość albo nic; w tym czasie nikt inny nie zmieni tych samych danych
+function razem(callable $f): mixed {
+    $db = baza(); $db->exec(mysql() ? 'START TRANSACTION' : 'BEGIN IMMEDIATE');
+    try { $w = $f(); $db->exec('COMMIT'); return $w; } catch (Throwable $e) { try { $db->exec('ROLLBACK'); } catch (Throwable) { /* już wycofane */ } throw $e; }
+}
 
-function pytaj(string $sql, array $p = []): PDOStatement { $q = baza()->prepare($sql); $q->execute($p); return $q; }
+function pytaj(string $sql, array $p = []): PDOStatement { $q = baza()->prepare($sql); foreach (array_values($p) as $i => $v) $q->bindValue($i + 1, is_float($v) ? json_encode($v) : $v, is_int($v) ? PDO::PARAM_INT : ($v === null ? PDO::PARAM_NULL : PDO::PARAM_STR)); $q->execute(); return $q; }
 function wiersz(string $sql, array $p = []): ?array { return pytaj($sql, $p)->fetch() ?: null; }
 function wartosc(string $sql, array $p = []): mixed { return pytaj($sql, $p)->fetchColumn(); }
 
@@ -68,7 +78,7 @@ function tekst(mixed $v, int $max): string {
 }
 function liczba(mixed $v, float $min, float $max, float $dom): float { return is_int($v) || is_float($v) || (is_string($v) && is_numeric($v)) ? max($min, min($max, (float)$v)) : $dom; }
 
-function ustaw(string $k, mixed $v): void { pytaj('INSERT INTO ustawienia VALUES (?, ?) ON CONFLICT(klucz) DO UPDATE SET wartosc = excluded.wartosc', [$k, json_encode($v, JSON_UNESCAPED_UNICODE)]); }
+function ustaw(string $k, mixed $v): void { pytaj('REPLACE INTO ustawienia (klucz, wartosc) VALUES (?, ?)', [$k, json_encode($v, JSON_UNESCAPED_UNICODE)]); }
 function ustawienie(string $k, mixed $dom = null): mixed { $v = wartosc('SELECT wartosc FROM ustawienia WHERE klucz = ?', [$k]); return $v === false ? $dom : json_decode($v, true); }
 function dziennik(string $opis): void { pytaj('INSERT INTO dziennik (czas, opis) VALUES (?, ?)', [time(), $opis]); }
 

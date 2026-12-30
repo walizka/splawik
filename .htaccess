@@ -1,0 +1,7 @@
+# Dla hostingu z Apache: gra otwiera się sama, a pliki techniczne są niedostępne.
+DirectoryIndex index.html
+Options -Indexes
+RedirectMatch 404 /\.git
+<FilesMatch "(^\.|\.(md|sh|json|sqlite)$|^router\.php$)">
+  Require all denied
+</FilesMatch>

@@ -24,10 +24,15 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - `api.php`: konta, zapis, pozycje graczy, prezenty, eventy, czat. `admin.php` i `panel.js`: panel admina. `serwer/baza.php`: baza, sesje, hamulce na zgadywanie haseł. `router.php`: podaje tylko pliki gry.
 - `siec.js`: strona gracza. Pyta `api.php` co 0,7 s. Gdy serwera nie ma, gra działa dla jednej osoby i nie pokazuje logowania.
 - Baza to `serwer/dane/splawik.sqlite` (poza gitem, nigdy jej nie wysyłaj ani nie kasuj). Do testów ustaw `SPLAWIK_DB=/inna/sciezka.sqlite PORT=8348 ./start.sh`.
-- Zmiana tabel: podbij `user_version` i dopisz migrację, bo gracze mają już konta.
+- Zmiana tabel: podbij `BAZA_WERSJA` i dopisz krok w `zalozTabele()`, bo gracze mają już konta. Dla MySQL migracji jeszcze nie ma, trzeba ją dopisać przy pierwszej zmianie.
 - Prezenty mają numer i trafiają do `S.prez`, żeby nikt nie dostał ich dwa razy. Właściciel chce móc rozdać z panelu wszystko, co jest w grze, więc każda nowa rzecz musi się tam znaleźć. Nowy typ prezentu dodaj w `TYPY_PREZENTOW`, w `RODZAJE` albo `dar()` w `gra.js`, w `panel.js` i na liście w `admin.php`; nowy event w `TYPY_EVENTOW`, `eventySerwera()` i `panel.js`.
 - Nowe konto zawsze zaczyna od zera, a zalogowany gracz nie może wkleić kodu zapisu (decyzja właściciela, przeciw oszustwom).
-- Serwer ufa zapisowi z przeglądarki, więc gracz może oszukać własny stan. Do rankingów trzeba by liczyć połowy na serwerze.
+- `serwer/kontrola.php` sprawdza każdy zapis: porównuje go z poprzednim i z dziennikiem zarobków (`zap(...)` w `gra.js`). Ryby i mutacje losują liczby z serwera (`SIEC.losy`). Zapis, który się nie zgadza, dostaje 422, a powód trafia do dziennika w panelu.
+- Każde nowe źródło monet, ryb, doświadczenia albo rzeczy trzeba dopisać w `zap(...)` i w `kontrola.php`, inaczej uczciwi gracze będą odrzucani.
+- Po każdej zmianie w `dane*.js` uruchom `node serwer/eksport.js` (odświeża `serwer/gra.json`). `./paczka.sh` robi to sam.
+- Baza: SQLite albo MySQL (`serwer/config.php`, poza gitem). Tabele są w `schemat()` w `serwer/baza.php`; SQL musi działać w obu.
+- `./paczka.sh` składa całą grę w `paczka/install.php` z szablonu `serwer/instalator.php`. Pliki gry dla nowej wersji dopisz do listy w `paczka.sh`.
+- Test kontroli: `SPLAWIK_TEMPO=25` przyspiesza jej zegar, żeby bot mógł grać szybciej. Nigdy nie ustawiaj tego na prawdziwym serwerze.
 
 ## Zapis gry
 - localStorage, klucz `splawik-zapis-1`. Numery wędek, łodzi, łowisk i identyfikatory są w zapisach graczy: nie zmieniaj ich kolejności i nie usuwaj.

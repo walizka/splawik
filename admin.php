@@ -12,7 +12,7 @@ function odbiorcy(array $d): array {
     switch ($d['kto'] ?? '') {
         case 'wszyscy': return pytaj('SELECT id FROM gracze WHERE ban = 0')->fetchAll(PDO::FETCH_COLUMN);
         case 'online': return pytaj('SELECT id FROM gracze WHERE ' . onlineSql())->fetchAll(PDO::FETCH_COLUMN);
-        case 'losowi': return pytaj('SELECT id FROM gracze WHERE ' . onlineSql() . ' ORDER BY RANDOM() LIMIT ?', [(int)liczba($d['ilu'] ?? 1, 1, 500, 1)])->fetchAll(PDO::FETCH_COLUMN);
+        case 'losowi': return pytaj('SELECT id FROM gracze WHERE ' . onlineSql() . ' ORDER BY ' . (mysql() ? 'RAND()' : 'RANDOM()') . ' LIMIT ?', [(int)liczba($d['ilu'] ?? 1, 1, 500, 1)])->fetchAll(PDO::FETCH_COLUMN);
         case 'jeden': $id = wartosc('SELECT id FROM gracze WHERE id = ?', [(int)liczba($d['gracz'] ?? 0, 0, 1e12, 0)]); return $id === false ? [] : [$id];
     }
     return [];
@@ -52,10 +52,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
             $typ = $d['typ'] ?? ''; if (!in_array($typ, TYPY_EVENTOW, true)) blad('Nie ma takiego eventu.');
             $min = liczba($d['minuty'] ?? 5, .5, 1440, 5); $dane = czyste($d['dane'] ?? []); $opis = tekst($d['opis'] ?? $typ, 120);
             // Wydarzenie, pogoda i bestia mogą być tylko jedne naraz; mutacje i mnożniki się sumują
-            if (in_array($typ, ['wydarzenie', 'pogoda', 'lowy'], true)) pytaj('DELETE FROM eventy WHERE typ = ?', [$typ]); pytaj('DELETE FROM eventy WHERE koniec < ?', [microtime(true)]);
+            if (in_array($typ, ['wydarzenie', 'pogoda', 'lowy'], true)) pytaj('UPDATE eventy SET koniec = ? WHERE typ = ? AND koniec > ?', [microtime(true), $typ, microtime(true)]); pytaj('DELETE FROM eventy WHERE koniec < ?', [microtime(true) - 86400]);
             pytaj('INSERT INTO eventy (typ, dane, koniec) VALUES (?, ?, ?)', [$typ, json_encode($dane, JSON_UNESCAPED_UNICODE), microtime(true) + $min * 60]); dziennik("Event: $opis, $min min"); return [];
-        case 'stopEvent': pytaj('DELETE FROM eventy WHERE id = ?', [(int)liczba($d['id'] ?? 0, 0, 1e15, 0)]); dziennik('Zatrzymano event'); return [];
-        case 'stopWszystko': pytaj('DELETE FROM eventy'); dziennik('Zatrzymano wszystkie eventy'); return [];
+        case 'stopEvent': pytaj('UPDATE eventy SET koniec = ? WHERE id = ? AND koniec > ?', [microtime(true), (int)liczba($d['id'] ?? 0, 0, 1e15, 0), microtime(true)]); dziennik('Zatrzymano event'); return [];
+        case 'stopWszystko': pytaj('UPDATE eventy SET koniec = ? WHERE koniec > ?', [microtime(true), microtime(true)]); dziennik('Zatrzymano wszystkie eventy'); return [];
 
         case 'prezent':
             $typ = $d['typ'] ?? ''; if (!in_array($typ, TYPY_PREZENTOW, true)) blad('Nie ma takiego prezentu.');

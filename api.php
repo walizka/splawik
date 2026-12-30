@@ -17,17 +17,17 @@ function nickHaslo(array $d): array {
     return [$n, $h];
 }
 function otworzKarte(int $id): array {
-    $k = bin2hex(random_bytes(12)); pytaj('UPDATE gracze SET karta = ? WHERE id = ?', [$k, $id]); $g = wiersz('SELECT * FROM gracze WHERE id = ?', [$id]);
-    return ['zalogowany' => true, 'id' => $id, 'nick' => $g['nick'], 'karta' => $k, 'zapis' => $g['zapis'] ? json_decode($g['zapis']) : null, 'od' => (int)wartosc('SELECT COALESCE(MAX(id), 0) FROM wiadomosci')];
+    $k = bin2hex(random_bytes(12)); [$g, $l] = razem(function () use ($k, $id) { $g = wiersz('SELECT * FROM gracze WHERE id = ?' . (mysql() ? ' FOR UPDATE' : ''), [$id]); $q = json_decode((string)$g['kontrola'], true) ?: []; $l = losy($q, zegar()); pytaj('UPDATE gracze SET karta = ?, kontrola = ? WHERE id = ?', [$k, json_encode($q), $id]); return [$g, $l]; });
+    return ['zalogowany' => true, 'id' => $id, 'nick' => $g['nick'], 'karta' => $k, 'losy' => $l, 'zapis' => $g['zapis'] ? json_decode($g['zapis']) : null, 'od' => (int)wartosc('SELECT COALESCE(MAX(id), 0) FROM wiadomosci')];
 }
 
 obsluz(function (array $d): array {
     switch ($d['a'] ?? '') {
         case 'rejestruj':
             hamulec('nowe:' . ip(), 10, 3600); [$n, $h] = nickHaslo($d);
-            try { pytaj('INSERT INTO gracze (nick, klucz, haslo, utworzony) VALUES (?, ?, ?, ?)', [$n, mb_strtolower($n), password_hash($h, PASSWORD_DEFAULT), time()]); }
+            try { pytaj('INSERT INTO gracze (nick, klucz, haslo, utworzony) VALUES (?, ?, ?, ?)', [$n, mb_strtolower($n), password_hash($h, PASSWORD_DEFAULT), time()]); $id = (int)baza()->lastInsertId(); }
             catch (PDOException $e) { if ($e->getCode() === '23000') blad('Ten nick jest już zajęty.'); throw $e; }
-            proba('nowe:' . ip()); $id = (int)baza()->lastInsertId(); nowaSesja('splawik_gracz', $id, false, 30 * 86400); return otworzKarte($id);
+            proba('nowe:' . ip()); nowaSesja('splawik_gracz', $id, false, 30 * 86400); return otworzKarte($id);
 
         case 'zaloguj':
             [$n, $h] = nickHaslo($d); $kl = 'log:' . ip() . ':' . mb_strtolower($n); hamulec($kl, 8, 600); hamulec('log:' . ip(), 40, 600);
@@ -51,10 +51,19 @@ obsluz(function (array $d): array {
             if (!is_array($z) || !is_array($z['wedki'] ?? null)) blad('Nieprawidłowy zapis.');
             // Dekodujemy jeszcze raz bez tablic, żeby puste {} nie zamieniło się w []
             $s = json_encode(json_decode((string)file_get_contents('php://input'))->zapis, JSON_UNESCAPED_UNICODE); if ($s === false || strlen($s) > ZAPIS_MAX) blad('Zapis jest za duży.', 413);
-            $db = baza(); $db->beginTransaction();
-            pytaj('UPDATE gracze SET zapis = ?, poziom = ?, kasa = ? WHERE id = ?', [$s, (int)liczba($z['poz'] ?? 1, 1, 999, 1), liczba($z['kasa'] ?? 0, 0, 1e12, 0), $g['id']]);
-            foreach (array_slice(is_array($d['odebrane'] ?? null) ? $d['odebrane'] : [], 0, 300) as $i) if (is_int($i)) pytaj('DELETE FROM prezenty WHERE id = ? AND gracz = ?', [$i, $g['id']]);
-            $db->commit(); return [];
+            $t = microtime(true); $odeb = array_values(array_unique(array_filter(array_slice(is_array($d['odebrane'] ?? null) ? $d['odebrane'] : [], 0, 300), 'is_int')));
+            try {
+                $losy = razem(function () use ($g, $d, $z, $s, $t, $odeb) {
+                    $g = wiersz('SELECT * FROM gracze WHERE id = ?' . (mysql() ? ' FOR UPDATE' : ''), [$g['id']]); karta($g, $d); $k = json_decode((string)$g['kontrola'], true) ?: [];
+                    $pr = []; foreach ($odeb as $i) if ($p = wiersz('SELECT * FROM prezenty WHERE id = ? AND gracz = ?', [$i, $g['id']])) { $pr[] = ['typ' => $p['typ'], 'dane' => json_decode($p['dane'], true) ?: []]; pytaj('DELETE FROM prezenty WHERE id = ?', [$i]); }
+                    $ev = array_map(fn($q) => ['typ' => $q['typ'], 'dane' => json_decode($q['dane'], true) ?: []], pytaj('SELECT typ, dane FROM eventy WHERE koniec > ?', [($k['real'] ?? $t) - 120])->fetchAll());
+                    sprawdzZapis($g['zapis'] ? json_decode($g['zapis'], true) : null, $z, is_array($d['dziennik'] ?? null) ? array_values($d['dziennik']) : [], (int)liczba($d['losDo'] ?? 0, 0, 1e15, 0), is_array($d['hol'] ?? null) ? $d['hol'] : [], $pr, $ev, $k, zegar()); $k['real'] = $t; $l = losy($k, zegar());
+                    pytaj('UPDATE gracze SET zapis = ?, kontrola = ?, poziom = ?, kasa = ? WHERE id = ?', [$s, json_encode($k), (int)liczba($z['poz'] ?? 1, 1, 999, 1), liczba($z['kasa'] ?? 0, 0, 1e12, 0), $g['id']]); return $l;
+                });
+            } catch (Oszustwo $e) {
+                dziennik('Odrzucony zapis: ' . $g['nick'] . ' (' . $e->getMessage() . ')'); blad('Serwer odrzucił zapis, bo coś się w nim nie zgadza. Wczytaj grę jeszcze raz.', 422);
+            }
+            return ['losy' => $losy];
 
         case 'stan':
             $g = gracz(); karta($g, $d); $t = microtime(true); $p = is_array($d['stan'] ?? null) ? $d['stan'] : [];

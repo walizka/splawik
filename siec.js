@@ -13,7 +13,7 @@ function przerwij(tekst) { dziala = false; SIEC.stop(); $('przTxt').textContent 
 $('przOk').onclick = () => location.reload();
 
 function zaloguj(o, zapis) {
-  karta = o.karta; ja = o.id; od = o.od; SIEC.konto(o.nick, zapis); $('kForm').hidden = true; $('kInfo').textContent = 'Grasz jako ' + o.nick + '.'; $('kWyloguj').hidden = false; $('online').hidden = false;
+  karta = o.karta; SIEC.losDo = 0; noweLosy(o.losy); ja = o.id; od = o.od; SIEC.konto(o.nick, zapis); $('kForm').hidden = true; $('kInfo').textContent = 'Grasz jako ' + o.nick + '.'; $('kWyloguj').hidden = false; $('online').hidden = false;
   SIEC.poZapisie = () => { brudne = true; }; brudne = true; dziala = true; petla(); $('start').focus();
 }
 $('kForm').onsubmit = async e => {
@@ -22,8 +22,16 @@ $('kForm').onsubmit = async e => {
   catch (b) { $('kInfo').textContent = b.kod ? b.message : 'Brak połączenia z serwerem.'; }
   for (const b of $('kForm').querySelectorAll('button')) b.disabled = false;
 };
-async function zapiszNaSerwer(naKoniec) { const l = znane.filter(i => SIEC.S.prez.includes(i)); brudne = false; ostZapis = performance.now(); try { await api('zapisz', { zapis: SIEC.S, odebrane: l }, naKoniec); } catch (e) { brudne = true; throw e; } }
-SIEC.wyloguj = async () => { try { SIEC.zapisz(); await zapiszNaSerwer(); await api('wyloguj'); } catch { SIEC.toast('Nie udało się połączyć z serwerem.', 'zle'); return; } dziala = false; SIEC.stop(); location.reload(); };
+// Serwer porównuje zapis z dziennikiem zarobków i oddaje świeże losy na kolejne ryby
+const noweLosy = l => { SIEC.losy = l.filter(q => q[0] > SIEC.losDo); };
+let wToku = null;
+async function zapiszNaSerwer(naKoniec) {
+  if (wToku && !naKoniec) await wToku.catch(() => {});
+  const l = znane.filter(i => SIEC.S.prez.includes(i)), n = SIEC.log.length; brudne = false; ostZapis = performance.now();
+  wToku = api('zapisz', { zapis: SIEC.S, odebrane: l, dziennik: SIEC.log, losDo: SIEC.losGotowe, hol: SIEC.hol }, naKoniec);
+  try { const o = await wToku; SIEC.log.splice(0, n); znane = znane.filter(i => !l.includes(i)); noweLosy(o.losy); } catch (e) { brudne = true; throw e; } finally { wToku = null; }
+}
+SIEC.wyloguj = async () => { try { SIEC.zapisz(); await zapiszNaSerwer(); await api('wyloguj'); } catch (e) { if (e.kod === 422) { przerwij(e.message); return; } SIEC.toast('Nie udało się połączyć z serwerem.', 'zle'); return; } dziala = false; SIEC.stop(); location.reload(); };
 $('kWyloguj').onclick = SIEC.wyloguj;
 
 function wiesc(w) {
@@ -35,13 +43,13 @@ async function obieg() {
   SIEC.przyjmij(o.gracze); for (const w of o.wiadomosci) { od = Math.max(od, +w.id); wiesc(w); }
   $('online').textContent = 'Online: ' + (o.gracze.length + 1); SIEC.czat = o.czat; $('bCzat').hidden = !(o.czat && SIEC.gra && $('czat').hidden); if (!o.czat) $('czat').hidden = true;
   if (SIEC.gra) { SIEC.eventy(o.eventy); znane = o.prezenty.map(p => p.id); if (o.prezenty.length) { for (const p of o.prezenty) SIEC.dar(p); SIEC.zapisz(); await zapiszNaSerwer(); } }
-  if (brudne && performance.now() - ostZapis > 5000) await zapiszNaSerwer();
+  if ((brudne || SIEC.losy.length < 6) && performance.now() - ostZapis > 5000) await zapiszNaSerwer();
 }
 async function petla() {
   if (trwa) return; trwa = true;
   while (dziala) {
     try { await obieg(); }
-    catch (e) { if ([401, 403, 409].includes(e.kod)) { przerwij(e.message); break; } if (++bledy === 3) SIEC.toast('Brak połączenia z serwerem. Próbuję dalej.', 'zle'); if (bledy > 2) $('online').textContent = 'Łączę ponownie...'; }
+    catch (e) { if ([401, 403, 409, 422].includes(e.kod)) { przerwij(e.message); break; } if (++bledy > 40) { przerwij('Straciliśmy połączenie z serwerem. Wczytaj grę jeszcze raz.'); break; } if (bledy === 3) SIEC.toast('Brak połączenia z serwerem. Próbuję dalej.', 'zle'); if (bledy > 2) $('online').textContent = 'Łączę ponownie...'; }
     await new Promise(r => setTimeout(r, bledy ? Math.min(8000, 1000 * bledy) : 700));
   }
   trwa = false;
