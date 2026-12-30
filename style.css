@@ -164,3 +164,8 @@ body:has(#efekty i) #toasty{top:150px}
 #przerwa{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#04122099;padding:20px}#przerwa .karta{height:auto;width:min(440px,100%);padding:22px;display:grid;gap:16px;text-align:center}
 @media(pointer:coarse){#online{bottom:4px}}
 @media(max-width:760px),(pointer:coarse){#czat{left:8px;bottom:auto;top:46%;width:min(260px,70vw);height:min(170px,24vh);padding:7px 9px}#czat>b{display:none}#wiesci div{font-size:14px}}
+
+.staty{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.staty>div{background:var(--papier2);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-content:start}.staty b{font-size:19px;font-variant-numeric:tabular-nums}.staty small{grid-column:1/-1;font-size:13px;line-height:1.35}
+.handel{display:grid;grid-template-columns:1fr 1fr;gap:12px}.handel section{border:3px solid var(--papier2);border-radius:16px;padding:12px;min-width:0}.handel section.zgoda{border-color:#2f9c6a;background:#d9f2e3}.handel .siatka{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.chipy{display:flex;flex-wrap:wrap;gap:8px}.chipy button{font-size:14px;padding:7px 11px}#hKasaOf{width:150px;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid #cfa85f}
+#hPros{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:var(--papier);color:var(--ink);padding:12px 16px;border-radius:16px;box-shadow:0 6px 0 #051c21;width:max-content;max-width:calc(100vw - 24px)}#hPros[hidden]{display:none}
+@media(max-width:600px){.handel{grid-template-columns:1fr}}

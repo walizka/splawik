@@ -10,7 +10,7 @@ s = re.sub(r'((?:src|href)=")([a-z0-9]+\.(?:js|css))(?:\?v=[0-9a-f]+)?"', lambda
 open('index.html', 'w', encoding='utf-8').write(s)
 KONIEC
 php -r '
-$l = array_merge(["index.html", "style.css", "api.php", "admin.php", "router.php", "start.sh", ".htaccess", "serwer/.htaccess", "serwer/baza.php", "serwer/kontrola.php", "serwer/aktualizacja.php", "serwer/gra.json"], glob("*.js"));
+$l = array_merge(["index.html", "style.css", "api.php", "admin.php", "router.php", "start.sh", ".htaccess", "serwer/.htaccess", "serwer/baza.php", "serwer/kontrola.php", "serwer/swiat.php", "serwer/handel.php", "serwer/aktualizacja.php", "serwer/gra.json"], glob("*.js"));
 $p = []; foreach ($l as $n) { $t = file_get_contents($n); if ($t === false) exit(1); $p[$n] = $t; }
 $b = base64_encode(gzencode(json_encode($p, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), 9));
 file_put_contents("install.php", str_replace("%%PLIKI%%", $b, file_get_contents("serwer/instalator.szablon.php")));

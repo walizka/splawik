@@ -3,9 +3,9 @@
 // Gdy serwera PHP nie ma, ten plik nic nie pokazuje i gra działa jak dawniej, dla jednej osoby.
 {
 const $ = i => document.getElementById(i);
-let karta = '', od = 0, dziala = false, brudne = false, ostZapis = 0, trwa = false, znane = [], ja = 0, bledy = 0;
+let karta = '', hid = 0, od = 0, dziala = false, brudne = false, ostZapis = 0, trwa = false, znane = [], ja = 0, bledy = 0;
 async function api(a, d = {}, naKoniec) {
-  const tresc = JSON.stringify({ a, karta, ...d }), r = await fetch('api.php', { method: 'POST', credentials: 'same-origin', keepalive: !!naKoniec && tresc.length < 60000, headers: { 'Content-Type': 'application/json', 'X-Splawik': '1' }, body: tresc });
+  const tresc = JSON.stringify({ a, karta, hid, ...d }), r = await fetch('api.php', { method: 'POST', credentials: 'same-origin', keepalive: !!naKoniec && tresc.length < 60000, headers: { 'Content-Type': 'application/json', 'X-Splawik': '1' }, body: tresc });
   if (!(r.headers.get('content-type') || '').includes('json')) { const e = new Error('Błąd serwera ' + r.status + '.'); if (r.status >= 500) e.kod = r.status; throw e; }
   const o = await r.json(); if (!o.ok) { const e = new Error(o.blad); e.kod = r.status; throw e; } return o;
 }
@@ -13,7 +13,7 @@ function przerwij(tekst) { dziala = false; SIEC.stop(); $('przTxt').textContent 
 $('przOk').onclick = () => location.reload();
 
 function zaloguj(o, zapis) {
-  karta = o.karta; SIEC.losDo = 0; noweLosy(o.losy); ja = o.id; od = o.od; $('wiesci').replaceChildren(); for (const w of o.czat || []) doCzatu(w); SIEC.konto(o.nick, zapis); $('kForm').hidden = true; $('kInfo').textContent = 'Grasz jako ' + o.nick + '.'; $('kWyloguj').hidden = false; $('online').hidden = false;
+  karta = o.karta; hid = o.hid || 0; SIEC.losDo = 0; noweLosy(o.losy); ja = SIEC.ja = o.id; od = o.od; $('wiesci').replaceChildren(); for (const w of o.czat || []) doCzatu(w); SIEC.konto(o.nick, zapis); $('kForm').hidden = true; $('kInfo').textContent = 'Grasz jako ' + o.nick + '.'; $('kWyloguj').hidden = false; $('online').hidden = false;
   SIEC.poZapisie = () => { brudne = true; }; brudne = true; dziala = true; petla(); $('start').focus();
 }
 $('kForm').onsubmit = async e => {
@@ -46,11 +46,17 @@ function wiesc(w) {
 }
 async function obieg() {
   const o = await api('stan', { od, stan: SIEC.gra ? SIEC.stan() : { ...SIEC.stan(), st: 'spokoj' } }); if (!dziala) return; bledy = 0;
+  if (SIEC.gra) { if (o.wynik && o.wynik.id !== hid) { SIEC.poWymianie(o.wynik); hid = o.wynik.id; SIEC.zapisz(); } SIEC.stanHandlu(o.handel || null); }
   SIEC.przyjmij(o.gracze); for (const w of o.wiadomosci) { od = Math.max(od, +w.id); wiesc(w); }
   $('online').textContent = 'Online: ' + (o.gracze.length + 1); SIEC.czat = o.czat; pokazCzat();
   if (SIEC.gra) { SIEC.eventy(o.eventy); znane = o.prezenty.map(p => p.id); if (o.prezenty.length) { for (const p of o.prezenty) SIEC.dar(p); SIEC.zapisz(); await zapiszNaSerwer(); } }
   if ((brudne || SIEC.losy.length < 6) && performance.now() - ostZapis > 5000) await zapiszNaSerwer();
 }
+// Polecenie handlu. Przed ofertą i zgodą serwer musi znać najnowszy zapis.
+SIEC.handluj = async (co, d = {}) => {
+  try { if (co === 'oferta' || co === 'ok') { SIEC.zapisz(); await zapiszNaSerwer(); } const o = await api('handel', { co, nr: SIEC.handel?.id, ...d }); if (co !== 'ok' && dziala) SIEC.stanHandlu(o.handel || null); return true; }
+  catch (e) { if (e.kod !== 425) SIEC.toast(e.kod ? e.message : 'Brak połączenia z serwerem.', 'zle'); return false; }
+};
 async function petla() {
   if (trwa) return; trwa = true;
   while (dziala) {

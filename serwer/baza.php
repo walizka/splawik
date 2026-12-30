@@ -3,16 +3,18 @@
 declare(strict_types=1);
 ini_set('display_errors', '0');
 require_once __DIR__ . '/kontrola.php';
+require_once __DIR__ . '/swiat.php';
+require_once __DIR__ . '/handel.php';
 
 const ONLINE_S = 8;            // po tylu sekundach ciszy gracz znika z mapy
 const ZAPIS_MAX = 1500000;     // największy zapis gry w bajtach
 const TYPY_PREZENTOW = ['kasa', 'xp', 'poziom', 'perki', 'wedka', 'ryba', 'nastepna', 'kompan', 'stroj', 'lodz', 'przyneta', 'mapa', 'runa', 'ulepszenie', 'perk', 'relikt', 'puchar', 'danie', 'nurkowanie', 'akwarium', 'wyprawa', 'fala', 'komplet', 'fabula', 'zlecenia', 'atlas', 'muty'];
-const TYPY_EVENTOW = ['wydarzenie', 'mutacja', 'mnoznik', 'pogoda', 'lowy'];
+const TYPY_EVENTOW = ['wydarzenie', 'mutacja', 'mnoznik', 'pogoda', 'lowy', 'wladca'];
 
 // serwer/config.php zapisuje instalator. Bez niego gra używa pliku SQLite.
 function config(): array { static $c = null; if ($c === null) { $p = __DIR__ . '/config.php'; $c = !getenv('SPLAWIK_DB') && is_file($p) ? (array)require $p : ['typ' => 'sqlite']; } return $c; }
 function mysql(): bool { return config()['typ'] === 'mysql'; }
-const BAZA_WERSJA = 3; // 3: adresy IP graczy i bany IP
+const BAZA_WERSJA = 4; // 3: adresy IP graczy i bany IP, 4: handel
 function schemat(bool $my): array {
     $id = $my ? 'BIGINT PRIMARY KEY AUTO_INCREMENT' : 'INTEGER PRIMARY KEY AUTOINCREMENT'; $k = $my ? 'VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin' : 'TEXT'; $d = $my ? 'DOUBLE' : 'REAL'; $t = $my ? 'MEDIUMTEXT' : 'TEXT'; $i = $my ? 'BIGINT' : 'INTEGER'; $e = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4' : '';
     $tab = [
@@ -22,6 +24,7 @@ function schemat(bool $my): array {
         "eventy (id $id, typ $k NOT NULL, dane $t NOT NULL, koniec $d NOT NULL)",
         "wiadomosci (id $id, gracz $i, do_kogo $i, nadawca $k NOT NULL, tekst $t NOT NULL, sekundy $i NOT NULL, czas $d NOT NULL)",
         "adresy (gracz $i NOT NULL, ip $k NOT NULL, pierwszy $i NOT NULL, ostatni $i NOT NULL, PRIMARY KEY (gracz, ip), FOREIGN KEY (gracz) REFERENCES gracze(id) ON DELETE CASCADE)", "bany_ip (ip $k PRIMARY KEY, czas $i NOT NULL)",
+        "handel (id $id, a $i NOT NULL, b $i NOT NULL, stan $k NOT NULL, oferta_a $t NOT NULL, oferta_b $t NOT NULL, ok_a $i NOT NULL, ok_b $i NOT NULL, wersja $i NOT NULL, czas $d NOT NULL, zmiana $d NOT NULL)",
         "ustawienia (klucz $k PRIMARY KEY, wartosc $t NOT NULL)", "proby (klucz $k NOT NULL, czas $i NOT NULL)", "dziennik (id $id, czas $i NOT NULL, opis $t NOT NULL)"];
     return array_map(fn($q) => "CREATE TABLE IF NOT EXISTS $q$e", $tab);
 }

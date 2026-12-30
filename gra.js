@@ -16,7 +16,7 @@ const SIEC = { nick: null, czat: false, inni: new Map(), dymki: new Map(), mn: {
 const zap = (...a) => { if (SIEC.nick) SIEC.log.push(a); };
 
 // ---------- zapis ----------
-const nowy = () => ({ kasa: 0, xp: 0, poz: 1, wedki: [0], wedka: 0, runy: {}, lodzie: [0], lodz: 0, przynety: { robak: 5 }, przyneta: 'robak', siatka: [], atlas: {}, zlecenia: [], x: 1090, kier: 1, tryb: 'lad', wyspa: 0, lodzX: 1240, czas: 9, zlowione: 0, zarobek: 0, dalej: 0, fab: { i: 0, ile: 0 }, muty: {}, osi: {}, wyp: {}, ulep: {}, wladcy: {}, kompani: [], kompan: null, akw: [], akwM: 4, akwT: 0, dzien: '', seriaD: 0, tal: {}, stroje: ['klasyk'], stroj: 'klasyk', bestie: {}, nur: { butla: 0, pletwy: 0, lampa: 0, rekord: 0, ile: 0 }, relikty: [], med: PUCHARY.map(() => 0), danie: null, dania: 0, fala: 0, bonus: false, dzwiek: true, muzyka: true, samouczek: 0, prez: [], perkiX: 0, nast: [], mapy: [], ukryj: false, kiedy: 0 });
+const nowy = () => ({ kasa: 0, xp: 0, poz: 1, wedki: [0], wedka: 0, runy: {}, lodzie: [0], lodz: 0, przynety: { robak: 5 }, przyneta: 'robak', siatka: [], atlas: {}, zlecenia: [], x: 1090, kier: 1, tryb: 'lad', wyspa: 0, lodzX: 1240, czas: 9, zlowione: 0, zarobek: 0, dalej: 0, fab: { i: 0, ile: 0 }, muty: {}, osi: {}, wyp: {}, ulep: {}, wladcy: {}, kompani: [], kompan: null, akw: [], akwM: 4, akwT: 0, dzien: '', seriaD: 0, tal: {}, stroje: ['klasyk'], stroj: 'klasyk', bestie: {}, nur: { butla: 0, pletwy: 0, lampa: 0, rekord: 0, ile: 0 }, relikty: [], med: PUCHARY.map(() => 0), danie: null, dania: 0, fala: 0, bonus: false, dzwiek: true, muzyka: true, samouczek: 0, prez: [], perkiX: 0, nast: [], mapy: [], ukryj: false, efInni: true, bezHandlu: false, kiedy: 0 });
 // Odczyt nie ufa danym: bierze tylko znane pola o poprawnych wartościach.
 function oczysc(d) {
   const s = nowy(); if (!d || typeof d !== 'object') return s;
@@ -41,7 +41,7 @@ function oczysc(d) {
   if (Array.isArray(d.kompani)) s.kompani = Object.keys(KOMPANI).filter(k => d.kompani.includes(k)); s.kompan = s.kompani.includes(d.kompan) ? d.kompan : null;
   for (const b of BESTIE) { const n = C(d.bestie?.[b.id], 0, 1e6, 0); if (n) s.bestie[b.id] = n; }
   for (const w of WYPRAWY) { const q = d.wyp?.[w.id]; if (q) s.wyp[w.id] = { k: C(q.k, 0, w.kroki.length, 0), ile: C(q.ile, 0, 1e9, 0) }; }
-  if (Array.isArray(d.prez)) s.prez = d.prez.filter(Number.isInteger).slice(-400); s.perkiX = C(d.perkiX, 0, 99999, 0); s.ukryj = d.ukryj === true; s.kiedy = L(d.kiedy, 0, 1e15, 0);
+  if (Array.isArray(d.prez)) s.prez = d.prez.filter(Number.isInteger).slice(-400); s.perkiX = C(d.perkiX, 0, 99999, 0); s.ukryj = d.ukryj === true; s.efInni = d.efInni !== false; s.bezHandlu = d.bezHandlu === true; s.kiedy = L(d.kiedy, 0, 1e15, 0);
   if (Array.isArray(d.mapy)) s.mapy = STREFY.map((q, i) => i).filter(i => i >= TAJNE && d.mapy.includes(i));
   if (Array.isArray(d.nast)) s.nast = d.nast.filter(q => q && RYBY.some(r => r.id === q.f)).slice(0, 200).map(q => ({ f: q.f, m: Object.hasOwn(MUTACJE, q.m) ? q.m : null, o: q.o === true }));
   { let wolne = s.poz - 1 + s.perkiX + pktWyp(s); for (const k in TALENTY) { const n = Math.min(wolne, C(d.tal?.[k], 0, talMax(s), 0)); if (n) { s.tal[k] = n; wolne -= n; } } }
@@ -51,7 +51,7 @@ function oczysc(d) {
   if (d.danie && Object.hasOwn(DANIA, d.danie.id)) { const n = L(d.danie.t, 0, DANIA[d.danie.id].czas * 2.5, 0); if (n) s.danie = { id: d.danie.id, t: n }; } s.dania = C(d.dania, 0, 1e9, 0); s.fala = C(d.fala, 0, 999, 0);
   for (const k in SPRZET_NUR) s.nur[k] = C(d.nur?.[k], 0, NUR_MAX, 0); s.nur.rekord = L(d.nur?.rekord, 0, 1e12, 0); s.nur.ile = C(d.nur?.ile, 0, 1e9, 0);
   if (Array.isArray(d.relikty)) s.relikty = RELIKTY.map((q, i) => i).filter(i => d.relikty.includes(i)); s.med = PUCHARY.map((q, i) => C(d.med?.[i], 0, 1e6, 0));
-  for (const k in MUTACJE) { const n = C(d.muty?.[k], 0, 1e9, 0) || s.siatka.filter(q => q.m === k).length; if (n) s.muty[k] = n; }
+  for (const k in MUTACJE) { const n = C(d.muty?.[k], 0, 1e9, 0) || (d.muty ? 0 : s.siatka.filter(q => q.m === k).length); if (n) s.muty[k] = n; }
   for (const o of OSIAGNIECIA) { const n = C(d.osi?.[o[0]], 0, o[2].length, 0); if (n) s.osi[o[0]] = n; }
   s.samouczek = C(d.samouczek, 0, 9, 0); s.bonus = d.bonus === true; s.dzwiek = d.dzwiek !== false; s.muzyka = d.muzyka !== false;
   return s;
@@ -176,15 +176,17 @@ const wLawicy = x => lawica && Math.abs(lawica.x - x) < 120;
 // ---------- Wielkie Łowy: bestia pojawia się na innym łowisku i trzeba do niej popłynąć ----------
 const LOWY_T = 270, mmss = v => Math.floor(Math.ceil(v) / 60) + ':' + String(Math.ceil(v) % 60).padStart(2, '0');
 let lowy = null, nastLowy = 170, ostBestia = '';
-function zacznijLowy(id, gdzie) {
+// Miejsce na łowisku wyliczone z numeru eventu: u każdego gracza wychodzi to samo
+function miejsceW(z, nr, m) { const a = z < TAJNE ? Math.max(STREFY[z].od, 1240) + 260 : STREFY[z].od + 170, b = z < TAJNE ? Math.min(STREFY[z].do, KONIEC) - 320 : STREFY[z].do - 170; for (let i = 0; i < 200; i++) { const q = Math.round(lerp(a, b, losZ(nr % 9973 + 1, i))); if (!naLadzie(q - m) && !naLadzie(q + m)) return q; } return 0; }
+function zacznijLowy(id, gdzie, nr) {
   const l = BESTIE.filter(b => b.od <= Math.max(1, S.dalej) && b.id !== ostBestia), b = id ? BESTIE.find(q => q.id === id) : l[Math.floor(Math.random() * l.length)]; if (!b) return null;
-  const tu = strefa(S.x), z = gdzie ?? losWaga(STREFY.slice(0, Math.min(TAJNE - 1, S.dalej) + 1).map((s, i) => [i, i === tu ? 0 : 1 + i]).filter(q => q[1])); let x = 0;
+  const tu = strefa(S.x), z = gdzie ?? losWaga(STREFY.slice(0, Math.min(TAJNE - 1, S.dalej) + 1).map((s, i) => [i, i === tu ? 0 : 1 + i]).filter(q => q[1])); let x = nr ? miejsceW(z, nr, 220) : 0;
   for (let i = 0; i < 80 && !x; i++) { const q = los(Math.max(STREFY[z].od, 1240) + 260, Math.min(STREFY[z].do, KONIEC) - 320); if (!naLadzie(q - 220) && !naLadzie(q + 220)) x = q; } if (!x) return null;
   lowy = { b, z, x, t: LOWY_T }; ostBestia = b.id; wstrzas(.7); if (S.dzwiek) { ton(55, 1.8, .22, 'sawtooth', 0, 38); ton(82, 1.4, .14, 'sawtooth', .5, 46); } toast('Wielkie Łowy! ' + b.n + ' pojawia się na łowisku ' + STREFY[z].n + '. Płyń tam!', 'zle'); return lowy;
 }
 function lowyKrok(dt) {
   if (lowy) { if (!R.boss && R.wl === undefined && (lowy.t -= dt) <= 0) { toast(lowy.b.n + ' wraca w głębiny.'); lowy = null; nastLowy = los(260, 400); } }
-  else if (gra && S.dalej > 0 && S.zlowione > 9 && !tur && R.st !== 'hol' && (nastLowy -= dt) <= 0) { if (!zacznijLowy()) nastLowy = 30; }
+  else if (!SIEC.nick && gra && S.dalej > 0 && S.zlowione > 9 && !tur && R.st !== 'hol' && (nastLowy -= dt) <= 0) { if (!zacznijLowy()) nastLowy = 30; }
 }
 let wladca = null, nastWl = 110, trzes = 0, komX = 0;
 const wstrzas = v => { if (!spokojnie) trzes = Math.max(trzes, v); };
@@ -197,14 +199,14 @@ function planuj() {
 function szczescie(x, ide) { const p = przyneta(); return moc().szcz + (p ? p.szcz : 0) + POGODY[pogoda].szcz + (ide ? .3 : 0) + (wLawicy(x) ? .5 : 0) + (noc() > .5 ? pas('noc') : pas('dzien')) + (pogoda === 'deszcz' || pogoda === 'burza' ? pas('sztorm') : 0) + pas('seria') * Math.min(10, passa) + bon('szcz') + (echo ? pas('echo') : 0) + SIEC.mn.szcz; }
 function losujRybe(x, szcz, u = Math.random(), max = 9) { return losWagaU(RYBY.filter(r => r.z === strefa(x) && r.r <= max && spelnia(r.w)).sort((a, b) => b.r - a.r).map(r => [r, RZADKOSCI[r.r].waga * Math.pow(1 + szcz, r.r * .55)]), u); }
 function walka() {
-  const b = R.wl === 'bestia'; if (b && !lowy) { toast('Bestia zdążyła odpłynąć.', 'zle'); zwin(); return; } const f = b ? lowy.b : WLADCY[R.wl], m = moc(); if (!b) { wladca = null; nastWl = los(150, 230); }
-  R = { st: 'hol', x: R.x, f, boss: true, faza: 1, w: 1, ciezka: false, ps: .4, dz: 3, mr: 5, lod: 0, czysto: true, pole: .5, v: 0, szer: .225 + m.kontr * .8, ryba: .5, cel: .5, zmiana: .8, tr: (b ? .52 : .5) * (1 - m.spok * .5) * (1 - tal('pogromca') * .015), trzyma: false, tik: 0, czas: 0 };
+  const b = R.wl === 'bestia'; if (b && !lowy) { toast('Bestia zdążyła odpłynąć.', 'zle'); zwin(); return; } const f = b ? lowy.b : WLADCY[R.wl], m = moc(), serw = b ? 0 : wladca?.serw; if (!b) { wladca = null; nastWl = los(150, 230); }
+  R = { serw, st: 'hol', x: R.x, f, boss: true, faza: 1, w: 1, ciezka: false, ps: .4, dz: 3, mr: 5, lod: 0, czysto: true, pole: .5, v: 0, szer: .225 + m.kontr * .8, ryba: .5, cel: .5, zmiana: .8, tr: (b ? .52 : .5) * (1 - m.spok * .5) * (1 - tal('pogromca') * .015), trzyma: false, tik: 0, czas: 0 };
   dz('branie'); wstrzas(1); bryzg(R.x, 0, 40, '#e9fbf6', 1.6); toast((b ? 'Wielkie Łowy: ' : 'Władca łowiska: ') + f.n + '!', 'zle');
 }
 function pokonaj() {
   const f = R.f, b = !!f.bestia, z = b ? lowy.z : f.z, baza = STREFY[z].baza * (1 + tal('pogromca') * .1), pierwszy = b ? !S.bestie[f.id] : !S.wladcy[z];
   const premia = pierwszy ? Math.round(baza * (b ? 150 : 90)) : 0, v = Math.round(baza * (b ? 140 : 60)); S.kasa += premia;
-  if (b) { S.bestie[f.id] = (S.bestie[f.id] || 0) + 1; if (lowy.serw) S.prez.push(-lowy.serw); lowy = null; nastLowy = los(260, 400); if (pierwszy) dajWedke(f.wedka); } else S.wladcy[z] = (S.wladcy[z] || 0) + 1;
+  if (b) { S.bestie[f.id] = (S.bestie[f.id] || 0) + 1; if (lowy.serw) S.prez.push(-lowy.serw); lowy = null; nastLowy = los(260, 400); if (pierwszy) dajWedke(f.wedka); } else { S.wladcy[z] = (S.wladcy[z] || 0) + 1; if (R.serw) S.prez.push(-R.serw); }
   punktyTur(150); passa++; dodajXp((b ? 900 : 500) * (1 + z * .5));
   if (!b && !S.kompani.includes('iskra')) { S.kompani.push('iskra'); toast('Nowy kompan: ' + KOMPANI.iskra.n + '!', 'dobrze'); S.kompan = S.kompan || 'iskra'; } if (Object.keys(S.wladcy).length >= 9 && !S.kompani.includes('smoczek')) { S.kompani.push('smoczek'); toast('Nowy kompan: ' + KOMPANI.smoczek.n + '!', 'dobrze'); }
   // Zdobycz od razu trafia do siatki; „Wypuść” zamienia ją na monety
@@ -261,10 +263,10 @@ function perly(dt) {
   R.blyskP = Math.max(0, (R.blyskP || 0) - dt);
 }
 // ---------- pokazy: pasywy z efektami ----------
-let efekty = [], napisy = [];
+let efekty = [], napisy = [], nrEf = Date.now() % 1e9; const mojeEf = []; // mojeEf: pokazy z ostatnich sekund, lecą do innych graczy
 function odpal(id, v) {
   const q = POKAZY[id], T = typeof q.T === 'function' ? q.T(v) : q.T, e = { id, v, t: 0, T, s: Math.random(), los: Math.floor(Math.random() * 4), x: R.x || S.x };
-  efekty.push(e); if (efekty.length > 8) efekty.shift(); (R.traf ||= []).push({ e, i: 0, t: 0 });
+  efekty.push(e); if (efekty.length > 8) efekty.shift(); if (SIEC.nick) { mojeEf.push([++nrEf, id, e.los, performance.now()]); if (mojeEf.length > 6) mojeEf.shift(); } (R.traf ||= []).push({ e, i: 0, t: 0 });
   if (q.tx) { napisy = napisy.filter(n => n.t < .5).slice(-1); napisy.push({ s: q.tx, k: q.k, t: 0, x: e.x }); }
   if (q.wstrzas) wstrzas(q.wstrzas); if (q.nuty && S.dzwiek) q.nuty.forEach((f, i) => ton(f, .3, .06, 'triangle', i * .07));
 }
@@ -294,6 +296,17 @@ function pokazy(dt) {
   R.przysp = Math.max(1, 1 + R.szal / 2, ...(R.tur || []).map(q => q.m)) * (1 + pas('disco') * Math.floor(R.disco || 0) / 100);
 }
 const holX = () => 1 + (pas('turbo') + tal('szybkie') * 6) / 100 + ((RUNY[S.runy[S.wedka]] || {}).hol || 0) + ef('hol');
+// Pokazy innych graczy: tylko obraz, bez dźwięku i trzęsienia, u najwyżej 6 najbliższych naraz
+function rysujEfektyInnych() {
+  if (S.ukryj || !S.efInni) return; const teraz = performance.now(), l = [...SIEC.inni.values()].filter(q => q.hx !== null && Math.abs(q.hx - kam) < W / Z / 2 + 400 && (q.st === 'hol' || q.pok.length)).sort((a, b) => Math.abs(a.px - S.x) - Math.abs(b.px - S.x)).slice(0, 6);
+  for (const q of l) {
+    const x = q.hx, y = q.tryb === 'lodz' ? fala(q.px) - 9 : grunt(q.px, WYSPY[q.wyspa] || WYSPY[0]);
+    if (q.st === 'hol') { if (q.moc > 1.05) { c.save(); rysujSzal(c, t, x, Math.min(1, (q.moc - 1) / 1.2), false); c.restore(); }
+      for (const [id, v] of WEDKI[q.wedka].pas || []) if (STALE_POKAZY[id] && (id !== 'turbo' || !spokojnie)) { c.save(); STALE_POKAZY[id](c, t, v, { x, gx: q.px, gy: y, kier: q.kier, kat: -.5, poziom: q.disco || 0, perly: 0 }); c.restore(); } }
+    for (const e of q.pok) { const u = (teraz - e.od) / 1000 / e.T; if (u < 1) { c.save(); RYSUJ_POKAZ[e.id](c, u, t, { x, gx: q.px, gy: y - 24, s: e.s, los: e.los }); c.restore(); } }
+  }
+  c.globalAlpha = 1;
+}
 function ruchEfektow(dt) { for (const e of efekty) e.t += dt; efekty = efekty.filter(e => e.t < e.T); for (const n of napisy) n.t += dt; napisy = napisy.filter(n => n.t < 1.2); }
 function rysujPokazy() {
   const g = pozGracza(), h = R.st === 'hol', x = h ? R.x + (R.ryba - .5) * 90 : 0;
@@ -411,7 +424,7 @@ function zacznijWyd(id) { wyd = { id, t: WYDARZENIA[id].czas, f: 0 }; ostWyd = i
 function wydarzenia(dt) {
   if (S.danie && (S.danie.t -= dt) <= 0) { toast(DANIA[S.danie.id].n + ' przestaje działać.'); S.danie = null; }
   if (wyd) { wyd.t -= dt; wyd.f = Math.min(1, Math.min(wyd.f + dt * .7, Math.max(0, wyd.t / 2))); if (wyd.t <= 0) { wyd = null; monetyN = []; nastWyd = los(170, 280); } }
-  else if (gra && S.zlowione > 7 && (nastWyd -= dt) <= 0) { const l = Object.keys(WYDARZENIA).filter(k => k !== ostWyd); zacznijWyd(l[Math.floor(Math.random() * l.length)]); }
+  else if (!SIEC.nick && gra && S.zlowione > 7 && (nastWyd -= dt) <= 0) { const l = Object.keys(WYDARZENIA).filter(k => k !== ostWyd); zacznijWyd(l[Math.floor(Math.random() * l.length)]); }
   if (wyd && (wyd.id === 'monety' || wyd.id === 'prezenty')) {
     const paczka = wyd.id === 'prezenty'; if ((nastM -= dt) <= 0) { nastM = paczka ? 1.1 : .34; const [a, b] = S.tryb === 'lodz' ? morze(S.x) : zakres(S.wyspa), x = ogr(S.x + los(-420, 420), a, b); monetyN.push({ x, y: -430, v: paczka ? los(85, 125) : los(130, 210), o: los(0, 6), paczka, duza: !paczka && Math.random() < .1 }); }
     const g = pozGracza();
@@ -440,7 +453,7 @@ function rysujWyd() {
 const mozeFala = () => S.dalej >= TAJNE - 1 && S.kasa >= FALA_KOSZT(S.fala);
 function nowaFala() {
   if (!mozeFala() || tur) return; const s = S, n = nowy(), zost = s.wedki.filter(i => !WEDKI[i].cena);
-  for (const k of ['xp', 'poz', 'atlas', 'fab', 'muty', 'osi', 'wyp', 'wladcy', 'kompani', 'kompan', 'akwM', 'dzien', 'seriaD', 'tal', 'stroje', 'stroj', 'relikty', 'bestie', 'med', 'nur', 'dania', 'zlowione', 'zarobek', 'dzwiek', 'muzyka', 'prez', 'perkiX', 'nast', 'mapy', 'ukryj']) n[k] = s[k];
+  for (const k of ['xp', 'poz', 'atlas', 'fab', 'muty', 'osi', 'wyp', 'wladcy', 'kompani', 'kompan', 'akwM', 'dzien', 'seriaD', 'tal', 'stroje', 'stroj', 'relikty', 'bestie', 'med', 'nur', 'dania', 'zlowione', 'zarobek', 'dzwiek', 'muzyka', 'prez', 'perkiX', 'nast', 'mapy', 'ukryj', 'efInni', 'bezHandlu']) n[k] = s[k];
   n.fala = s.fala + 1; n.kasa = 1000 * n.fala; n.bonus = true; n.samouczek = 4; n.akwT = Date.now(); n.lodzie = s.lodzie.filter(i => !i || LODZIE[i].lim); n.przynety = { robak: 20 };
   n.siatka = [...s.siatka.filter(q => q.z), ...s.akw].filter(q => RYBA[q.f].r > 4).map(q => ({ ...q, v: Math.min(q.v, 5000), z: true }));
   const w = FALA_WEDKI[n.fala]; n.wedki = [...new Set([0, ...zost, ...(w ? [w] : [])])]; n.wedka = w || [...n.wedki].sort((a, b) => WEDKI[b].szcz - WEDKI[a].szcz)[0];
@@ -561,7 +574,27 @@ function koniecTur() {
 const tabela = () => [{ n: 'Ty', pkt: tur.pkt, ja: true }, ...tur.r].sort((a, b) => b.pkt - a.pkt || (b.ja ? 1 : 0));
 
 // ---------- ruch i interakcje ----------
+// ---------- pasażer w łodzi innego gracza ----------
+let gosc = 0; // numer kapitana, z którym płynę
+const MIEJSCA = [-36, 34, -66];
+const zaloga = id => { const l = [...SIEC.inni.values()].filter(q => q.pas === id).map(q => q.id); if (gosc === id) l.push(SIEC.ja); return l.sort((a, b) => a - b); };
+const miejsceNr = (id, kto) => MIEJSCA[Math.max(0, zaloga(id).indexOf(kto))] ?? MIEJSCA[2];
+function lodzObok() {
+  if (S.ukryj || gosc || R.st !== 'spokoj') return null; let b = null;
+  for (const q of SIEC.inni.values()) if (q.tryb === 'lodz' && !q.pas && q.st !== 'nurek' && Math.abs(q.px - S.x) < 150 && zaloga(q.id).length < MIEJSCA.length && (strefa(q.px) < TAJNE || otwarte(strefa(q.px))) && (!b || Math.abs(q.px - S.x) < Math.abs(b.px - S.x))) b = q;
+  return b;
+}
 function bliskie() {
+  if (gosc) return { t: 'wyjdz', e: 'Wyjdź do swojej łodzi' }; const b = bliskieSwoje(), q = lodzObok();
+  return q && (!b || b.t === 'nurkuj' || (b.t === 'wsiadz' && Math.abs(q.px - S.x) < Math.abs(S.lodzX - S.x))) ? { t: 'dosiadz', id: q.id, e: 'Wsiądź do: ' + q.nick } : b;
+}
+// Trzyma pasażera przy kapitanie; gdy kapitan zniknie albo wyjdzie na ląd, wraca własna łódź
+function zKapitanem(d) {
+  const k = SIEC.inni.get(gosc); if (S.tryb === 'lad') { gosc = 0; return; }
+  if (!k || k.tryb !== 'lodz' || k.pas || S.ukryj || (strefa(k.px) >= TAJNE && !otwarte(strefa(k.px)))) { gosc = 0; vx = 0; S.x = S.lodzX = ogr(S.x, ...morze(S.x)); toast('Wracasz do swojej łodzi.'); return; }
+  vx = 0; S.x = S.lodzX = k.px + miejsceNr(gosc, SIEC.ja); if (d) S.kier = d; if (R.st === 'czeka' && Math.abs(R.x - S.x) > 480) { zwin(); toast('Łódź odpłynęła za daleko od spławika.'); }
+}
+function bliskieSwoje() {
   if (R.st !== 'spokoj') return null;
   if (S.tryb === 'lodz') { for (let i = 0; i < WYSPY.length; i++) for (const p of konce(i)) if (Math.abs(S.x - p) < 85) return { t: 'wysiadz', i, p, e: 'Wysiądź: ' + WYSPY[i].n }; return !tur && !przerwaN && S.zlowione > 4 && Math.abs(vx) < 120 && !naLadzie(S.x) ? { t: 'nurkuj', e: 'Nurkuj po skarby' } : null; }
   const s = WYSPY[S.wyspa].st.find(q => Math.abs(q[1] - S.x) < 62); if (s) return { t: 'stacja', s: s[0], e: STACJE[s[0]].e };
@@ -571,13 +604,16 @@ function uzyj() {
   if (R.st === 'nurek') { zryw(); return; }
   if (!gra || panel) return; const b = bliskie(); if (!b) return; dz('klik');
   if (b.t === 'nurkuj') zanurz();
+  else if (b.t === 'dosiadz') { gosc = b.id; S.tryb = 'lodz'; vx = 0; const k = SIEC.inni.get(b.id); if (k) S.x = S.lodzX = k.px; bryzg(S.x, 0, 8); toast('Płyniesz z: ' + (k ? k.nick : '') + '. Możesz łowić!', 'dobrze'); }
+  else if (b.t === 'wyjdz') { gosc = 0; vx = 0; S.x = S.lodzX = ogr(S.x, ...morze(S.x)); bryzg(S.x, 0, 8); }
   else if (b.t === 'wsiadz') { S.tryb = 'lodz'; S.x = S.lodzX; vx = 0; bryzg(S.x, 0, 8); if (S.samouczek === 3) S.samouczek = 4; }
   else if (b.t === 'wysiadz') { S.tryb = 'lad'; S.wyspa = b.i; S.lodzX = b.p; const [q, w] = zakres(b.i); S.x = Math.abs(b.p - q) < Math.abs(b.p - w) ? q + 12 : w - 12; vx = 0; zapisz(); }
   else otworz(b.s === 'mistrz' ? 'wyprawy' : b.s);
 }
 function ruch(dt) {
   const d = (klaw.p ? 1 : 0) - (klaw.l ? 1 : 0), moze = R.st === 'spokoj' && !panel && gra;
-  if (S.tryb === 'lad') { vx = moze ? d * 200 : 0; if (vx) S.kier = d; const [a, b] = zakres(S.wyspa); S.x = ogr(S.x + vx * dt, a, b); }
+  if (gosc) zKapitanem(moze ? d : 0);
+  else if (S.tryb === 'lad') { vx = moze ? d * 200 : 0; if (vx) S.kier = d; const [a, b] = zakres(S.wyspa); S.x = ogr(S.x + vx * dt, a, b); }
   else { const m = LODZIE[S.lodz].v * (1 + tal('zeglarz') * .08); vx += ((moze ? d * m : 0) - vx) * Math.min(1, dt * 1.7); if (moze && d) S.kier = d; S.x = ogr(S.x + vx * dt, ...morze(S.x)); S.lodzX = S.x; if (Math.abs(vx) > 80 && Math.random() < dt * 24) bryzg(S.x - Math.sign(vx) * 66, 2, LODZIE[S.lodz].fx ? 3 : 1, barwa(LODZIE[S.lodz].fx || '#e9fbf6'), .6); }
   const s = strefa(S.x); if (s !== ostStrefa) { if (ostStrefa >= 0) toast('Wpływasz na łowisko: ' + STREFY[s].n); ostStrefa = s; if (s > S.dalej && s < TAJNE) { S.dalej = s; const q = krokFab(); if (q && q.t === 'plyn' && s >= q.z) toast('Rozdział gotowy. Zajrzyj do Zleceń!', 'dobrze'); zapisz(); } }
 }
@@ -585,12 +621,12 @@ function swiatCzastek(dt) { for (let i = czastki.length; i--;) { const p = czast
 function swiat(dt) {
   S.czas = (S.czas + dt / 20) % 24;
   const stala = STREFY[strefa(S.x)].pog; if (stala) { pogoda = stala; nastPog = 1; }
-  else if ((nastPog -= dt) <= 0) { pogoda = losWaga(Object.entries(POGODY).filter(e => e[0] !== pogoda).map(e => [e[0], e[1].waga])); nastPog = los(80, 160); toast('Zmiana pogody: ' + POGODY[pogoda].n.toLowerCase() + '.'); }
+  else if (!SIEC.nick && (nastPog -= dt) <= 0) { pogoda = losWaga(Object.entries(POGODY).filter(e => e[0] !== pogoda).map(e => [e[0], e[1].waga])); nastPog = los(80, 160); toast('Zmiana pogody: ' + POGODY[pogoda].n.toLowerCase() + '.'); }
   mgla += ((pogoda === 'mgla' ? .55 : strefa(kam) === 2 ? .2 : 0) - mgla) * dt * .5; ciemno += ((lowy && strefa(kam) === lowy.z ? .5 : pogoda === 'burza' ? .4 : pogoda === 'deszcz' ? .22 : pogoda === 'chmury' ? .1 : 0) - ciemno) * dt * .5;
   if (pogoda === 'burza' && Math.random() < dt * .09) { blysk = spokojnie ? 0 : 1; if (S.dzwiek) ton(70, 1.6, .16, 'sawtooth', .3, 28); } blysk = Math.max(0, blysk - dt * 3);
   if (lawica) { if ((lawica.t -= dt) <= 0) lawica = null; } else if ((nastLaw -= dt) <= 0) { nastLaw = los(50, 100); for (let i = 0; i < 12; i++) { const x = S.x + los(-900, 900); if (x > morze(S.x)[0] + 110 && x < morze(S.x)[1] - 100 && !naLadzie(x - 130) && !naLadzie(x + 130) && strefa(x) === strefa(S.x)) { lawica = { x, t: 75 }; toast('W pobliżu kotłuje się ławica!', 'dobrze'); break; } } }
   trzes = Math.max(0, trzes - dt * 2.2); { const c2 = S.x - S.kier * (S.tryb === 'lodz' ? 30 : 46); komX += (c2 - komX) * Math.min(1, dt * (S.tryb === 'lodz' ? 30 : 5)); if (Math.abs(c2 - komX) > 500) komX = c2; }
-  lowyKrok(dt); if (gra && S.zlowione > 4) { if (wladca) { if (R.wl === undefined && (wladca.t -= dt) <= 0) { wladca = null; nastWl = los(120, 200); toast('Władca łowiska odpłynął.'); } } else if (R.st !== 'hol' && (nastWl -= dt) <= 0) { nastWl = 12; for (let i = 0; i < 14; i++) { const x = S.x + los(-800, 800), [a, b] = morze(S.x); if (x > a + 150 && x < b - 100 && !naLadzie(x - 160) && !naLadzie(x + 160) && strefa(x) === strefa(S.x)) { wladca = { x, z: strefa(x), t: 100 }; wstrzas(.6); if (S.dzwiek) ton(58, 1.4, .2, 'sawtooth', 0, 40); toast('Wielki cień w pobliżu! Zarzuć wędkę obok niego.', 'zle'); break; } } } }
+  lowyKrok(dt); if (SIEC.nick) { if (wladca) wladca.t -= dt; } else if (gra && S.zlowione > 4) { if (wladca) { if (R.wl === undefined && (wladca.t -= dt) <= 0) { wladca = null; nastWl = los(120, 200); toast('Władca łowiska odpłynął.'); } } else if (R.st !== 'hol' && (nastWl -= dt) <= 0) { nastWl = 12; for (let i = 0; i < 14; i++) { const x = S.x + los(-800, 800), [a, b] = morze(S.x); if (x > a + 150 && x < b - 100 && !naLadzie(x - 160) && !naLadzie(x + 160) && strefa(x) === strefa(S.x)) { wladca = { x, z: strefa(x), t: 100 }; wstrzas(.6); if (S.dzwiek) ton(58, 1.4, .2, 'sawtooth', 0, 40); toast('Wielki cień w pobliżu! Zarzuć wędkę obok niego.', 'zle'); break; } } } }
   if (butelka) { if ((butelka.t -= dt) <= 0) butelka = null; else if ((S.tryb === 'lodz' && Math.abs(S.x - butelka.x) < 60) || (R.st === 'czeka' && Math.abs(R.x - butelka.x) < 28)) { const v = Math.round(STREFY[strefa(butelka.x)].baza * los(2, 5)); S.kasa += v; zap('butelka', v, strefa(butelka.x)); toast('Butelka z monetami: ' + kasa(v) + '!', 'dobrze'); dz('kasa'); bryzg(butelka.x, 0, 10, '#ffc83d'); butelka = null; } }
   else if ((nastBut -= dt) <= 0) { nastBut = los(50, 110); const x = S.x + los(300, 900) * (Math.random() < .5 ? -1 : 1); if (x > morze(S.x)[0] + 60 && x < morze(S.x)[1] - 100 && !naLadzie(x)) butelka = { x, t: 90 }; }
   swiatCzastek(dt);
@@ -664,7 +700,7 @@ function rysuj() {
   if (R.boss && R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 110, 130 - R.ps * 50, R.f.bestia ? 380 : 230, t * 1.6, { lustro: R.cel < R.ryba }); else if (R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 90, 74 - R.ps * 48, 72, t * 1.8, { cien: '#06161c', lustro: R.cel < R.ryba });
   if (SIEC.inni.size && !S.ukryj) rysujInnych(L, P);
   // łódź i wydra
-  const ly = fala(S.lodzX); if (S.tryb === 'lodz' || (S.lodzX > L - 100 && S.lodzX < P + 100)) { rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, false); if (S.tryb === 'lodz') wydra(); rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, true);
+  const ly = fala(S.lodzX); if (!gosc && (S.tryb === 'lodz' || (S.lodzX > L - 100 && S.lodzX < P + 100))) { rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, false); if (S.tryb === 'lodz') { wydra(); if (!S.ukryj) rysujPasazerow(SIEC.ja, ly - 9); } rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, true);
     c.save(); c.beginPath(); c.rect(L, 15, P - L, 90); c.clip(); c.globalAlpha = .2; c.translate(Math.sin(t * 2) * 2, 26); c.scale(1, -.6); rysujLodz(c, S.lodz, S.lodzX, -ly, S.kier, t, false); if (S.tryb === 'lodz') rysujWydre(c, S.x, -ly - 9, S.kier, t, false, katWedki()); rysujLodz(c, S.lodz, S.lodzX, -ly, S.kier, t, true); c.restore(); }
   if (S.tryb === 'lad') wydra(); if (SIEC.dymki.size) { const g = pozGracza(); dymek(0, g.x, g.y - 104, performance.now()); }
   if (butelka) { c.save(); c.translate(butelka.x, fala(butelka.x)); c.rotate(.5 + Math.sin(t * 2) * .2); prost(c, -6, -14, 12, 22, 5, '#7fd3a0'); prost(c, -3, -23, 6, 10, 2, '#7fd3a0'); prost(c, -3, -27, 6, 6, 2, '#a4683a'); prost(c, -3, -9, 6, 12, 1, '#fff1d2'); c.restore(); }
@@ -677,8 +713,8 @@ function rysuj() {
   // powierzchnia
   c.globalAlpha = .55; c.fillStyle = wg; c.beginPath(); c.moveTo(L, 16); for (let x = Math.floor(L / 12) * 12; x <= P + 12; x += 12) c.lineTo(x, fala(x)); c.lineTo(P + 12, 16); c.fill();
   c.globalAlpha = .85; c.strokeStyle = mieszaj('#f2fffb', wg, n * .5); c.lineWidth = 2.4; c.beginPath(); for (let x = Math.floor(L / 12) * 12; x <= P + 12; x += 12) c.lineTo(x, fala(x)); c.stroke(); c.globalAlpha = 1;
-  for (const p of czastki) { c.globalAlpha = Math.min(1, p.z * 2.5); owal(c, p.x, p.y, p.r, p.r, p.k); } c.globalAlpha = 1; rysujPokazy(); c.restore();
-  if (lowy && strefa(S.x) === lowy.z && !(R.boss && R.f.bestia)) { const d = lowy.x - kam, k = Math.sign(d); if (Math.abs(d) > w2 - 60) { const x = w2 + k * (w2 - 58) + Math.sin(t * 6) * 6, y = sy - 150; owal(c, x, y, 36, 36, '#ff4f3f'); wielokat(c, [[x + k * 21, y], [x - k * 11, y - 18], [x - k * 11, y + 18]], '#fff'); c.textAlign = 'center'; c.font = '800 18px "Baloo 2","Arial Black",sans-serif'; c.fillStyle = '#fff'; c.fillText(lowy.b.n, ogr(x, 80, szer - 80), y + 58); } }
+  for (const p of czastki) { c.globalAlpha = Math.min(1, p.z * 2.5); owal(c, p.x, p.y, p.r, p.r, p.k); } c.globalAlpha = 1; if (SIEC.inni.size) rysujEfektyInnych(); rysujPokazy(); c.restore();
+  for (const [X, co] of [lowy && strefa(S.x) === lowy.z && !(R.boss && R.f.bestia) && [lowy.x, lowy.b.n], wladca && wladca.serw && !R.boss && strefa(S.x) === wladca.z && [wladca.x, 'Władca']].filter(Boolean)) { const d = X - kam, k = Math.sign(d); if (Math.abs(d) > w2 - 60) { const x = w2 + k * (w2 - 58) + Math.sin(t * 6) * 6, y = sy - 150; owal(c, x, y, 36, 36, '#ff4f3f'); wielokat(c, [[x + k * 21, y], [x - k * 11, y - 18], [x - k * 11, y + 18]], '#fff'); c.textAlign = 'center'; c.font = '800 18px "Baloo 2","Arial Black",sans-serif'; c.fillStyle = '#fff'; c.fillText(co, ogr(x, 80, szer - 80), y + 58); } }
   // bąbelki i wodorosty na pierwszym planie (winietę rysuje CSS)
   for (let i = 0; i < 16; i++) { const u = (t * (.06 + i % 4 * .02) + i * .137) % 1, x = ((i * 191 - kam) % szer + szer) % szer + Math.sin(t + i) * 6; c.globalAlpha = .3 * Math.sin(u * 3.14); c.strokeStyle = '#fff'; c.lineWidth = 1.2; c.beginPath(); c.arc(x, wys - u * (wys - sy - 20), 2 + i % 4, 0, 7); c.stroke(); }
   c.globalAlpha = .55; c.strokeStyle = mieszaj(wd, '#02070f', .45); c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = ((i * 217 - kam * 1.35) % (szer + 160) + szer + 160) % (szer + 160) - 80, h = 60 + (i * 41) % 70, q = Math.sin(t * .9 + i) * 12; c.lineWidth = 13 - i % 3 * 3; c.beginPath(); c.moveTo(x, wys + 12); c.quadraticCurveTo(x - q, wys - h * .5, x + q, wys - h); c.stroke(); } c.globalAlpha = 1;
@@ -694,21 +730,29 @@ function rysuj() {
   if (R.st === 'laduj') { const x = w2 + S.x - kam - 45, y = sy + pozGracza().y - 116; prost(c, x - 4, y - 4, 98, 20, 10, '#10333a'); prost(c, x, y, 90, 12, 6, '#fff1d2'); prost(c, x + 82, y, 8, 12, 3, '#ffc83d'); prost(c, x, y, Math.max(8, 90 * R.sila), 12, 6, R.sila > .92 ? '#ffc83d' : '#ff6a4d'); }
   c.setTransform(D, 0, 0, D, 0, 0); if (R.st === 'hol') wskaznik();
 }
-function wydra() { const p = pozGracza(); if (S.kompan) { const l = S.tryb === 'lodz', x = l ? S.x - S.kier * 30 : ogr(komX, ...zakres(S.wyspa)); rysujKompana(c, S.kompan, x, l ? p.y : grunt(x), S.kier, t, !l && Math.abs(vx) > 5); } rysujWydre(c, p.x, p.y, S.kier, t, S.tryb === 'lad' && Math.abs(vx) > 5, katWedki()); }
+function wydra() { const p = pozGracza(); if (S.kompan && !gosc) { const l = S.tryb === 'lodz', x = l ? S.x - S.kier * 30 : ogr(komX, ...zakres(S.wyspa)); rysujKompana(c, S.kompan, x, l ? p.y : grunt(x), S.kier, t, !l && Math.abs(vx) > 5); } rysujWydre(c, p.x, p.y, S.kier, t, S.tryb === 'lad' && Math.abs(vx) > 5, katWedki()); }
 // Inni gracze: łódź, kompan, wydra w swoim stroju, żyłka, nick i dymek czatu
 function rysujInnych(L, P) {
   const teraz = performance.now(), l = [...SIEC.inni.values()].filter(q => q.px > L - 160 && q.px < P + 160).sort((a, b) => Math.abs(b.px - S.x) - Math.abs(a.px - S.x)).slice(-30);
   for (const q of l) {
-    const lodz = q.tryb === 'lodz', wys = WYSPY[q.wyspa] || WYSPY[0], x = q.px, y = lodz ? fala(x) - 9 : grunt(x, wys), idzie = Math.abs(q.x - x) > 4, nurek = q.st === 'nurek', lowi = q.hx !== null && ['czeka', 'branie', 'hol'].includes(q.st), stroj = WYGLAD.id;
+    if (q.pas && (q.pas === SIEC.ja || SIEC.inni.has(q.pas))) continue; // siedzi w łodzi kapitana
+    const lodz = q.tryb === 'lodz', wys = WYSPY[q.wyspa] || WYSPY[0], x = q.px, y = lodz ? fala(x) - 9 : grunt(x, wys), idzie = q.idzie, nurek = q.st === 'nurek';
     c.globalAlpha = 1; if (lodz) rysujLodz(c, q.lodz, x, y + 9, q.kier, t, false);
     if (q.kompan) rysujKompana(c, q.kompan, x - q.kier * (lodz ? 30 : 46), y, q.kier, t, !lodz && idzie);
-    if (!nurek) { const w = { kat: lowi ? -.5 : -.95, ugiecie: q.st === 'hol' ? 24 + Math.sin(t * 22) * 4 : 6, i: q.wedka }; WYGLAD.id = q.stroj; rysujWydre(c, x, y, q.kier, t, !lodz && idzie, w); WYGLAD.id = stroj;
-      if (lowi) { const C = Math.cos(w.kat), s = Math.sin(w.kat), a = x + q.kier * (9 + C * 66 - s * w.ugiecie), b = y - 24 + s * 66 + C * w.ugiecie, h = fala(q.hx); c.strokeStyle = '#ffffffaa'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo((a + q.hx) / 2, (b + h) / 2 + 12, q.hx, h - 8); c.stroke(); owal(c, q.hx, h, 5.5, 5.5, '#ff4f32'); } }
+    if (!nurek) osoba(q, x, y, !lodz && idzie); if (lodz) rysujPasazerow(q.id, y);
     if (lodz) rysujLodz(c, q.lodz, x, y + 9, q.kier, t, true);
-    c.textAlign = 'center'; c.font = '800 14px Nunito,"Trebuchet MS",sans-serif'; const n = q.nick + (nurek ? ' nurkuje' : ''), sz = c.measureText(n).width + 14; prost(c, x - sz / 2, y - 116, sz, 20, 7, '#0a2f36cc'); c.fillStyle = '#fff'; c.fillText(n, x, y - 101);
-    dymek(q.id, x, y - 126, teraz);
+    podpis(q, x, y, teraz);
   }
   c.globalAlpha = 1;
+}
+function rysujPasazerow(id, y) { for (const q of SIEC.inni.values()) if (q.pas === id) { osoba(q, q.px, y, false); podpis(q, q.px, y - 24, performance.now()); } if (gosc === id) wydra(); }
+function osoba(q, x, y, idzie) { const lowi = q.hx !== null && !q.idzie && ['czeka', 'branie', 'hol'].includes(q.st), stroj = WYGLAD.id; c.globalAlpha = 1;
+  { const w = { kat: lowi ? -.5 : -.95, ugiecie: q.st === 'hol' ? 24 + Math.sin(t * 22) * 4 : 6, i: q.wedka }; WYGLAD.id = q.stroj; rysujWydre(c, x, y, q.kier, t, idzie, w); WYGLAD.id = stroj;
+      if (lowi) { const C = Math.cos(w.kat), s = Math.sin(w.kat), a = x + q.kier * (9 + C * 66 - s * w.ugiecie), b = y - 24 + s * 66 + C * w.ugiecie, h = fala(q.hx); c.strokeStyle = '#ffffffaa'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo((a + q.hx) / 2, (b + h) / 2 + 12, q.hx, h - 8); c.stroke(); owal(c, q.hx, h, 5.5, 5.5, '#ff4f32'); } }
+}
+function podpis(q, x, y, teraz) { const nurek = q.st === 'nurek'; c.globalAlpha = 1;
+    c.textAlign = 'center'; c.font = '800 14px Nunito,"Trebuchet MS",sans-serif'; const n = q.nick + (nurek ? ' nurkuje' : ''), sz = c.measureText(n).width + 14; prost(c, x - sz / 2, y - 116, sz, 20, 7, '#0a2f36cc'); c.fillStyle = '#fff'; c.fillText(n, x, y - 101);
+    dymek(q.id, x, y - 126, teraz);
 }
 function dymek(id, x, y, teraz) {
   const d = SIEC.dymki.get(id); if (!d) return; if (teraz > d.do) { SIEC.dymki.delete(id); return; }
@@ -803,7 +847,26 @@ const pasekStat = (n, v, m, ile = '') => `<span>${n}${ile}</span><u><s style="wi
 const guzik = (a, v, tx, dis = false, kl = '') => `<button data-a="${a}" data-v="${v}" class="${kl}" ${dis ? 'disabled' : ''}>${tx}</button>`;
 const nazwaW = i => WEDKI[i].n + (ulep(i) ? ' +' + ulep(i) : '');
 const etykieta = r => `<span class="rz" style="background:${RZADKOSCI[r].k}">${RZADKOSCI[r].n}</span>`;
-const statWedki = w => `<div class="stat">${pasekStat('Szczęście', w.szcz, 6, ' ' + szczN(w.szcz))}${pasekStat('Tempo', w.tempo - .9, 2.1)}${pasekStat('Kontrola', w.kontr + .02, .18)}${pasekStat('Spokój', w.spok, .65)}</div>${opisPas(w)}<small>Udźwig: ${w.kg > 90000 ? 'bez limitu' : waga(w.kg)}</small>`;
+const xN = v => '×' + (Math.round(v * 100) / 100).toLocaleString('pl-PL'), prN = v => (Math.round(v * 10) / 10).toLocaleString('pl-PL') + '%', poleN = k => prN((.225 + k * .8) * 100);
+// Wszystkie statystyki naraz: ile masz teraz i z czego to się bierze
+function statystyki() {
+  const m = moc(), p = przyneta(), w = WEDKI[S.wedka], r = RUNY[S.runy[S.wedka]] || {}, u = ulep(S.wedka), po = POGODY[pogoda], mn = SIEC.mn, sz = szczescie(S.x, false), pl = v => (v >= 0 ? '+' : '') + prN(v * 100);
+  const z = (...l) => l.filter(q => q[1]).map(q => q[0] + ' ' + q[1]).join(', '), x = v => Math.abs(v - 1) > .001 && xN(v), d = v => Math.abs(v) > .0001 && pl(v);
+  const l = [
+    ['Szczęście', szczN(sz), 'rzadsze ryby', z(['wędka', szczN(w.szcz + u * (.05 + w.szcz * .025) + (r.szcz || 0))], ['perk', tal('fart') && '+' + tal('fart') * 12], ['poziom', S.poz > 1 && '+' + (S.poz - 1)], ['przynęta', p && szczN(p.szcz)], ['danie i wydarzenie', ef('szcz') && szczN(ef('szcz'))], ['fala', S.fala && '+' + S.fala * 30], ['pogoda', po.szcz && szczN(po.szcz)], ['event', mn.szcz && szczN(mn.szcz)])],
+    ['Tempo brań', xN(m.tempo * (p ? p.tempo : .85) * po.tempo * (bon('tempo') || 1) * mn.tempo), 'krócej czekasz na branie', z(['wędka', xN(w.tempo)], ['runa', x(r.tempo || 1)], [p ? 'przynęta' : 'goły haczyk', x(p ? p.tempo : .85)], ['pogoda', x(po.tempo)], ['łowisko', x(bon('tempo') || 1)], ['danie i wydarzenie', d(ef('tempo'))], ['event', x(mn.tempo)])],
+    ['Szybkość holu', xN(holX()), 'szybciej wyciągasz rybę', z(['Turbo', d(pas('turbo') / 100)], ['perk', d(tal('szybkie') * .06)], ['runa', d(r.hol || 0)], ['danie i wydarzenie', d(ef('hol'))])],
+    ['Kontrola', poleN(m.kontr), 'szerokość pola w holu', z(['wędka', poleN(w.kontr)], ['ulepszenie', d(u * .0016)], ['runa', d((r.kontr || 0) * .8)], ['perk', d(tal('chwyt') * .0048)], ['danie i wydarzenie', d(ef('kontr') * .8)])],
+    ['Spokój', prN((m.spok + bon('spok')) * 100), 'ryba mniej się rzuca', z(['wędka', prN(w.spok * 100)], ['ulepszenie', d(u * .01)], ['runa', d(r.spok || 0)], ['perk', d(tal('spokoj') * .025)], ['łowisko', d(bon('spok'))], ['danie i wydarzenie', d(ef('spok'))])],
+    ['Udźwig', m.kg > 90000 ? 'bez limitu' : waga(m.kg), 'cięższa ryba walczy mocniej', z(['wędka', w.kg > 90000 ? 'bez limitu' : waga(w.kg)], ['ulepszenie', d(u * .15)], ['runa', x(r.kg || 1)], ['perk', d(tal('krzepa') * .15)])],
+    ['Ceny ryb', xN(m.cena * mn.cena), 'więcej monet za rybę', z(['runa', x(r.cena || 1)], ['pasyw', d(pas('cena') / 100)], ['perk', d(tal('handel') * .04)], ['relikty', d(S.relikty.length * .03)], ['pogoda', x(po.cena || 1)], ['łowisko', x(bon('cena') || 1)], ['danie i wydarzenie', d(ef('cena'))], ['fala', d(falaB('cena'))], ['event', x(mn.cena)])],
+    ['Doświadczenie', xN(mnozXp() * (bon('xp') || 1) * mn.xp), 'szybciej rośnie poziom', z(['pasyw', d(pas('xp') / 100)], ['perk', d(tal('nauka') * .08)], ['łowisko', x(bon('xp') || 1)], ['danie i wydarzenie', d(ef('xp'))], ['fala', d(falaB('xp'))], ['event', x(mn.xp)])],
+    ['Szansa na mutację', prN(Math.min(1, .055 * (bon('mut') || 1) * m.mut * (p ? p.mut : 1) * (1 + sz * .15)) * 100), 'ryba w odmianie jest droższa', z(['podstawa', '5,5%'], ['szczęście', x(1 + sz * .15)], ['runa', x(r.mut || 1)], ['pasyw', x(pas('mut') || 1)], ['perk', d(tal('odmiana') * .08)], ['przynęta', x(p ? p.mut : 1)], ['łowisko', x(bon('mut') || 1)], ['danie i wydarzenie', d(ef('mut'))])],
+    ['Szansa na olbrzyma', prN(Math.min(1, .04 + sz * .01 + (pas('olbrzym') + tal('wielkie')) / 100 + ef('olb')) * 100), 'większa i droższa ryba', z(['podstawa', '4%'], ['szczęście', d(sz * .01)], ['pasyw', d(pas('olbrzym') / 100)], ['perk', d(tal('wielkie') / 100)], ['danie i wydarzenie', d(ef('olb'))])],
+  ];
+  return `<h3>Twoje statystyki</h3><div class="staty">${l.map(q => `<div><span>${q[0]}</span><b>${q[1]}</b><small>${q[2]}${q[3] ? '<br>' + q[3] : ''}</small></div>`).join('')}</div>`;
+}
+const statWedki = w => `<div class="stat">${pasekStat('Szczęście', w.szcz, 6, ' ' + szczN(w.szcz))}${pasekStat('Tempo', w.tempo - .9, 2.1, ' ' + xN(w.tempo))}${pasekStat('Kontrola', w.kontr + .02, .18, ' ' + poleN(w.kontr))}${pasekStat('Spokój', w.spok, .65, ' ' + prN(w.spok * 100))}</div>${opisPas(w)}<small>Udźwig: ${w.kg > 90000 ? 'bez limitu' : waga(w.kg)}</small>`;
 const wolne = () => S.siatka.filter(r => !r.z), suma = l => l.reduce((a, r) => a + r.v, 0);
 function siatka(sprzedaz) {
   const l = S.siatka.map((r, i) => [r, i]).sort((a, b) => b[0].v - a[0].v), v = wolne();
@@ -827,7 +890,7 @@ const PANELE = {
   sklep: ['Wędki i przynęty', () => `<h3>Wędki. Masz ${S.wedki.length} ze ${WEDKI.length}</h3><div class="siatka">${WEDKI.map((w, i) => [w, i]).sort((a, b) => a[0].cena - b[0].cena).map(([w, i]) => w.gdzie.includes(S.wyspa) ? `<div class="poz ${S.wedki.includes(i) ? 'mam' : ''}"><canvas width="300" height="150" data-wedka="${i}"></canvas><b>${w.n}</b><small>${w.d}</small>${statWedki(w)}<div class="dol">${S.wedki.includes(i) ? guzik('wedka', i, S.wedka === i ? 'W łapie' : 'Weź', S.wedka === i, 'cicho') : guzik('kupwedke', i, kasa(w.cena) + ' monet', S.kasa < w.cena)}</div></div>` : '').join('')}</div><h3>Przynęty</h3><div class="siatka">${Object.entries(PRZYNETY).filter(e => e[1].gdzie <= S.wyspa).map(([k, p]) => `<div class="poz"><b>${p.n}</b><small>${p.d}<br>Masz: ${S.przynety[k] || 0}</small><div class="dol">${guzik('kup1', k, '1 za ' + kasa(p.cena), S.kasa < p.cena)}${guzik('kup10', k, '10 za ' + kasa(p.cena * 10), S.kasa < p.cena * 10)}</div></div>`).join('')}</div>`],
   lodzie: ['Szkutnia', () => `<p>Codziennie dwie inne łodzie limitowane. Oferta zmienia się o północy, a łodzie wracają po kilku dniach.</p><div class="siatka">${LODZIE.map((l, i) => l.lim && !S.lodzie.includes(i) && !dzisLim().includes(i) ? '' : `<div class="poz ${S.lodzie.includes(i) ? 'mam' : ''}"><canvas width="300" height="150" data-lodz="${i}"></canvas><b>${l.n}</b>${l.lim ? '<span class="rz" style="background:#ffc83d">Limitowana</span>' : ''}<small>${l.d}</small><div class="stat">${pasekStat('Prędkość', l.v, 1700)}</div><div class="dol">${S.lodzie.includes(i) ? guzik('lodz', i, S.lodz === i ? 'Przy pomoście' : 'Wybierz', S.lodz === i, 'cicho') : guzik('kuplodz', i, kasa(l.cena) + ' monet', S.kasa < l.cena)}</div></div>`).join('')}</div>`],
   oltarz: ['Kamień run', () => { const r = RUNY[S.runy[S.wedka]]; return `<div class="wiersz"><b>${WEDKI[S.wedka].n}</b><span>${r ? 'Teraz: ' + r.n + ' (' + r.d + ')' : 'Ta wędka nie ma jeszcze runy.'}</span>${guzik('runa', 0, `Wylosuj runę za ${kasa(RUNA_CENA)}`, S.kasa < RUNA_CENA)}<small>Nowa runa zastępuje starą.</small></div><h3>Możliwe runy</h3><div class="siatka">${Object.values(RUNY).map(q => `<div class="poz"><b>${q.n}</b><small>${q.d}<br>Szansa: ${Math.round(q.waga / Object.values(RUNY).reduce((a, z) => a + z.waga, 0) * 100)}%</small></div>`).join('')}</div>`; }],
-  sprzet: ['Sprzęt', () => `<p><b>Twoje szczęście: ${szczN(szczescie(S.x, false))}</b>. Wędka z ulepszeniem i runą ${szczN(WEDKI[S.wedka].szcz + ulep(S.wedka) * (.05 + WEDKI[S.wedka].szcz * .025) + ((RUNY[S.runy[S.wedka]] || {}).szcz || 0))}, perk ${tal('fart') * 12}, poziom ${S.poz - 1}, przynęta ${szczN(przyneta() ? przyneta().szcz : 0)}, danie i wydarzenie ${szczN(ef('szcz'))}, fala ${S.fala * 30}. Reszta to pogoda, łowisko i pasywy.</p><h3>Przynęta</h3><div class="siatka"><div class="poz ${S.przyneta ? '' : 'mam'}"><b>Goły haczyk</b><small>Wolniejsze brania</small><div class="dol">${guzik('przyneta', '', S.przyneta ? 'Wybierz' : 'Na haczyku', !S.przyneta, 'cicho')}</div></div>${Object.keys(PRZYNETY).filter(k => S.przynety[k]).map(k => `<div class="poz ${S.przyneta === k ? 'mam' : ''}"><b>${PRZYNETY[k].n} (${S.przynety[k]})</b><small>${PRZYNETY[k].d}</small><div class="dol">${guzik('przyneta', k, S.przyneta === k ? 'Na haczyku' : 'Wybierz', S.przyneta === k, 'cicho')}</div></div>`).join('')}</div><h3>Wędki</h3><div class="siatka">${[...S.wedki].sort((a, b) => WEDKI[b].szcz - WEDKI[a].szcz).map(i => { const w = WEDKI[i], r = RUNY[S.runy[i]]; return `<div class="poz ${S.wedka === i ? 'mam' : ''}"><canvas width="300" height="150" data-wedka="${i}"></canvas><b>${nazwaW(i)}</b>${statWedki(w)}<small>${r ? r.n + ': ' + r.d : 'Bez runy'}</small><div class="dol">${guzik('wedka', i, S.wedka === i ? 'W łapie' : 'Weź', S.wedka === i, 'cicho')}${ulep(i) < 10 ? guzik('ulepsz', i, 'Ulepsz: ' + kasa(cenaUlep(i)), S.kasa < cenaUlep(i)) : '<small>Ulepszona do końca</small>'}</div></div>`; }).join('')}</div>`],
+  sprzet: ['Sprzęt', () => `${statystyki()}<h3>Przynęta</h3><div class="siatka"><div class="poz ${S.przyneta ? '' : 'mam'}"><b>Goły haczyk</b><small>Wolniejsze brania</small><div class="dol">${guzik('przyneta', '', S.przyneta ? 'Wybierz' : 'Na haczyku', !S.przyneta, 'cicho')}</div></div>${Object.keys(PRZYNETY).filter(k => S.przynety[k]).map(k => `<div class="poz ${S.przyneta === k ? 'mam' : ''}"><b>${PRZYNETY[k].n} (${S.przynety[k]})</b><small>${PRZYNETY[k].d}</small><div class="dol">${guzik('przyneta', k, S.przyneta === k ? 'Na haczyku' : 'Wybierz', S.przyneta === k, 'cicho')}</div></div>`).join('')}</div><h3>Wędki</h3><div class="siatka">${[...S.wedki].sort((a, b) => WEDKI[b].szcz - WEDKI[a].szcz).map(i => { const w = WEDKI[i], r = RUNY[S.runy[i]]; return `<div class="poz ${S.wedka === i ? 'mam' : ''}"><canvas width="300" height="150" data-wedka="${i}"></canvas><b>${nazwaW(i)}</b>${statWedki(w)}<small>${r ? r.n + ': ' + r.d : 'Bez runy'}</small><div class="dol">${guzik('wedka', i, S.wedka === i ? 'W łapie' : 'Weź', S.wedka === i, 'cicho')}${ulep(i) < 10 ? guzik('ulepsz', i, 'Ulepsz: ' + kasa(cenaUlep(i)), S.kasa < cenaUlep(i)) : '<small>Ulepszona do końca</small>'}</div></div>`; }).join('')}</div>`],
   kompani: ['Kompani i władcy', () => `<p>Kompan chodzi za tobą i dodaje swój pasyw do pasywów wędki.</p><div class="siatka">${Object.entries(KOMPANI).map(([k, q]) => { const m = S.kompani.includes(k); return `<div class="poz ${m ? 'mam' : ''}"><canvas width="300" height="150" data-komp="${k}"></canvas><b>${q.n}</b><small>${q.d}</small>${opisPas({ pas: [q.p] })}<div class="dol">${m ? guzik('kompan', k, S.kompan === k ? 'Odeślij' : 'Zabierz', false, 'cicho') : q.cena ? guzik('kupkompana', k, kasa(q.cena) + ' monet', S.kasa < q.cena) : ''}</div></div>`; }).join('')}</div><h3>Władcy łowisk: ${Object.keys(S.wladcy).length} z ${WLADCY.length}</h3><p>Gdy pod wodą pojawi się wielki cień, zarzuć wędkę obok niego. Walka ma trzy fazy.</p><div class="siatka">${WLADCY.map(w => { const n = S.wladcy[w.z]; return `<div class="poz ${n ? 'mam' : ''}"><canvas width="300" height="150" data-wl="${w.z}" ${n ? '' : 'data-cien="1"'}></canvas><b>${n ? w.n : 'Nieznany władca'}</b><small>${w.z >= TAJNE && !otwarte(w.z) ? 'Tajne miejsce' : STREFY[w.z].n}${n ? '<br>Pokonany: ' + n : ''}</small></div>`; }).join('')}</div><h3>Wielkie Łowy: ${Object.keys(S.bestie).length} z ${BESTIE.length}</h3><p>Co kilka minut bestia pojawia się na innym łowisku. Masz ${mmss(LOWY_T)}, żeby tam dopłynąć i ją pokonać. Za pierwszą wygraną dostajesz jej wędkę.</p><div class="siatka">${BESTIE.map(b => { const n = S.bestie[b.id]; return `<div class="poz ${n ? 'mam' : ''}"><canvas width="300" height="150" data-wl="${b.id}" ${n ? '' : 'data-cien="1"'}></canvas><b>${b.n}</b><small>${n ? b.d + '<br>Pokonany: ' + n : 'Pojawia się, gdy odkryjesz łowisko ' + STREFY[b.od].n}<br>Nagroda: ${WEDKI[b.wedka].n}</small></div>`; }).join('')}</div>`],
   akwarium: ['Akwarium', () => { const z = zysk(), nm = akwGodz(), c2 = 500 * Math.pow(4, S.akwM - 4), l = S.siatka.map((q, i) => [q, i]).sort((a, b) => b[0].v - a[0].v).slice(0, 24); return `<canvas id="akwCv" width="1100" height="380"></canvas><div class="pasek"><span>Goście płacą ${kasa(nm)} monet na godzinę, także gdy nie grasz. Kasa mieści 8 godzin.</span><div>${guzik('zbierz', 0, 'Zbierz ' + kasa(z), z < 1)}${S.akwM < 12 ? guzik('miejsce', 0, 'Nowe miejsce: ' + kasa(c2), S.kasa < c2, 'cicho') : ''}</div></div><h3>W środku: ${S.akw.length} z ${S.akwM}</h3><div class="siatka">${S.akw.map((q, i) => `<div class="poz mam"><b>${RYBA[q.f].n}</b>${etykieta(RYBA[q.f].r)}<small>${kasa(q.v * .3)} monet na godzinę</small><div class="dol">${guzik('wyjmij', i, 'Wyjmij', false, 'cicho')}</div></div>`).join('') || '<p>Pusto. Wpuść coś z siatki.</p>'}</div><h3>Z siatki</h3><div class="siatka">${l.map(([q, i]) => `<div class="poz"><canvas width="300" height="150" data-ryba="${q.f}" data-mut="${q.m || ''}"></canvas><b>${RYBA[q.f].n}</b><small>${kasa(q.v)} monet</small><div class="dol">${guzik('wpusc', i, 'Wpuść', S.akw.length >= S.akwM)}</div></div>`).join('') || '<p>Siatka jest pusta.</p>'}</div>`; }],
   atlas: ['Atlas ryb', () => `<p>Odkryte gatunki: ${Object.keys(S.atlas).length} z ${RYBY.length}. Za komplet dostaniesz wędkę ${WEDKI[8].n}.</p>` + STREFY.map((s, z) => { const l = RYBY.filter(r => r.z === z); return `<h3>${s.n}: ${l.filter(r => S.atlas[r.id]).length} z ${l.length}</h3><div class="siatka">${l.map(r => { const a = S.atlas[r.id]; return `<div class="poz"><canvas width="300" height="150" data-ryba="${r.id}" ${a ? '' : 'data-cien="1"'}></canvas><b>${a ? r.n : 'Nieznana'}</b>${etykieta(r.r)}<small>${r.w ? 'Bierze ' + WARUNKI[r.w] : 'Bierze zawsze'}${a ? `<br>Styl: ${STYLE[stylRyby(r)].n}<br>Złowione: ${a.n}, rekord ${waga(a.w)}` : ''}</small></div>`; }).join('')}</div>`; }).join('')],
@@ -837,9 +900,9 @@ const PANELE = {
     if (q.k >= w.kroki.length) return `<div class="wiersz fab"><b>${w.n}: ukończona</b>${pr}<span>${wd ? 'Masz wędkę ' + wd.n + '.' : 'Limit perków: ' + w.perk + '.'}</span></div>`;
     const k = w.kroki[q.k], n = ileWyp(w, q); return `<div class="wiersz"><b>${w.n}, krok ${q.k + 1} z ${w.kroki.length}</b><span>${w.kto}: „${k.tx}”</span><span>${opisKroku(k)}: ${kasa(n)} z ${kasa(k.cel)}</span><div class="post"><s style="width:${n / k.cel * 100}%"></s></div>${pr}<div class="pasek"><div class="nagr">${wd ? `<b>${wd.n}</b>${opisPas(wd)}` : `<b>Nagroda: perki do ${w.perk} punktów</b><small>Do tego ${w.pkt} punktów talentu od razu.</small>`}</div>${n >= k.cel ? guzik('krok', i, k.t === 'daj' ? 'Zapłać' : 'Dalej') : ''}</div></div>`; }).join('')],
   kolekcja: ['Kolekcja', () => `<h3>Osiągnięcia</h3>${OSIAGNIECIA.map(([k, n, p, f]) => { const i = S.osi[k] || 0, cel = p[Math.min(i, p.length - 1)], v = f(S); return `<div class="wiersz"><b>${n}: ${i >= p.length ? 'komplet' : v + ' z ' + cel}</b><div class="post"><s style="width:${ogr(v / cel * 100, 0, 100)}%"></s></div></div>`; }).join('')}<h3>Mutacje: ${Object.keys(S.muty).length} z ${Object.keys(MUTACJE).length}</h3><p>Komplet zwykłych mutacji daje wędkę ${WEDKI[98].n}, a 60 wędek daje ${WEDKI[99].n}.</p><div class="siatka">${Object.entries(MUTACJE).sort((a, b) => a[1].x - b[1].x).map(([k, m]) => `<div class="poz ${S.muty[k] ? 'mam' : ''}"><canvas width="300" height="150" data-ryba="karp" data-mut="${k}" ${S.muty[k] ? '' : 'data-cien="1"'}></canvas><b>${S.muty[k] ? m.n : 'Nieznana'} ×${m.x}</b><small>${m.tylko ? m.tylko : m.w ? 'Tylko ' + WARUNKI[m.w].replace('tylko ', '') : 'Zawsze możliwa'}${S.muty[k] ? '<br>Złowione: ' + S.muty[k] : ''}</small></div>`).join('')}</div>`],
-  mapa: ['Mapa', () => `<div class="tor">${STREFY.slice(0, TAJNE).map(s => `<span style="width:${(s.do - s.od) / ((KONIEC + 900) / 100)}%;background:${s.woda[0]}"></span>`).join('')}<i style="left:${ogr((S.x + 900) / ((KONIEC + 900) / 100), 0, 100)}%"></i></div>${STREFY.map((s, i) => { const w = WYSPY[i], tu = strefa(S.x) === i; if (i >= TAJNE && !otwarte(i)) return `<div class="wiersz"><b>Tajne miejsce</b><small>Odkryjesz je w wyprawie „${WYPRAWY.find(q => q.kroki.some(k => k.otw === i)).n}”.</small></div>`; return `<div class="wiersz"><b>${s.n}${tu ? ' (tu jesteś)' : ''}</b>${lowy && lowy.z === i ? `<span class="alarm">Wielkie Łowy: ${lowy.b.n} jest tutaj jeszcze ${mmss(lowy.t)}!</span>` : ''}<span>${w.n + ': ' + w.st.map(q => STACJE[q[0]].n.toLowerCase()).join(', ')}. Gatunki: ${RYBY.filter(r => r.z === i && S.atlas[r.id]).length} z ${RYBY.filter(r => r.z === i).length}.</span>${s.opis ? '<span>' + s.opis + '</span>' : ''}${(i < TAJNE ? i <= S.dalej : otwarte(i)) ? guzik('podroz', i, S.tryb === 'lad' && S.wyspa === i ? 'Jesteś tutaj' : 'Płyń tam od razu', S.tryb === 'lad' && S.wyspa === i, 'cicho') : '<small>Dopłyń tu raz łodzią, żeby odblokować szybką podróż.</small>'}</div>`; }).join('')}<p>Płyń łodzią w prawo, żeby dotrzeć na dalsze łowiska. Im dalej, tym cenniejsze i cięższe ryby.</p>`],
-  gracze: ['Gracze online', () => SIEC.nick ? `<p>Razem z tobą: ${SIEC.inni.size + 1}</p>` + ([...SIEC.inni.values()].map(q => `<div class="wiersz"><b>${q.nick}</b><span>Poziom ${q.poz}, ${STREFY[strefa(q.x)].n}</span></div>`).join('') || '<div class="wiersz"><span>Nikogo innego teraz nie ma. Zaproś znajomych!</span></div>') : '<div class="wiersz"><span>Zaloguj się na ekranie startowym, żeby grać z innymi.</span></div>'],
-  opcje: ['Opcje', () => `<div class="pasek"><div>${guzik('dzwiek', 0, 'Dźwięki: ' + (S.dzwiek ? 'włączone' : 'wyłączone'), false, 'cicho')}${guzik('muzyka', 0, 'Muzyka: ' + (S.muzyka ? 'włączona' : 'wyłączona'), false, 'cicho')}${SIEC.nick ? guzik('ukryj', 0, 'Inni gracze: ' + (S.ukryj ? 'ukryci' : 'widoczni'), false, 'cicho') + guzik('wyloguj', 0, 'Wyloguj', false, 'cicho') : ''}</div></div>${SIEC.nick ? '<p>Grasz jako <b>' + SIEC.nick + '</b>. Postęp zapisuje się na twoim koncie.</p>' : ''}<p>Złowione ryby: ${kasa(S.zlowione)}. Zarobek ze skupu: ${kasa(S.zarobek)} monet.</p><div class="wiersz"><b>Sterowanie</b><span>A i D lub strzałki: ruch. Spacja lub klik: rzut, zacięcie i hol. E: użyj. Esc: zamknij okno.</span></div>${SIEC.nick ? '' : `<div class="wiersz"><b>Kod zapisu</b><span>Gra zapisuje się sama w tej przeglądarce. Kodem przeniesiesz ją na inne urządzenie.</span><textarea id="kod" aria-label="Kod zapisu" spellcheck="false">${btoa(JSON.stringify(S))}</textarea><div class="pasek"><div>${guzik('kopiuj', 0, 'Kopiuj kod')}${guzik('wczytaj', 0, 'Wczytaj wklejony kod', false, 'cicho')}</div></div></div>`}<div>${guzik('reset', 0, reset ? 'Na pewno? Kliknij, by skasować grę' : 'Zacznij od nowa', false, reset ? '' : 'cicho')}</div>`],
+  mapa: ['Mapa', () => `<div class="tor">${STREFY.slice(0, TAJNE).map(s => `<span style="width:${(s.do - s.od) / ((KONIEC + 900) / 100)}%;background:${s.woda[0]}"></span>`).join('')}<i style="left:${ogr((S.x + 900) / ((KONIEC + 900) / 100), 0, 100)}%"></i></div>${STREFY.map((s, i) => { const w = WYSPY[i], tu = strefa(S.x) === i; if (i >= TAJNE && !otwarte(i)) return `<div class="wiersz"><b>Tajne miejsce</b><small>Odkryjesz je w wyprawie „${WYPRAWY.find(q => q.kroki.some(k => k.otw === i)).n}”.</small></div>`; return `<div class="wiersz"><b>${s.n}${tu ? ' (tu jesteś)' : ''}</b>${(SIEC.wladcy || []).some(e => e.dane.z === i) ? '<span class="alarm">Pod wodą krąży władca łowiska!</span>' : ''}${lowy && lowy.z === i ? `<span class="alarm">Wielkie Łowy: ${lowy.b.n} jest tutaj jeszcze ${mmss(lowy.t)}!</span>` : ''}<span>${w.n + ': ' + w.st.map(q => STACJE[q[0]].n.toLowerCase()).join(', ')}. Gatunki: ${RYBY.filter(r => r.z === i && S.atlas[r.id]).length} z ${RYBY.filter(r => r.z === i).length}.</span>${s.opis ? '<span>' + s.opis + '</span>' : ''}${(i < TAJNE ? i <= S.dalej : otwarte(i)) ? guzik('podroz', i, S.tryb === 'lad' && S.wyspa === i ? 'Jesteś tutaj' : 'Płyń tam od razu', S.tryb === 'lad' && S.wyspa === i, 'cicho') : '<small>Dopłyń tu raz łodzią, żeby odblokować szybką podróż.</small>'}</div>`; }).join('')}<p>Płyń łodzią w prawo, żeby dotrzeć na dalsze łowiska. Im dalej, tym cenniejsze i cięższe ryby.</p>`],
+  gracze: ['Gracze online', () => SIEC.nick ? `<p>Razem z tobą: ${SIEC.inni.size + 1}</p>` + ([...SIEC.inni.values()].map(q => `<div class="wiersz"><b>${q.nick}</b><span>Poziom ${q.poz}, ${STREFY[strefa(q.x)].n}</span><div class="pasek">${guzik('handluj', q.id, 'Handluj', !!SIEC.handel)}</div></div>`).join('') || '<div class="wiersz"><span>Nikogo innego teraz nie ma. Zaproś znajomych!</span></div>') : '<div class="wiersz"><span>Zaloguj się na ekranie startowym, żeby grać z innymi.</span></div>'],
+  opcje: ['Opcje', () => `<div class="pasek"><div>${guzik('dzwiek', 0, 'Dźwięki: ' + (S.dzwiek ? 'włączone' : 'wyłączone'), false, 'cicho')}${guzik('muzyka', 0, 'Muzyka: ' + (S.muzyka ? 'włączona' : 'wyłączona'), false, 'cicho')}${SIEC.nick ? guzik('ukryj', 0, 'Inni gracze: ' + (S.ukryj ? 'ukryci' : 'widoczni'), false, 'cicho') + guzik('efInni', 0, 'Efekty wędek innych: ' + (S.efInni ? 'włączone' : 'wyłączone'), false, 'cicho') + guzik('bezHandlu', 0, 'Zaproszenia do handlu: ' + (S.bezHandlu ? 'wyłączone' : 'włączone'), false, 'cicho') + guzik('wyloguj', 0, 'Wyloguj', false, 'cicho') : ''}</div></div>${SIEC.nick ? '<p>Grasz jako <b>' + SIEC.nick + '</b>. Postęp zapisuje się na twoim koncie.</p>' : ''}<p>Złowione ryby: ${kasa(S.zlowione)}. Zarobek ze skupu: ${kasa(S.zarobek)} monet.</p><div class="wiersz"><b>Sterowanie</b><span>A i D lub strzałki: ruch. Spacja lub klik: rzut, zacięcie i hol. E: użyj. Esc: zamknij okno.</span></div>${SIEC.nick ? '' : `<div class="wiersz"><b>Kod zapisu</b><span>Gra zapisuje się sama w tej przeglądarce. Kodem przeniesiesz ją na inne urządzenie.</span><textarea id="kod" aria-label="Kod zapisu" spellcheck="false">${btoa(JSON.stringify(S))}</textarea><div class="pasek"><div>${guzik('kopiuj', 0, 'Kopiuj kod')}${guzik('wczytaj', 0, 'Wczytaj wklejony kod', false, 'cicho')}</div></div></div>`}<div>${guzik('reset', 0, reset ? 'Na pewno? Kliknij, by skasować grę' : 'Zacznij od nowa', false, reset ? '' : 'cicho')}</div>`],
 };
 let wroc = null;
 function otworz(n) {
@@ -860,8 +923,66 @@ function maluj(gora) {
     else { k.fillStyle = '#8fd0d4'; k.fillRect(0, 0, 300, 150); k.save(); k.translate(150, 116); k.scale(.95, .95); rysujLodz(k, +e.dataset.lodz, 0, 0, 1, 1, false); rysujLodz(k, +e.dataset.lodz, 0, 0, 1, 1, true); k.restore(); k.fillStyle = '#2f9c9a'; k.fillRect(0, 122, 300, 30); } }
 }
 function tlo(k, w, h, s, szare) { const g = k.createLinearGradient(0, 0, 0, h); g.addColorStop(0, szare ? '#5e8a8c' : s.woda[0]); g.addColorStop(1, szare ? '#3c6166' : s.woda[1]); k.fillStyle = g; k.fillRect(0, 0, w, h); }
-function zamknij() { if (!panel) return; panel = null; $('panel').hidden = true; if (wroc && wroc.blur) wroc.blur(); zapisz(); hud(); }
+function zamknij() { if (!panel) return; if (panel === 'handel' && SIEC.handel) { zamkniety = SIEC.handel.id; SIEC.handluj('koniec'); } panel = null; $('panel').hidden = true; if (wroc && wroc.blur) wroc.blur(); zapisz(); hud(); }
 function plac(n) { if (S.kasa < n) return false; S.kasa -= n; dz('kasa'); return true; }
+// ---------- handel: serwer pilnuje wymiany, tu jest tylko okno ----------
+const pustaOf = () => ({ kasa: 0, ryby: [], wedki: [], lodzie: [], kompani: [], stroje: [], przynety: {} });
+let oferta = pustaOf();
+// Nagrody z questów, bestii i Nowej Fali zostają przy właścicielu (ta sama lista jest w serwer/handel.php)
+const NAGRODY_W = new Set([0, 8, 98, 99, ...FABULA.map(q => q.w), ...WYPRAWY.map(w => w.w), ...BESTIE.map(b => b.wedka), ...Object.values(FALA_WEDKI)]);
+const naHandel = () => ({ wedki: S.wedki.filter(i => WEDKI[i].cena > 0 && !NAGRODY_W.has(i) && i !== S.wedka), lodzie: S.lodzie.filter(i => i && LODZIE[i].cena > 0 && i !== S.lodz), kompani: S.kompani.filter(k => KOMPANI[k].cena > 0 && k !== 'iskra' && k !== 'smoczek' && k !== S.kompan), stroje: S.stroje.filter(k => k !== 'klasyk' && STROJE[k].cena > 0 && k !== S.stroj) });
+const RZECZY = { wedki: ['Wędki', i => WEDKI[i].n, 'wedka'], lodzie: ['Łodzie', i => LODZIE[i].n, 'lodz'], kompani: ['Kompani', k => KOMPANI[k].n, 'komp'], stroje: ['Stroje', k => STROJE[k].n, 'stroj'] };
+const kluczR = r => [r.f, r.w, r.v, r.m, !!r.o].join('|'), nazwaR = r => (r.o ? 'Olbrzym: ' : '') + RYBA[r.f].n + (r.m ? ', ' + MUTACJE[r.m].n.toLowerCase() : '');
+function pokazOferte(o, moja) {
+  const l = []; if (o.kasa) l.push(`<div class="poz"><b>${kasa(o.kasa)} monet</b></div>`); const x = (k, i) => moja ? `<div class="dol">${guzik('hUsun', k + ':' + i, 'Zabierz', false, 'cicho')}</div>` : '';
+  o.ryby.forEach((r, i) => l.push(`<div class="poz"><canvas width="300" height="150" data-ryba="${r.f}" data-mut="${r.m || ''}"></canvas><b>${nazwaR(r)}</b><small>${waga(r.w)}, ${kasa(r.v)} monet</small>${x('ryby', i)}</div>`));
+  for (const k in RZECZY) o[k].forEach((q, i) => l.push(`<div class="poz"><canvas width="300" height="150" data-${RZECZY[k][2]}="${q}"></canvas><b>${RZECZY[k][1](q)}</b>${k === 'wedki' ? `<small>${opisPas(WEDKI[q])}</small>` : ''}${x(k, i)}</div>`));
+  for (const k in o.przynety) l.push(`<div class="poz"><b>${PRZYNETY[k].n} × ${o.przynety[k]}</b>${x('przynety', k)}</div>`);
+  return `<div class="siatka">${l.join('') || '<p>Na razie nic.</p>'}</div>`;
+}
+function oknoHandlu() {
+  const h = SIEC.handel; if (!h) return '<p>Handel się skończył.</p>'; if (h.stan === 'prosba') return `<p>Czekam, aż <b>${h.kto}</b> przyjmie zaproszenie...</p>`;
+  const n = naHandel(), wOf = new Set(oferta.ryby.map(kluczR)), ryby = S.siatka.map((r, i) => [r, i]).filter(([r]) => !r.z && !wOf.has(kluczR(r))).sort((a, b) => b[0].v - a[0].v).slice(0, 40), pusto = !JSON.stringify([h.dajesz, h.dostajesz]).match(/"kasa":[1-9]|\{"f"|\[("|\d)|:\d+\}\}/) && ![h.dajesz, h.dostajesz].some(o => Object.keys(o.przynety).length);
+  return `<div class="handel"><section class="${h.okJa ? 'zgoda' : ''}"><h3>Ty dajesz${h.okJa ? ' (potwierdzone)' : ''}</h3>${pokazOferte(oferta, true)}</section><section class="${h.okOn ? 'zgoda' : ''}"><h3>${h.kto} daje${h.okOn ? ' (potwierdzone)' : ''}</h3>${pokazOferte(h.dostajesz)}</section></div>
+    <div class="pasek"><span>${h.okJa ? 'Czekam na drugą osobę. Zmiana oferty cofa zgodę.' : h.swieza ? 'Oferta się zmieniła. Sprawdź ją.' : 'Sprawdź obie strony. Wymiany nie da się cofnąć.'}</span><div>${h.okJa ? guzik('hCofnij', 0, 'Cofnij zgodę', false, 'cicho') : guzik('hOk', 0, h.swieza ? 'Chwila...' : 'Zgadzam się', h.swieza || pusto)}${guzik('hKoniec', 0, 'Zrezygnuj', false, 'cicho')}</div></div>
+    <h3>Dołóż do oferty</h3><div class="pasek"><label>Monety <input id="hKasaOf" type="number" min="0" max="${Math.floor(S.kasa)}" value="${oferta.kasa}" inputmode="numeric"></label>${guzik('hMonety', 0, 'Ustaw monety', false, 'cicho')}</div>
+    ${Object.keys(RZECZY).map(k => { const l = n[k].filter(q => !oferta[k].includes(q)); return l.length ? `<b>${RZECZY[k][0]}</b><div class="chipy">${l.map(q => guzik('hDaj', k + ':' + q, RZECZY[k][1](q) + (k === 'wedki' && ulep(q) ? ' +' + ulep(q) : ''), false, 'cicho')).join('')}</div>` : ''; }).join('')}
+    ${ryby.length ? `<b>Ryby</b><div class="chipy">${ryby.map(([r, i]) => guzik('hDaj', 'ryby:' + i, nazwaR(r) + ', ' + kasa(r.v), oferta.ryby.length >= 20, 'cicho')).join('')}</div>` : ''}
+    ${Object.keys(S.przynety).length ? `<b>Przynęty (po 5)</b><div class="chipy">${Object.keys(S.przynety).map(k => guzik('hDaj', 'przynety:' + k, PRZYNETY[k].n + ' (' + (S.przynety[k] - (oferta.przynety[k] || 0)) + ')', S.przynety[k] <= (oferta.przynety[k] || 0), 'cicho')).join('')}</div>` : ''}
+    <p>Nie ma tu rzeczy, których teraz używasz, zablokowanych ryb ani nagród z questów. Ulepszenia i runa idą razem z wędką.</p>`;
+}
+PANELE.handel = ['Handel', oknoHandlu];
+const wyslijOferte = () => { SIEC.handluj('oferta', { oferta }).then(ok => { if (!ok && SIEC.handel) { oferta = structuredClone(SIEC.handel.dajesz); oferta.przynety = { ...oferta.przynety }; odswiezHandel(); } }); };
+const AKCJE_HANDLU = {
+  handluj: id => { SIEC.handluj('zapros', { gracz: +id }).then(ok => { if (ok) toast('Zaproszenie wysłane do: ' + (SIEC.inni.get(+id)?.nick || 'gracz') + '.', 'dobrze'); }); },
+  hDaj: v => { const i = v.indexOf(':'), k = v.slice(0, i), q = v.slice(i + 1); if (k === 'ryby') { const r = S.siatka[+q]; if (!r || r.z || oferta.ryby.length >= 20) return; oferta.ryby.push({ f: r.f, w: r.w, v: r.v, m: r.m, o: !!r.o }); } else if (k === 'przynety') oferta.przynety[q] = Math.min(S.przynety[q] || 0, (oferta.przynety[q] || 0) + 5); else { const c = k === 'wedki' || k === 'lodzie' ? +q : q; if (!naHandel()[k].includes(c) || oferta[k].includes(c)) return; oferta[k].push(c); } wyslijOferte(); },
+  hUsun: v => { const i = v.indexOf(':'), k = v.slice(0, i), q = v.slice(i + 1); if (k === 'przynety') delete oferta.przynety[q]; else oferta[k].splice(+q, 1); wyslijOferte(); },
+  hMonety: () => { oferta.kasa = Math.floor(ogr(+$('hKasaOf').value || 0, 0, S.kasa)); wyslijOferte(); },
+  hOk: () => { SIEC.handluj('ok', { wersja: SIEC.handel?.wersja }); }, hCofnij: () => { SIEC.handluj('cofnij'); }, hKoniec: () => { zamknij(); return true; },
+};
+function odswiezHandel() { if (panel !== 'handel') return; const e = $('hKasaOf'), fokus = e && document.activeElement === e, v = e && e.value; maluj(); if (fokus) { const q = $('hKasaOf'); if (q) { q.value = v; q.focus(); } } }
+// Stan handlu z serwera; null znaczy, że nic nie trwa
+function stanHandlu(h) {
+  const b = SIEC.handel; if (h && b && h.id === b.id && (h.wersja < b.wersja || (b.stan === 'trwa' && h.stan === 'prosba'))) return; // spóźniona odpowiedź
+  if (h && h.stan === 'prosba' && !h.moja && S.bezHandlu) { SIEC.handluj('koniec', { nr: h.id }); h = null; }
+  if (JSON.stringify(h) !== JSON.stringify(b)) {
+    SIEC.handel = h; const p = h && h.stan === 'prosba' && !h.moja; $('hPros').hidden = !p; if (p) { $('hProsTxt').textContent = h.kto + ' chce z tobą handlować.'; if (!b || b.id !== h.id) dz('zdobycz', 0); }
+    if (!h) { if (panel === 'handel') zamknij(); if (b && !swiezoPo) toast(b.stan === 'prosba' && b.moja ? b.kto + ' nie przyjmuje zaproszenia.' : 'Handel zakończony bez wymiany.'); }
+    else if (h.stan === 'trwa') { if (!b || b.id !== h.id || b.stan !== 'trwa') oferta = pustaOf(); odswiezHandel(); }
+  }
+  swiezoPo = false; if (h && h.stan === 'trwa' && panel !== 'handel' && ['spokoj', 'czeka'].includes(R.st) && h.id !== zamkniety) { if (panel) zamknij(); otworz('handel'); }
+}
+let zamkniety = 0, swiezoPo = false; // swiezoPo: handel zniknął, bo się udał
+// Serwer już zamienił rzeczy w zapisie konta; tu robimy to samo w grze
+function poWymianie(w) {
+  const d = w.dalem, m = w.dostalem; S.kasa = Math.max(0, S.kasa - d.kasa) + m.kasa;
+  for (const r of d.ryby) { const i = S.siatka.findIndex(q => kluczR(q) === kluczR(r)); if (i >= 0) S.siatka.splice(i, 1); } for (const r of m.ryby) S.siatka.push({ ...r, z: false });
+  for (const [k, teraz, bez] of [['wedki', 'wedka', 0], ['lodzie', 'lodz', 0], ['kompani', 'kompan', null], ['stroje', 'stroj', 'klasyk']]) { S[k] = S[k].filter(q => !d[k].includes(q)); if (d[k].includes(S[teraz])) S[teraz] = bez; for (const q of m[k]) if (!S[k].includes(q)) S[k].push(q); }
+  for (const i of d.wedki) { delete S.ulep[i]; delete S.runy[i]; } for (const u of ['ulep', 'runy']) for (const i in m[u] || {}) S[u][i] = m[u][i];
+  for (const k in d.przynety) { S.przynety[k] = (S.przynety[k] || 0) - d.przynety[k]; if (S.przynety[k] <= 0) { delete S.przynety[k]; if (S.przyneta === k) S.przyneta = null; } } for (const k in m.przynety) S.przynety[k] = (S.przynety[k] || 0) + m.przynety[k];
+  WYGLAD.id = S.stroj; swiezoPo = true; toast('Wymiana gotowa!', 'dobrze'); dz('zdobycz', 3); osiagniecia(); hud();
+}
+$('hTak').onclick = () => { $('hTak').blur(); SIEC.handluj('przyjmij'); }; $('hNie').onclick = () => { $('hNie').blur(); SIEC.handluj('koniec'); };
 const AKCJE = {
   gotuj: k => { gotuj(k); },
   fala: () => { if (!mozeFala()) return; if (!reset) { reset = true; return; } reset = false; panel = null; $('panel').hidden = true; return nowaFala(); },
@@ -893,7 +1014,7 @@ const AKCJE = {
   runa: () => { if (plac(RUNA_CENA)) { const k = losWaga(Object.entries(RUNY).map(e => [e[0], e[1].waga])); S.runy[S.wedka] = k; toast('Wylosowano: ' + RUNY[k].n + '!', 'dobrze'); } },
   odbierz: i => { const q = S.zlecenia[i]; if (!q || q.ile < q.cel) return; S.kasa += q.nag; zap('zlec', q.nag, q.z); dodajXp(25 * (1 + q.z * .6)); S.zlecenia[i] = noweZlecenie(); dz('kasa'); toast('Nagroda: ' + kasa(q.nag) + ' monet.', 'dobrze'); },
   wymien: i => { S.zlecenia[i] = noweZlecenie(); },
-  ukryj: () => { S.ukryj = !S.ukryj; }, wyloguj: () => { if (SIEC.wyloguj) SIEC.wyloguj(); return true; },
+  efInni: () => { S.efInni = !S.efInni; }, bezHandlu: () => { S.bezHandlu = !S.bezHandlu; }, ...AKCJE_HANDLU, ukryj: () => { S.ukryj = !S.ukryj; }, wyloguj: () => { if (SIEC.wyloguj) SIEC.wyloguj(); return true; },
   dzwiek: () => { S.dzwiek = !S.dzwiek; }, muzyka: () => { S.muzyka = !S.muzyka; },
   kopiuj: () => { const p = $('kod'); p.select(); const nie = () => toast('Zaznaczyłem kod. Skopiuj go skrótem Ctrl+C.'); try { navigator.clipboard.writeText(p.value).then(() => toast('Kod skopiowany.', 'dobrze'), nie); } catch { nie(); } return true; },
   wczytaj: () => { if (SIEC.nick) return; try { const d = JSON.parse(atob($('kod').value.trim())); if (!d || !Array.isArray(d.wedki)) throw 0; S = oczysc(d); poWczytaniu(); toast('Zapis wczytany.', 'dobrze'); } catch { toast('Ten kod jest niepoprawny.', 'zle'); return true; } },
@@ -901,7 +1022,7 @@ const AKCJE = {
 };
 function sprzedane(v) { S.kasa += v; S.zarobek += v; dz('kasa'); toast('Sprzedano za ' + kasa(v) + ' monet.', 'dobrze'); if (S.samouczek < 3) S.samouczek = 3; }
 function kupPrz(k, n) { if (Object.hasOwn(PRZYNETY, k) && plac(PRZYNETY[k].cena * n)) { S.przynety[k] = (S.przynety[k] || 0) + n; if (!S.przyneta) S.przyneta = k; } }
-function poWczytaniu() { while (S.zlecenia.length < 3) S.zlecenia.push(noweZlecenie()); kam = S.x; ostStrefa = strefa(S.x); vx = 0; if (!gra && innerWidth > 760) kam -= 215; cienie.length = 0; WYGLAD.id = S.stroj; lawica = butelka = wladca = null; komX = S.x; lowy = null; efekty = []; napisy = []; if (!S.akwT) S.akwT = Date.now(); passa = licznik = 0; R = { st: 'spokoj' }; }
+function poWczytaniu() { while (S.zlecenia.length < 3) S.zlecenia.push(noweZlecenie()); kam = S.x; ostStrefa = strefa(S.x); vx = 0; if (!gra && innerWidth > 760) kam -= 215; cienie.length = 0; WYGLAD.id = S.stroj; lawica = butelka = wladca = null; komX = S.x; lowy = null; gosc = 0; efekty = []; napisy = []; if (!S.akwT) S.akwT = Date.now(); passa = licznik = 0; R = { st: 'spokoj' }; }
 
 $('pTresc').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return; dz('klik'); const { a, v } = b.dataset; if (!AKCJE[a](v)) { maluj(); const q = [...$('pTresc').querySelectorAll('button')].find(z => z.dataset.a === a && z.dataset.v === v && !z.disabled); (q || $('pX')).focus({ preventScroll: true }); } hud(); zapisz(); });
 $('pKarty').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dz('klik'); panel = b.dataset.tab; reset = false; maluj(true); $('pKarty').querySelector('[aria-pressed=true]').focus(); });
@@ -921,7 +1042,7 @@ addEventListener('contextmenu', e => { if (!e.target.closest('textarea')) e.prev
 const KIER = { KeyA: 'l', ArrowLeft: 'l', KeyD: 'p', ArrowRight: 'p', KeyW: 'g', ArrowUp: 'g', KeyS: 'd', ArrowDown: 'd' };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || !gra || bezZapisu || e.target.closest?.('input')) return;
-  if (panel) { if (e.code === 'Escape') zamknij(); if (e.code === 'Tab') { const l = [...$('panel').querySelectorAll('button:not(:disabled),textarea')], a = l[0], z = l[l.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } return; }
+  if (panel) { if (e.code === 'Escape') zamknij(); if (e.code === 'Tab') { const l = [...$('panel').querySelectorAll('button:not(:disabled),textarea,input')], a = l[0], z = l[l.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } return; }
   if (R.st === 'pokaz') { if (['Space', 'Enter', 'Escape', 'KeyE'].includes(e.code)) { e.preventDefault(); if (!e.repeat) schowajZdobycz(); } return; }
   if (KIER[e.code]) { klaw[KIER[e.code]] = true; e.preventDefault(); }
   else if (e.code === 'Space') { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); e.preventDefault(); if (!e.repeat) wcisnij(); }
@@ -948,9 +1069,16 @@ function codzienny() {
   toast('Prezent dnia ' + S.seriaD + ': ' + kasa(v) + ' monet i 5 robaków!', 'dobrze'); zapisz();
 }
 let ost = 0, hudT = 0;
+// Pokazuje innych 1,5 s później, za to płynnie: idą równo między zapamiętanymi miejscami
+function ruchInnego(q, kiedy) {
+  const l = q.slad; while (l.length > 2 && l[1].t <= kiedy) l.shift(); const a = l[0], b = l[1]; if (!b || kiedy <= a.t) { q.px = a.x; q.idzie = false; return; }
+  if (Math.abs(b.x - a.x) > 1200) { q.px = kiedy >= b.t ? b.x : a.x; q.idzie = false; return; } // szybka podróż
+  const u = Math.min(1, (kiedy - a.t) / (b.t - a.t)); q.px = lerp(a.x, b.x, u); q.idzie = u < 1 && Math.abs(b.x - a.x) > 3; if (q.idzie) q.kier = Math.sign(b.x - a.x);
+}
 function klatka(ms) {
   requestAnimationFrame(klatka); const dt = Math.min(.05, (ms - ost) / 1000 || 0); pilnujPlynnosci(ms - ost); ost = ms; t += dt;
-  for (const q of SIEC.inni.values()) q.px = Math.abs(q.x - q.px) > 1200 ? q.x : q.px + (q.x - q.px) * Math.min(1, dt * 3.2);
+  for (const q of SIEC.inni.values()) if (!q.pas) ruchInnego(q, performance.now() - 1500);
+  for (const q of SIEC.inni.values()) if (q.pas) { const k = q.pas === SIEC.ja ? { px: S.x } : SIEC.inni.get(q.pas); q.px = k ? k.px + miejsceNr(q.pas, q.id) : q.x; }
   if (!panel && R.st !== 'pokaz' && !bezZapisu) krok(dt); muzyka(t); rysuj();
   if (panel === 'akwarium') akwObraz();
   if (R.st === 'pokaz') { ruchEfektow(dt); if (performance.now() < R.od) { swiatCzastek(dt); trzes = Math.max(0, trzes - dt * 2.2); } else if ($('zdobycz').hidden) { $('zdobycz').hidden = false; dz('zdobycz', R.wladca ? 5 : R.f.r); } }
@@ -997,7 +1125,7 @@ function dar(p) {
     case 'poziom': S.poz = Math.min(999, S.poz + calk(d.n, 998)); co = 'poziomy: ' + calk(d.n, 998); break;
     case 'perki': S.perkiX = Math.min(99999, S.perkiX + calk(d.n, 9999)); co = 'punkty perków: ' + calk(d.n, 9999); break;
     case 'nastepna': { const f = RYBY.find(q => q.id === d.f); if (f) { S.nast.push({ f: f.id, m: ma(MUTACJE, d.m) ? d.m : null, o: !!d.o }); co = 'coś dużego krąży przy twoim spławiku. Zarzuć wędkę!'; } break; }
-    case 'runa': if (ma(RUNY, d.id)) { S.runy[S.wedka] = d.id; co = RUNY[d.id].n + ' na wędce ' + WEDKI[S.wedka].n; } break;
+    case 'runa': if (ma(RUNY, d.id)) { const l = d.w === '*' ? S.wedki : S.wedki.filter(i => i === (Number.isInteger(d.w) ? d.w : S.wedka)); for (const i of l) S.runy[i] = d.id; if (l.length) co = RUNY[d.id].n + (d.w === '*' ? ' na wszystkich twoich wędkach' : ' na wędce ' + WEDKI[l[0]].n); } break;
     case 'ulepszenie': { const l = d.wsz ? S.wedki : [S.wedka]; for (const i of l) S.ulep[i] = Math.min(10, ulep(i) + calk(d.n, 10)); co = d.wsz ? 'ulepszone wszystkie twoje wędki' : 'ulepszona wędka: ' + nazwaW(S.wedka); break; }
     case 'danie': if (ma(DANIA, d.id)) { S.danie = { id: d.id, t: DANIA[d.id].czas * (1 + tal('kucharz') * .1) }; co = DANIA[d.id].n + ': ' + DANIA[d.id].b; } break;
     case 'akwarium': S.akwM = Math.min(12, S.akwM + calk(d.n, 8)); co = 'miejsca w akwarium: ' + S.akwM; break;
@@ -1009,13 +1137,15 @@ function dar(p) {
   }
   S.prez.push(p.id); if (S.prez.length > 400) S.prez.splice(0, S.prez.length - 400); if (co) { toast('Prezent: ' + co, 'dobrze'); dz('zdobycz', 3); } osiagniecia(); hud();
 }
-let pogSerw = null;
+let pogSerw = null, ogloszony = 0;
 function eventySerwera(l) {
   const po = typ => l.filter(e => e.typ === typ), mn = SIEC.mn, suma = (k, min) => po('mnoznik').reduce((a, e) => a * Math.max(min, Math.min(100, +e.dane[k] || 1)), 1);
   mn.cena = suma('cena', 1); mn.xp = suma('xp', 1); mn.tempo = Math.min(20, suma('tempo', 1)); mn.szcz = po('mnoznik').reduce((a, e) => a + Math.max(0, Math.min(10, +e.dane.szcz || 0)), 0); mn.mut = po('mutacja').filter(e => ma(MUTACJE, e.dane.m)).map(e => ({ m: e.dane.m, szansa: +e.dane.szansa || 0 }));
   const w = po('wydarzenie').find(e => ma(WYDARZENIA, e.dane.id)); if (w) { if (!wyd || wyd.serw !== w.id) { zacznijWyd(w.dane.id); wyd.serw = w.id; } wyd.t = w.zostalo; } else if (wyd && wyd.serw) wyd.t = Math.min(wyd.t, 1.5);
   const p = po('pogoda').find(e => ma(POGODY, e.dane.id)); if (p) { if (pogoda !== p.dane.id && !STREFY[strefa(S.x)].pog) { pogoda = p.dane.id; if (pogSerw !== p.id) toast('Zmiana pogody: ' + POGODY[pogoda].n.toLowerCase() + '.'); } nastPog = Math.max(nastPog, 15); pogSerw = p.id; }
-  const b = po('lowy').find(e => !S.prez.includes(-e.id)), wolne = !R.boss && R.wl === undefined; if (b) { if (wolne && (!lowy || lowy.serw !== b.id) && STREFY[b.dane.z]) { if (zacznijLowy(b.dane.id, b.dane.z)) lowy.serw = b.id; } if (lowy && lowy.serw === b.id) lowy.t = b.zostalo; } else if (lowy && lowy.serw && wolne) lowy = null;
+  const b = po('lowy').find(e => !S.prez.includes(-e.id)), wolne = !R.boss && R.wl === undefined; if (b) { if (wolne && (!lowy || lowy.serw !== b.id) && STREFY[b.dane.z]) { if (zacznijLowy(b.dane.id, b.dane.z, b.id)) lowy.serw = b.id; } if (lowy && lowy.serw === b.id) lowy.t = b.zostalo; } else if (lowy && lowy.serw && wolne) lowy = null;
+  // Władcy: na każdym łowisku ten sam dla wszystkich; pokonany znika tylko temu, kto go złowił
+  SIEC.wladcy = po('wladca').filter(e => STREFY[e.dane.z] && !S.prez.includes(-e.id)); if (wolne) { const w = SIEC.wladcy.find(e => e.dane.z === strefa(S.x)); if (!w) { if (wladca?.serw) wladca = null; } else if (wladca?.serw !== w.id) { const x = miejsceW(w.dane.z, w.id, 160); if (x) { wladca = { x, z: w.dane.z, t: w.zostalo, serw: w.id }; if (ogloszony !== w.id) { ogloszony = w.id; wstrzas(.6); if (S.dzwiek) ton(58, 1.4, .2, 'sawtooth', 0, 40); toast('Władca jest na tym łowisku! Płyń za strzałką i zarzuć obok wielkiego cienia.', 'zle'); } } } else wladca.t = w.zostalo; }
 }
 // defineProperties, bo Object.assign zamroziłby gettery S i gra na wartościach z chwili startu
 Object.defineProperties(SIEC, Object.getOwnPropertyDescriptors({
@@ -1023,9 +1153,14 @@ Object.defineProperties(SIEC, Object.getOwnPropertyDescriptors({
   get losGotowe() { return R.st === 'hol' && R.los ? R.los - 1 : SIEC.losDo; },
   // Ryba na haczyku: jej los i zużyta już przynęta
   get hol() { return R.st === 'hol' && R.los ? [R.los, R.okol.p, R.okol.i, R.okol.k] : null; },
-  dar, eventy: eventySerwera, toast, get gra() { return gra; }, get S() { return S; },
-  stan: () => ({ x: S.x, kier: S.kier, tryb: S.tryb, wyspa: S.wyspa, lodz: S.lodz, wedka: S.wedka, stroj: S.stroj, kompan: S.kompan || '', st: R.st, hx: ['czeka', 'branie', 'hol'].includes(R.st) ? R.x : undefined, poz: S.poz }),
-  przyjmij(l) { const zyja = new Set(); for (const q of l) { if (!Number.isFinite(q.x)) continue; zyja.add(q.id); const o = SIEC.inni.get(q.id); SIEC.inni.set(q.id, { ...q, hx: q.hx ?? null, nick: String(q.nick), px: o ? o.px : q.x, lodz: LODZIE[q.lodz] ? q.lodz : 0, wedka: WEDKI[q.wedka] ? q.wedka : 0, stroj: ma(STROJE, q.stroj) ? q.stroj : 'klasyk', kompan: ma(KOMPANI, q.kompan) ? q.kompan : null }); } for (const id of SIEC.inni.keys()) if (!zyja.has(id)) SIEC.inni.delete(id); },
+  dar, stanHandlu, poWymianie, eventy: eventySerwera, toast, get gra() { return gra; }, get S() { return S; },
+  stan: () => ({ x: S.x, kier: S.kier, tryb: S.tryb, wyspa: S.wyspa, lodz: S.lodz, wedka: S.wedka, stroj: S.stroj, kompan: S.kompan || '', st: R.st, hx: ['czeka', 'branie', 'hol'].includes(R.st) ? R.x + (R.st === 'hol' ? (R.ryba - .5) * 90 : 0) : undefined, pas: gosc, poz: S.poz, moc: R.st === 'hol' ? R.przysp || 1 : 1, disco: R.st === 'hol' ? Math.floor(R.disco || 0) : 0, ef: mojeEf.filter(q => performance.now() - q[3] < 3000).map(q => q.slice(0, 3)) }),
+  przyjmij(l) { const zyja = new Set(); for (const q of l) { if (!Number.isFinite(q.x)) continue; zyja.add(q.id); const o = SIEC.inni.get(q.id), teraz = performance.now(), wd = WEDKI[q.wedka] || WEDKI[0], pok = o ? o.pok.filter(e => teraz - e.od < e.T * 1000) : []; let ost = o ? o.ostEf : 0;
+    for (const [n, id, los] of q.ef || []) if (n > ost) { ost = n; if (o && ma(POKAZY, id) && RYSUJ_POKAZ[id]) { const T = POKAZY[id].T, v = (wd.pas || []).find(p => p[0] === id)?.[1] || 3; pok.push({ id, los: los % 4, s: Math.random(), od: teraz, T: typeof T === 'function' ? T(v) : T || 1 }); } }
+    if (q.pas === SIEC.ja && (!o || o.pas !== SIEC.ja)) toast(q.nick + ' wsiada do twojej łodzi.', 'dobrze');
+    // Czas próbki liczymy od chwili, gdy serwer dostał pozycję. Wejście na ląd albo do łodzi to przeskok.
+    const slad = o && !(o.tryb !== q.tryb && Math.abs(o.px - q.x) > 250) ? o.slad : [], tp = teraz - Math.max(0, Math.min(8, +q.wiek || 0)) * 1000, os = slad[slad.length - 1]; if (!os || tp - os.t > 200) { if (os && tp - os.t > 1600) slad.push({ t: tp - 750, x: os.x }); slad.push({ t: tp, x: q.x }); if (slad.length > 12) slad.shift(); }
+    SIEC.inni.set(q.id, { ...q, slad, idzie: !!(o && o.idzie), kier: o && o.idzie ? o.kier : q.kier, pok: pok.slice(-5), ostEf: ost, moc: +q.moc || 1, hx: q.hx ?? null, nick: String(q.nick), px: o ? o.px : q.x, lodz: LODZIE[q.lodz] ? q.lodz : 0, wedka: WEDKI[q.wedka] ? q.wedka : 0, stroj: ma(STROJE, q.stroj) ? q.stroj : 'klasyk', kompan: ma(KOMPANI, q.kompan) ? q.kompan : null }); } for (const id of SIEC.inni.keys()) if (!zyja.has(id)) SIEC.inni.delete(id); },
   // Podmienia zapis na zapis konta. Liczy się tylko ten z serwera.
   konto(nick, zapis) { SIEC.nick = nick; KLUCZ = 'splawik-zapis-1-' + nick.toLowerCase(); const d = zapis; SIEC.log = []; S = oczysc(d); S.bonus = true; poWczytaniu(); $('start').textContent = d ? 'Płyń dalej' : 'Na ryby'; zapisz(); },
   stop() { bezZapisu = true; }, zapisz,
