@@ -10,7 +10,7 @@ const spokojnie = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KLUCZ = 'splawik-zapis-1';
 
 // ---------- zapis ----------
-const nowy = () => ({ kasa: 0, xp: 0, poz: 1, wedki: [0], wedka: 0, runy: {}, lodzie: [0], lodz: 0, przynety: { robak: 5 }, przyneta: 'robak', siatka: [], atlas: {}, zlecenia: [], x: 1090, kier: 1, tryb: 'lad', wyspa: 0, lodzX: 1240, czas: 9, zlowione: 0, zarobek: 0, dalej: 0, fab: { i: 0, ile: 0 }, muty: {}, osi: {}, dzwiek: true, muzyka: true, samouczek: 0 });
+const nowy = () => ({ kasa: 0, xp: 0, poz: 1, wedki: [0], wedka: 0, runy: {}, lodzie: [0], lodz: 0, przynety: { robak: 5 }, przyneta: 'robak', siatka: [], atlas: {}, zlecenia: [], x: 1090, kier: 1, tryb: 'lad', wyspa: 0, lodzX: 1240, czas: 9, zlowione: 0, zarobek: 0, dalej: 0, fab: { i: 0, ile: 0 }, muty: {}, osi: {}, bonus: false, dzwiek: true, muzyka: true, samouczek: 0 });
 // Odczyt nie ufa danym: bierze tylko znane pola o poprawnych wartościach.
 function oczysc(d) {
   const s = nowy(); if (!d || typeof d !== 'object') return s;
@@ -32,7 +32,7 @@ function oczysc(d) {
   s.dalej = C(d.dalej, 0, STREFY.length - 1, 0); s.fab = { i: C(d.fab?.i, 0, FABULA.length, 0), ile: C(d.fab?.ile, 0, 1e9, 0) };
   for (const k in MUTACJE) { const n = C(d.muty?.[k], 0, 1e9, 0) || s.siatka.filter(q => q.m === k).length; if (n) s.muty[k] = n; }
   for (const o of OSIAGNIECIA) { const n = C(d.osi?.[o[0]], 0, o[2].length, 0); if (n) s.osi[o[0]] = n; }
-  s.samouczek = C(d.samouczek, 0, 9, 0); s.dzwiek = d.dzwiek !== false; s.muzyka = d.muzyka !== false;
+  s.samouczek = C(d.samouczek, 0, 9, 0); s.bonus = d.bonus === true; s.dzwiek = d.dzwiek !== false; s.muzyka = d.muzyka !== false;
   return s;
 }
 const zakres = i => [WYSPY[i].p0 ?? -40, WYSPY[i].p1];
@@ -139,7 +139,9 @@ function zatnij() {
   let mut = null; if (naladowana || Math.random() < .055 * m.mut * (p ? p.mut : 1) * (1 + szcz * .15)) mut = losWaga(Object.entries(MUTACJE).filter(e => spelnia(e[1].w)).map(e => [e[0], e[1].waga]));
   if (p && Math.random() * 100 >= pas('oszcz') && --S.przynety[S.przyneta] <= 0) { delete S.przynety[S.przyneta]; toast('Skończyła się przynęta: ' + p.n + '.'); S.przyneta = null; }
   const szybko = R.f < .4, tr = RZADKOSCI[f.r].trud, ciezka = w > m.kg;
-  R = { st: 'hol', x: R.x, f, w, olb, mut, ciezka, ps: (szybko ? .42 : .3) + pas('start') / 100, dz: 3, mr: 5, lod: 0, pole: .5, v: 0, szer: Math.max(.09, (.2 - tr * .05 + m.kontr) * (ciezka ? .7 : 1)), ryba: .5, cel: .5, zmiana: .7, tr: tr * (1 - m.spok * .6), trzyma: false, tik: 0, czas: 0 };
+  // Rzadka i za ciężka ryba osłabia Spokój wędki (może spaść poniżej zera), nie Kontrolę.
+  const spok = m.spok - tr * .35 - (ciezka ? .3 : 0);
+  R = { st: 'hol', x: R.x, f, w, olb, mut, ciezka, ps: (szybko ? .42 : .3) + pas('start') / 100, dz: 3, mr: 5, lod: 0, pole: .5, v: 0, szer: .19 + m.kontr, ryba: .5, cel: .5, zmiana: .7, tr: Math.min(1.3, tr * (1 - spok * .6)), trzyma: false, tik: 0, czas: 0 };
   dz('branie'); bryzg(R.x, 0, 18); if (szybko) toast('Błyskawiczne zacięcie!', 'dobrze'); if (ciezka) toast('Ta ryba jest za ciężka na twoją wędkę. Będzie trudno!', 'zle');
 }
 function hol(dt) {
@@ -426,7 +428,7 @@ const AKCJE = {
   dzwiek: () => { S.dzwiek = !S.dzwiek; }, muzyka: () => { S.muzyka = !S.muzyka; },
   kopiuj: () => { const p = $('kod'); p.select(); const nie = () => toast('Zaznaczyłem kod. Skopiuj go skrótem Ctrl+C.'); try { navigator.clipboard.writeText(p.value).then(() => toast('Kod skopiowany.', 'dobrze'), nie); } catch { nie(); } return true; },
   wczytaj: () => { try { const d = JSON.parse(atob($('kod').value.trim())); if (!d || !Array.isArray(d.wedki)) throw 0; S = oczysc(d); poWczytaniu(); toast('Zapis wczytany.', 'dobrze'); } catch { toast('Ten kod jest niepoprawny.', 'zle'); return true; } },
-  reset: () => { if (!reset) { reset = true; return; } reset = false; S = nowy(); poWczytaniu(); toast('Nowa gra. Powodzenia!'); },
+  reset: () => { if (!reset) { reset = true; return; } reset = false; S = nowy(); S.bonus = true; poWczytaniu(); toast('Nowa gra. Powodzenia!'); },
 };
 function sprzedane(v) { S.kasa += v; S.zarobek += v; dz('kasa'); toast('Sprzedano za ' + kasa(v) + ' monet.', 'dobrze'); if (S.samouczek < 3) S.samouczek = 3; }
 function kupPrz(k, n) { if (Object.hasOwn(PRZYNETY, k) && plac(PRZYNETY[k].cena * n)) { S.przynety[k] = (S.przynety[k] || 0) + n; if (!S.przyneta) S.przyneta = k; } }
@@ -467,7 +469,7 @@ function klatka(ms) {
 }
 function start(d) {
   let z = d && d.S; if (!z) try { z = JSON.parse(localStorage.getItem(KLUCZ)); } catch { z = null; }
-  S = oczysc(z); poWczytaniu(); if (z) $('start').textContent = 'Płyń dalej'; rozmiar(); requestAnimationFrame(klatka);
+  S = oczysc(z); poWczytaniu(); if (z && !S.bonus) { S.kasa += 5000; S.bonus = true; zapisz(); toast('Prezent: 5000 monet!', 'dobrze'); } if (z) $('start').textContent = 'Płyń dalej'; rozmiar(); requestAnimationFrame(klatka);
 }
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ S })); if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 
