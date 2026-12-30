@@ -9,12 +9,12 @@ function pobierz(string $url): string {
     $max = 20000000;
     if (function_exists('curl_init')) {
         $c = curl_init($url); curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 40, CURLOPT_USERAGENT => 'gra-aktualizacja', CURLOPT_NOPROGRESS => false, CURLOPT_XFERINFOFUNCTION => fn($c, $a, $ile) => $ile > $max ? 1 : 0]);
-        $t = curl_exec($c); $kod = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+        $t = curl_exec($c); $kod = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE); $powod = curl_error($c);
     } elseif (ini_get('allow_url_fopen') && extension_loaded('openssl')) {
         $t = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 40, 'user_agent' => 'gra-aktualizacja', 'ignore_errors' => true]]), 0, $max); $kod = preg_match('~ (\d{3})~', $http_response_header[0] ?? '', $m) ? (int)$m[1] : 0;
     } else blad('Ten hosting nie pozwala PHP pobierać plików z internetu (brak curl).', 500);
     if ($kod === 404) blad('Nie widzę repo na GitHubie. Aktualizacja działa tylko, gdy repo jest publiczne.', 502);
-    if ($kod !== 200 || !is_string($t) || $t === '') blad('Nie udało się pobrać nowej wersji z GitHuba. Spróbuj za chwilę.', 502);
+    if ($kod !== 200 || !is_string($t) || $t === '') blad('Nie udało się pobrać nowej wersji z GitHuba (' . (($powod ?? '') ?: "kod $kod") . ').', 502);
     return $t;
 }
 // Czyta archiwum tar i zostawia tylko pliki gry

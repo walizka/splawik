@@ -17,6 +17,19 @@ function odbiorcy(array $d): array {
     }
     return [];
 }
+// Gdy brakuje serwer/aktualizacja.php (np. ktoś wgrał sam admin.php), pobiera go z GitHuba
+function wczytajAktualizacje(): void {
+    $c = __DIR__ . '/serwer/aktualizacja.php'; $dobry = fn($t) => is_string($t) && str_starts_with($t, '<?php') && str_contains($t, 'function aktualizuj(');
+    if (!is_file($c) || !$dobry(file_get_contents($c))) {
+        $u = 'https://raw.githubusercontent.com/walizka/splawik/main/serwer/aktualizacja.php'; $t = false; $p = 'brak curl';
+        if (function_exists('curl_init')) { $q = curl_init($u); curl_setopt_array($q, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 25, CURLOPT_USERAGENT => 'gra-aktualizacja']); $t = curl_exec($q); $p = curl_error($q) ?: 'kod ' . curl_getinfo($q, CURLINFO_RESPONSE_CODE); }
+        elseif (ini_get('allow_url_fopen')) { $t = @file_get_contents($u); $p = 'hosting nie wpuszcza na GitHuba'; }
+        if (!$dobry($t)) blad("Nie mogę pobrać pliku z GitHuba ($p).", 502);
+        if (@file_put_contents($c, $t) !== strlen($t)) blad('PHP nie może zapisywać w folderze serwer. Zmień uprawnienia folderu gry na hostingu.', 500);
+        if (function_exists('opcache_invalidate')) @opcache_invalidate($c, true);
+    }
+    require_once $c;
+}
 function czyste(mixed $d): array { // proste pola: liczby, prawda/fałsz i krótkie teksty
     $w = []; foreach (array_slice(is_array($d) ? $d : [], 0, 12, true) as $k => $v) if (is_string($k) && preg_match('/^[a-z]{1,12}$/', $k)) { if (is_bool($v) || is_int($v)) $w[$k] = $v; elseif (is_float($v)) $w[$k] = $v; elseif (is_string($v)) $w[$k] = tekst($v, 60); } return $w;
 }
@@ -69,7 +82,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
             $do = ($d['kto'] ?? '') === 'jeden' ? (int)liczba($d['gracz'] ?? 0, 0, 1e12, 0) : null; if ($do !== null && !wiersz('SELECT id FROM gracze WHERE id = ?', [$do])) blad('Wybierz gracza.');
             pytaj('INSERT INTO wiadomosci (gracz, do_kogo, nadawca, tekst, sekundy, czas) VALUES (NULL, ?, ?, ?, ?, ?)', [$do, $n, $s, $sek, microtime(true)]); ustaw('nadawca', $n); ustaw('admin_s', $sek); dziennik("Wiadomość od $n: $s"); return [];
         case 'aktualizuj':
-            require_once __DIR__ . '/serwer/aktualizacja.php'; return aktualizuj(!empty($d['sprawdz']));
+            wczytajAktualizacje(); return aktualizuj(!empty($d['sprawdz']));
         case 'czat':
             $c = $d['czat'] ?? ''; if (!in_array($c, ['nikt', 'wszyscy', 'wybrani'], true)) blad('Nieprawidłowe ustawienie.'); ustaw('czat', $c); ustaw('czat_s', (int)liczba($d['sekundy'] ?? 5, 1, 60, 5)); dziennik('Czat: pisze ' . $c); return [];
 
@@ -135,7 +148,23 @@ const f = document.getElementById('log'); if (f) f.onsubmit = async e => { e.pre
 <section><h2>Dziennik</h2><ul id="dziennik"></ul></section>
 <section><h2>Zmień hasło admina</h2><form id="zmiana"><label>Stare hasło<input type="password" name="stare" required autocomplete="current-password"></label><label>Nowe hasło<input type="password" name="nowe" required minlength="8" maxlength="72" autocomplete="new-password"></label><button>Zmień</button></form></section>
 </main><div id="info" role="status" hidden></div>
-<?php foreach (['dane', 'dane2', 'dane3', 'rysunki', 'dane4', 'dane5', 'dane6', 'dane7', 'pokazy', 'wyglad', 'dane8', 'dane9'] as $p) echo "<script src=\"$p.js\"></script>\n"; ?>
-<script src="panel.js"></script>
+<?php foreach (['dane', 'dane2', 'dane3', 'rysunki', 'dane4', 'dane5', 'dane6', 'dane7', 'pokazy', 'wyglad', 'dane8', 'dane9'] as $p) echo "<script src=\"$p.js?v=" . @filemtime(__DIR__ . "/$p.js") . "\"></script>\n"; ?>
+<script src="panel.js?v=<?= @filemtime(__DIR__ . '/panel.js') ?>"></script>
+<script nonce="<?= $los ?>">
+// Aktualizacja działa sama, bez panel.js, i zawsze pokazuje wynik albo dokładny błąd
+{
+  const q = i => document.getElementById(i), b = [q('aSprawdz'), q('aStart')], pisz = (s, zle) => { q('aInfo').textContent = s; q('aInfo').style.color = zle ? '#a8241c' : ''; };
+  const start = async sprawdz => {
+    for (const x of b) x.disabled = true; pisz(sprawdz ? 'Sprawdzam...' : 'Pobieram nową wersję. To może potrwać do minuty...');
+    try {
+      const r = await fetch('admin.php', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Splawik': '1' }, body: JSON.stringify({ a: 'aktualizuj', sprawdz }) }), t = await r.text(); let o;
+      try { o = JSON.parse(t); } catch { throw new Error('Hosting zwrócił błąd ' + r.status + ': ' + (t.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) || 'pusta odpowiedź')); }
+      if (!o.ok) throw new Error(o.blad); pisz(o.info); if (o.gotowe) { pisz(o.info + ' Odświeżam panel...'); setTimeout(() => location.reload(), 2500); return; }
+    } catch (e) { pisz('Nie udało się: ' + e.message, true); }
+    for (const x of b) x.disabled = false;
+  };
+  b[0].onclick = () => start(true); b[1].onclick = () => start(false);
+}
+</script>
 <?php endif ?>
 </body></html>

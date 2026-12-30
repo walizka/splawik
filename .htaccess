@@ -5,3 +5,9 @@ RedirectMatch 404 /\.git
 <FilesMatch "(^\.|\.(md|sh|json|sqlite)$|^router\.php$)">
   Require all denied
 </FilesMatch>
+# Przeglądarka pyta o nowe pliki, więc po aktualizacji nie zostaje stara wersja
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
