@@ -138,3 +138,11 @@ body:has(#panel:not([hidden])) #toasty{top:auto;bottom:18px}
 #turniej b{font:800 16px/1.3 "Baloo 2",sans-serif;color:#ffd97a}#turniej span{display:flex;justify-content:space-between;gap:8px}#turniej i{font-style:normal}#turniej .ja{color:#ffd97a;font-weight:800}
 @media(max-width:760px){#turniej{top:212px;left:8px;width:210px;padding:6px 10px;font-size:14px}}
 @media(max-height:560px){#turniej{top:104px}}
+
+.srodek{position:relative}
+#efekty{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:max-content;display:grid;gap:4px;justify-items:center;margin-top:6px}
+#efekty i{font:800 14px/1.25 Nunito,sans-serif;background:#0a2f36e6;border-radius:10px;padding:4px 11px;text-shadow:none;max-width:420px}
+#efekty .wyd{background:var(--zolty);color:#2b2100}#efekty b{display:inline;font-size:15px}#efekty em{font-style:normal}
+body:has(#efekty i) #toasty{top:150px}
+@media(max-width:760px){.srodek{position:static}#efekty{position:fixed;top:212px;left:auto;right:8px;transform:none;margin:0;justify-items:end}#efekty i{font-size:13px;padding:4px 8px;max-width:138px;text-align:right}#efekty b{font-size:14px}#efekty em{display:none}body:has(#efekty i) #toasty{top:292px}}
+@media(max-height:560px){body:has(#efekty i) #toasty{top:130px}}

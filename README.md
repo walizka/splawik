@@ -8,5 +8,6 @@ Uruchomienie: otwórz `index.html` w przeglądarce.
 - `dane4.js`: władcy łowisk i kompani
 - `dane5.js`: style walki ryb, talenty i stroje
 - `dane6.js`: nurkowanie, relikty i turnieje
+- `dane7.js`: kuchnia, wydarzenia i Nowa Fala
 - `rysunki.js`: rysowanie postaci, ryb i budynków
 - `gra.js`: mechanika, obraz i interfejs
