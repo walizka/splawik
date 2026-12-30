@@ -36,7 +36,10 @@ const P = {
   runa: [() => wybor('p1', 'Runa na wędkę, którą gracz ma w łapie', Object.entries(RUNY).map(([k, q]) => [k, q.n + ': ' + q.d])), () => ({ id: $('p1').value }), () => nazwa('p1')], danie: [() => wybor('p1', 'Danie (działa od razu)', Object.entries(DANIA).map(([k, q]) => [k, q.n + ': ' + q.b])), () => ({ id: $('p1').value }), () => nazwa('p1')],
   ulepszenie: [() => wybor('p1', 'Które wędki', [['', 'Ta, którą gracz ma w łapie'], ['1', 'Wszystkie wędki gracza']]) + pole('p2', 'O ile (najwyżej do +10)', 10, 1, 10), () => ({ wsz: !!$('p1').value, n: lz('p2') }), () => 'ulepszenie wędek +' + lz('p2')],
   akwarium: [() => pole('p1', 'Ile miejsc w akwarium', 8, 1, 8), () => ({ n: lz('p1') }), () => lz('p1') + ' miejsc w akwarium'], fala: [() => pole('p1', 'Ile fal (bonusy bez resetu gry)', 1, 1, 100), () => ({ n: lz('p1') }), () => 'fale +' + lz('p1')],
-  komplet: [() => '<p>Wszystkie wędki +10, mapy, wyprawy, kompani, stroje, łodzie, perki, relikty, puchary, sprzęt i przynęty. Tego nie da się cofnąć.</p>', () => ({}), () => 'WSZYSTKO'],
+  atlas: zListy('Ryba, która ma być odkryta', 'Cały Atlas', () => RYBY.map(r => [r.id, r.n])), muty: zListy('Mutacja, która ma być odkryta', 'Wszystkie mutacje', () => Object.entries(MUTACJE).map(([k, m]) => [k, m.n])),
+  fabula: [() => wybor('p1', 'Ile ukończyć (z nagrodami)', [['1', 'Obecny rozdział'], ['*', 'Całą fabułę']]), () => $('p1').value === '*' ? { wsz: true } : { n: 1 }, () => $('p1').value === '*' ? 'cała fabuła' : 'rozdział fabuły'],
+  zlecenia: [() => '<p>Obecne zlecenia gracza będą gotowe. Nagrody odbierze sam w Zadaniach.</p>', () => ({}), () => 'gotowe zlecenia'],
+  komplet: [() => '<p>Cała fabuła, cały Atlas i Kolekcja, wszystkie wędki +10, mapy, wyprawy, kompani, stroje, łodzie, perki, relikty, puchary, sprzęt i przynęty. Tego nie da się cofnąć.</p>', () => ({}), () => 'WSZYSTKO'],
   kasa: [() => pole('p1', 'Ile monet', 10000, 1, 1e11), () => ({ n: lz('p1') }), () => li(lz('p1')) + ' monet'], xp: [() => pole('p1', 'Ile doświadczenia', 1000, 1, 1e9), () => ({ n: lz('p1') }), () => li(lz('p1')) + ' doświadczenia'],
   poziom: [() => pole('p1', 'O ile poziomów', 5, 1, 900), () => ({ n: lz('p1') }), () => '+' + lz('p1') + ' poziomów'], perki: [() => pole('p1', 'Ile punktów', 5, 1, 1000), () => ({ n: lz('p1') }), () => lz('p1') + ' punktów perków'],
 };
@@ -46,33 +49,34 @@ $('pKto').onchange = () => { $('pIluL').hidden = $('pKto').value !== 'losowi'; $
 $('eStart').onclick = () => { const e = E[$('eTyp').value]; wyslij('event', { typ: $('eTyp').value, dane: e[1](), minuty: lz('eMin'), opis: e[2]() }); };
 $('eStop').onclick = () => wyslij('stopWszystko');
 $('eLista').onclick = e => { const b = e.target.closest('button'); if (b) wyslij('stopEvent', { id: +b.dataset.id }); };
-$('pDaj').onclick = () => { const p = P[$('pTyp').value]; wyslij('prezent', { typ: $('pTyp').value, dane: p[1](), opis: p[2](), kto: $('pKto').value, ilu: lz('pIlu'), gracz: lz('pGracz') }); };
-$('wWyslij').onclick = async () => { if (await wyslij('wiadomosc', { tekst: $('wTekst').value, nadawca: $('wOd').value, sekundy: lz('wSek'), kto: $('wKto').value, gracz: lz('wGracz') })) $('wTekst').value = ''; };
+$('pDaj').onclick = () => { const p = P[$('pTyp').value]; wyslij('prezent', { typ: $('pTyp').value, dane: p[1](), opis: p[2](), kto: $('pKto').value, ilu: lz('pIlu'), gracz: $('pGracz').value }); };
+$('wWyslij').onclick = async () => { if (await wyslij('wiadomosc', { tekst: $('wTekst').value, nadawca: $('wOd').value, sekundy: lz('wSek'), kto: $('wKto').value, gracz: $('wGracz').value })) $('wTekst').value = ''; };
 $('cZapisz').onclick = () => wyslij('czat', { czat: $('cKto').value, sekundy: lz('cSek') });
 $('wyloguj').onclick = async () => { await wyslij('wyloguj', {}, true); location.reload(); };
 $('zmiana').onsubmit = async e => { e.preventDefault(); const f = e.target; if (await wyslij('zmienHaslo', { stare: f.stare.value, nowe: f.nowe.value })) f.reset(); };
 $('szukaj').oninput = rysujGraczy;
+// Schowana lista graczy zostaje schowana też po odświeżeniu panelu
+const chowaj = tak => { $('gCalosc').hidden = tak; $('gChowaj').textContent = tak ? 'Pokaż' : 'Schowaj'; $('gChowaj').setAttribute('aria-expanded', !tak); try { localStorage.setItem('panel-gracze', tak ? '1' : ''); } catch { /* bez zapamiętania */ } };
+$('gChowaj').onclick = () => chowaj(!$('gCalosc').hidden); { let c = ''; try { c = localStorage.getItem('panel-gracze'); } catch { /* bez pamięci */ } if (c) chowaj(true); }
 $('gracze').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const id = +b.dataset.id, g = dane.gracze.find(q => q.id === id);
-  if (b.dataset.a === 'daj') { $('pKto').value = 'jeden'; $('pKto').onchange(); $('pGracz').value = id; $('pTyp').focus(); $('pTyp').scrollIntoView({ block: 'center' }); }
   if (b.dataset.a === 'ban' && confirm((g.ban ? 'Odbanować: ' : 'Zbanować: ') + g.nick + '?')) wyslij('gracz', { id, ban: !g.ban });
   if (b.dataset.a === 'pisze') wyslij('gracz', { id, pisze: !g.pisze });
   if (b.dataset.a === 'haslo') { const h = prompt('Nowe hasło dla gracza ' + g.nick + ' (co najmniej 6 znaków):'); if (h) wyslij('gracz', { id, haslo: h }); }
 };
 function rysujGraczy() {
   const s = $('szukaj').value.toLowerCase(), l = dane.gracze.filter(g => g.nick.toLowerCase().includes(s));
-  $('gracze').innerHTML = l.map(g => { const z = g.x === null ? '' : STREFY.find(q => g.x >= q.od && g.x < q.do)?.n || ''; return `<tr><td><i class="on ${g.online ? 't' : ''}"></i>${esc(g.nick)}${g.ban ? ' (ban)' : ''}</td><td>${g.poziom}</td><td>${li(g.kasa)}</td><td>${g.online ? esc(z) : 'offline'}</td><td>${g.czeka}</td><td><button data-a="daj" data-id="${g.id}">Daj coś</button><button class="c" data-a="pisze" data-id="${g.id}">${g.pisze ? 'Zabierz czat' : 'Daj czat'}</button><button class="c" data-a="haslo" data-id="${g.id}">Nowe hasło</button><button class="c" data-a="ban" data-id="${g.id}">${g.ban ? 'Odbanuj' : 'Zbanuj'}</button></td></tr>`; }).join('') || '<tr><td colspan="6">Nie ma tu jeszcze graczy.</td></tr>';
+  $('gracze').innerHTML = l.map(g => { const z = g.x === null ? '' : STREFY.find(q => g.x >= q.od && g.x < q.do)?.n || ''; return `<tr><td><i class="on ${g.online ? 't' : ''}"></i>${esc(g.nick)}${g.ban ? ' (ban)' : ''}</td><td>${g.poziom}</td><td>${li(g.kasa)}</td><td>${g.online ? esc(z) : 'offline'}</td><td>${g.czeka}</td><td><button class="c" data-a="pisze" data-id="${g.id}">${g.pisze ? 'Zabierz czat' : 'Daj czat'}</button><button class="c" data-a="haslo" data-id="${g.id}">Nowe hasło</button><button class="c" data-a="ban" data-id="${g.id}">${g.ban ? 'Odbanuj' : 'Zbanuj'}</button></td></tr>`; }).join('') || '<tr><td colspan="6">Nie ma tu jeszcze graczy.</td></tr>';
 }
 const opisE = e => { const d = e.dane; return { wydarzenie: () => WYDARZENIA[d.id]?.n, mutacja: () => 'Mutacja ' + MUTACJE[d.m]?.n + ', ' + d.szansa + '%', mnoznik: () => `Ceny ×${d.cena}, doświadczenie ×${d.xp}, szczęście +${Math.round(d.szcz * 100)}, brania ×${d.tempo}`, lowy: () => BESTIE.find(b => b.id === d.id)?.n + ', ' + STREFY[d.z]?.n, pogoda: () => 'Pogoda: ' + (POGODY[d.id]?.n || d.id) }[e.typ](); };
-let pierwszy = true, listaG = '';
+let pierwszy = true;
 async function odswiez() {
   const o = await wyslij('stan', {}, true); if (!o) return; dane = o; $('ile').textContent = 'Online: ' + o.gracze.filter(g => g.online).length + ' z ' + o.gracze.length;
   if (!$('gracze').contains(document.activeElement)) rysujGraczy();
   $('eLista').innerHTML = o.eventy.map(e => `<div class="ev"><span>${esc(opisE(e))}<br><small>jeszcze ${Math.floor(e.zostalo / 60)}:${String(e.zostalo % 60).padStart(2, '0')}</small></span><button class="c" data-id="${e.id}">Zatrzymaj</button></div>`).join('') || '<p>Nic teraz nie działa.</p>';
   $('dziennik').innerHTML = o.dziennik.map(d => `<li>${new Date(d.czas * 1000).toLocaleString('pl-PL')}: ${esc(d.opis)}</li>`).join('');
-  const h = opcje(o.gracze.map(g => [g.id, g.nick + (g.online ? ' (online)' : '')])); if (h !== listaG) { listaG = h; for (const s of document.querySelectorAll('.gracze')) { const v = s.value; s.innerHTML = h; if (v) s.value = v; } }
   if (pierwszy) { pierwszy = false; $('wOd').value = o.ust.nadawca; $('wSek').value = o.ust.admin_s; $('cKto').value = o.ust.czat; $('cSek').value = o.ust.czat_s; }
 }
-$('zWczytaj').onclick = async () => { const kod = $('zKod').value.trim(); if (!kod) { info('Najpierw wklej kod.', true); return; } if (!confirm('Zastąpić cały postęp gracza ' + nazwa('zGracz').replace(' (online)', '') + '? Tego nie da się cofnąć.')) return; if (await wyslij('wczytajZapis', { gracz: +$('zGracz').value, kod })) { $('zKod').value = ''; odswiez(); } };
+$('zWczytaj').onclick = async () => { const kod = $('zKod').value.trim(); if (!$('zGracz').value.trim()) { info('Wpisz nick gracza.', true); return; } if (!kod) { info('Najpierw wklej kod.', true); return; } if (!confirm('Zastąpić cały postęp gracza ' + $('zGracz').value.trim() + '? Tego nie da się cofnąć.')) return; if (await wyslij('wczytajZapis', { gracz: $('zGracz').value, kod })) { $('zKod').value = ''; odswiez(); } };
 odswiez(); setInterval(() => { if (!document.hidden) odswiez(); }, 2500);
 }

@@ -13,7 +13,7 @@ function odbiorcy(array $d): array {
         case 'wszyscy': return pytaj('SELECT id FROM gracze WHERE ban = 0')->fetchAll(PDO::FETCH_COLUMN);
         case 'online': return pytaj('SELECT id FROM gracze WHERE ' . onlineSql())->fetchAll(PDO::FETCH_COLUMN);
         case 'losowi': return pytaj('SELECT id FROM gracze WHERE ' . onlineSql() . ' ORDER BY ' . (mysql() ? 'RAND()' : 'RANDOM()') . ' LIMIT ?', [(int)liczba($d['ilu'] ?? 1, 1, 500, 1)])->fetchAll(PDO::FETCH_COLUMN);
-        case 'jeden': $id = wartosc('SELECT id FROM gracze WHERE id = ?', [(int)liczba($d['gracz'] ?? 0, 0, 1e12, 0)]); return $id === false ? [] : [$id];
+        case 'jeden': return [(int)graczNick($d)['id']];
     }
     return [];
 }
@@ -30,6 +30,11 @@ function wczytajAktualizacje(): void {
         if (function_exists('opcache_invalidate')) @opcache_invalidate($c, true);
     }
     require_once $c;
+}
+// Admin wpisuje nick, wielkość liter nie ma znaczenia
+function graczNick(array $d): array {
+    $n = tekst($d['gracz'] ?? '', 40); if ($n === '') blad('Wpisz nick gracza.');
+    return wiersz('SELECT * FROM gracze WHERE klucz = ?', [mb_strtolower($n)]) ?? blad("Nie ma gracza o nicku $n.");
 }
 function czyste(mixed $d): array { // proste pola: liczby, prawda/fałsz i krótkie teksty
     $w = []; foreach (array_slice(is_array($d) ? $d : [], 0, 12, true) as $k => $v) if (is_string($k) && preg_match('/^[a-z]{1,12}$/', $k)) { if (is_bool($v) || is_int($v)) $w[$k] = $v; elseif (is_float($v)) $w[$k] = $v; elseif (is_string($v)) $w[$k] = tekst($v, 60); } return $w;
@@ -80,10 +85,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
 
         case 'wiadomosc':
             $s = tekst($d['tekst'] ?? '', 200); $n = tekst($d['nadawca'] ?? '', 24) ?: 'Admin'; $sek = (int)liczba($d['sekundy'] ?? 5, 1, 60, 5); if ($s === '') blad('Wpisz treść wiadomości.');
-            $do = ($d['kto'] ?? '') === 'jeden' ? (int)liczba($d['gracz'] ?? 0, 0, 1e12, 0) : null; if ($do !== null && !wiersz('SELECT id FROM gracze WHERE id = ?', [$do])) blad('Wybierz gracza.');
+            $do = ($d['kto'] ?? '') === 'jeden' ? (int)graczNick($d)['id'] : null;
             pytaj('INSERT INTO wiadomosci (gracz, do_kogo, nadawca, tekst, sekundy, czas) VALUES (NULL, ?, ?, ?, ?, ?)', [$do, $n, $s, $sek, microtime(true)]); ustaw('nadawca', $n); ustaw('admin_s', $sek); dziennik("Wiadomość od $n: $s"); return [];
         case 'wczytajZapis': // zastępuje postęp gracza kodem zapisu z gry bez konta
-            $g = wiersz('SELECT id, nick, zapis FROM gracze WHERE id = ?', [(int)liczba($d['gracz'] ?? 0, 0, 1e12, 0)]); if (!$g) blad('Nie ma takiego gracza.');
+            $g = graczNick($d);
             $s = base64_decode(preg_replace('/\s+/', '', is_string($d['kod'] ?? null) ? $d['kod'] : ''), true); $o = $s === false ? null : json_decode($s); $z = $s === false ? null : json_decode($s, true);
             if (!is_object($o) || !is_array($z['wedki'] ?? null) || !$z['wedki']) blad('Ten kod jest niepoprawny. Skopiuj go w całości.'); if (strlen($s) > ZAPIS_MAX) blad('Zapis jest za duży.');
             $o->prez = []; $s = json_encode($o, JSON_UNESCAPED_UNICODE);
@@ -144,16 +149,16 @@ const f = document.getElementById('log'); if (f) f.onsubmit = async e => { e.pre
   <div id="ePola"></div><label>Ile minut<input id="eMin" type="number" min="0.5" max="1440" step="0.5" value="5"></label><button id="eStart">Odpal event</button>
   <h2 style="margin-top:18px">Teraz działa</h2><div id="eLista"></div><button class="c" id="eStop">Zatrzymaj wszystkie</button></section>
 <section><h2>Rozdaj</h2>
-  <div class="rzad"><label>Kto dostaje<select id="pKto"><option value="online">Wszyscy online</option><option value="losowi">Losowi z online</option><option value="jeden">Jeden gracz</option><option value="wszyscy">Wszystkie konta</option></select></label><label id="pIluL" hidden>Ilu losowych<input id="pIlu" type="number" min="1" max="500" value="1"></label><label id="pGraczL" hidden>Gracz<select id="pGracz" class="gracze"></select></label></div>
-  <label>Co<select id="pTyp"><option value="wedka">Wędka</option><option value="mapa">Mapa</option><option value="kompan">Kompan (pet)</option><option value="nastepna">Ryba przy następnym rzucie</option><option value="ryba">Ryba od razu do siatki</option><option value="kasa">Monety</option><option value="poziom">Poziomy</option><option value="xp">Doświadczenie</option><option value="perki">Punkty perków</option><option value="perk">Konkretny perk</option><option value="ulepszenie">Ulepszenie wędki</option><option value="runa">Runa</option><option value="lodz">Łódź</option><option value="stroj">Strój</option><option value="przyneta">Przynęty</option><option value="danie">Danie</option><option value="relikt">Relikt</option><option value="puchar">Puchar</option><option value="nurkowanie">Sprzęt do nurkowania</option><option value="akwarium">Miejsca w akwarium</option><option value="wyprawa">Ukończona wyprawa</option><option value="fala">Nowa Fala (bonusy)</option><option value="komplet">WSZYSTKO naraz</option></select></label>
+  <div class="rzad"><label>Kto dostaje<select id="pKto"><option value="online">Wszyscy online</option><option value="losowi">Losowi z online</option><option value="jeden">Jeden gracz</option><option value="wszyscy">Wszystkie konta</option></select></label><label id="pIluL" hidden>Ilu losowych<input id="pIlu" type="number" min="1" max="500" value="1"></label><label id="pGraczL" hidden>Nick gracza<input id="pGracz" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+  <label>Co<select id="pTyp"><option value="wedka">Wędka</option><option value="mapa">Mapa</option><option value="kompan">Kompan (pet)</option><option value="nastepna">Ryba przy następnym rzucie</option><option value="ryba">Ryba od razu do siatki</option><option value="kasa">Monety</option><option value="poziom">Poziomy</option><option value="xp">Doświadczenie</option><option value="perki">Punkty perków</option><option value="perk">Konkretny perk</option><option value="ulepszenie">Ulepszenie wędki</option><option value="runa">Runa</option><option value="lodz">Łódź</option><option value="stroj">Strój</option><option value="przyneta">Przynęty</option><option value="danie">Danie</option><option value="relikt">Relikt</option><option value="puchar">Puchar</option><option value="nurkowanie">Sprzęt do nurkowania</option><option value="akwarium">Miejsca w akwarium</option><option value="fabula">Quest: rozdziały fabuły</option><option value="zlecenia">Quest: obecne zlecenia</option><option value="wyprawa">Quest: wyprawa po wędkę</option><option value="atlas">Indeks: ryba w Atlasie</option><option value="muty">Indeks: mutacja w Kolekcji</option><option value="fala">Nowa Fala (bonusy)</option><option value="komplet">WSZYSTKO naraz</option></select></label>
   <div id="pPola"></div><button id="pDaj">Rozdaj</button></section>
 <section><h2>Wiadomość na ekranie</h2>
   <div class="rzad"><label>Od kogo<input id="wOd" maxlength="24"></label><label>Znika po (sekundy)<input id="wSek" type="number" min="1" max="60"></label></div>
-  <div class="rzad"><label>Do kogo<select id="wKto"><option value="wszyscy">Wszyscy</option><option value="jeden">Jeden gracz</option></select></label><label id="wGraczL" hidden>Gracz<select id="wGracz" class="gracze"></select></label></div>
+  <div class="rzad"><label>Do kogo<select id="wKto"><option value="wszyscy">Wszyscy</option><option value="jeden">Jeden gracz</option></select></label><label id="wGraczL" hidden>Nick gracza<input id="wGracz" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
   <label>Treść<textarea id="wTekst" maxlength="200" rows="3"></textarea></label><button id="wWyslij">Wyślij</button>
   <h2 style="margin-top:18px">Czat graczy</h2><div class="rzad"><label>Kto może pisać<select id="cKto"><option value="nikt">Nikt, tylko admin</option><option value="wybrani">Wybrani gracze</option><option value="wszyscy">Wszyscy</option></select></label><label>Znika po (sekundy)<input id="cSek" type="number" min="1" max="60"></label></div><button id="cZapisz">Zapisz czat</button></section>
-<section class="szer"><h2>Gracze</h2><label>Szukaj<input id="szukaj" type="search"></label><div class="tab"><table><thead><tr><th>Nick</th><th>Poziom</th><th>Monety</th><th>Łowisko</th><th>Czekające prezenty</th><th></th></tr></thead><tbody id="gracze"></tbody></table></div></section>
-<section><h2>Wczytaj postęp graczowi</h2><p>Wklej kod zapisu z gry bez konta. Obecny postęp tego gracza zostanie zastąpiony.</p><label>Gracz<select id="zGracz" class="gracze"></select></label><label>Kod zapisu<textarea id="zKod" rows="3" spellcheck="false"></textarea></label><button id="zWczytaj">Wczytaj postęp</button></section>
+<section class="szer"><div class="rzad" style="justify-content:space-between;align-items:center"><h2>Gracze</h2><button class="c" id="gChowaj" aria-expanded="true" aria-controls="gCalosc">Schowaj</button></div><div id="gCalosc"><label>Szukaj<input id="szukaj" type="search"></label><div class="tab"><table><thead><tr><th>Nick</th><th>Poziom</th><th>Monety</th><th>Łowisko</th><th>Czekające prezenty</th><th></th></tr></thead><tbody id="gracze"></tbody></table></div></div></section>
+<section><h2>Wczytaj postęp graczowi</h2><p>Wklej kod zapisu z gry bez konta. Obecny postęp tego gracza zostanie zastąpiony.</p><label>Nick gracza<input id="zGracz" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Kod zapisu<textarea id="zKod" rows="3" spellcheck="false"></textarea></label><button id="zWczytaj">Wczytaj postęp</button></section>
 <section><h2>Aktualizacja gry</h2><p id="aInfo" role="status">Pobiera najnowszą wersję z GitHuba. Konta i postęp graczy zostają.</p><button class="c" id="aSprawdz">Sprawdź</button> <button id="aStart">Zaktualizuj do najnowszej</button></section>
 <section><h2>Dziennik</h2><ul id="dziennik"></ul></section>
 <section><h2>Zmień hasło admina</h2><form id="zmiana"><label>Stare hasło<input type="password" name="stare" required autocomplete="current-password"></label><label>Nowe hasło<input type="password" name="nowe" required minlength="8" maxlength="72" autocomplete="new-password"></label><button>Zmień</button></form></section>

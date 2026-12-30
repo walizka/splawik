@@ -978,12 +978,17 @@ const RODZAJE = {
   nurkowanie: [() => Object.keys(SPRZET_NUR), k => { S.nur[k] = NUR_MAX; }, k => SPRZET_NUR[k].n + ' na najwyższym poziomie', 'cały sprzęt do nurkowania'],
   perk: [() => Object.keys(TALENTY), (k, n) => { const ile = Math.min(n, talMax() - tal(k)); if (ile > 0) { S.perkiX += ile; S.tal[k] = tal(k) + ile; } }, k => 'perk ' + TALENTY[k].n, 'wszystkie perki'],
   wyprawa: [() => WYPRAWY.map(w => w.id), k => { const w = WYPRAWY.find(q => q.id === k); S.wyp[k] = { k: w.kroki.length, ile: 0 }; if (WEDKI[w.w] && !S.wedki.includes(w.w)) S.wedki.push(w.w); }, k => 'ukończona wyprawa ' + WYPRAWY.find(q => q.id === k).n, 'wszystkie wyprawy ukończone'],
+  // Indeks: ryby w Atlasie i mutacje w Kolekcji
+  atlas: [() => RYBY.map(f => f.id), k => { S.atlas[k] = S.atlas[k] || { n: 1, w: RYBA[k].kg[0] }; if (Object.keys(S.atlas).length === RYBY.length && !S.wedki.includes(8)) S.wedki.push(8); }, k => RYBA[k].n + ' w Atlasie', 'cały Atlas ryb'],
+  muty: [() => Object.keys(MUTACJE), k => { S.muty[k] = S.muty[k] || 1; }, k => 'mutacja ' + MUTACJE[k].n + ' w Kolekcji', 'wszystkie mutacje w Kolekcji'],
   przyneta: [() => Object.keys(PRZYNETY), (k, n) => { S.przynety[k] = Math.min(1e6, (S.przynety[k] || 0) + n); S.przyneta = S.przyneta || k; }, (k, n) => PRZYNETY[k].n + ' × ' + n, 'wszystkie przynęty'],
   ryba: [() => Object.keys(RYBA), (k, n, d) => { const f = RYBA[k], m = ma(MUTACJE, d.m) ? d.m : null, w = d.o ? f.kg[1] * 1.2 : los(f.kg[0], f.kg[1]), zwykla = RYBY.includes(f), v = zwykla ? wartosc(f, w, m, !!d.o) : Math.round((STREFY[f.z] || STREFY[TAJNE - 1]).baza * (f.bestia ? 140 : 60) * (m ? MUTACJE[m].x : 1)); zap('r', 0, k, w, v, m, !!d.o, 'dar', { i: S.wedka, k: S.kompan, d: [S.danie && S.danie.id], e: [wyd && wyd.id] }); S.siatka.push({ f: k, w, v, m, o: !!d.o, z: !zwykla || f.r > 4 }); if (zwykla) { const y = S.atlas[k]; S.atlas[k] = { n: (y ? y.n : 0) + 1, w: Math.max(w, y ? y.w : 0) }; } if (m) S.muty[m] = (S.muty[m] || 0) + 1; }, (k, n, d) => RYBA[k].n + (ma(MUTACJE, d.m) ? ', ' + MUTACJE[d.m].n : '') + ' w siatce', 'po jednej z każdej ryby'],
 };
 function rozdaj(typ, co, n = 1, d = {}) {
   const [lista, daj, opis, wsz] = RODZAJE[typ], l = lista(); if (co === '*') { for (const q of l) daj(q, n, d); return wsz; } if (!l.includes(co)) return ''; daj(co, n, d); return opis(co, n, d);
 }
+// Kończy rozdziały fabuły razem z nagrodami i oddaje, ile się udało
+function skonczFabule(ile) { let n = 0; for (let q; n < ile && (q = krokFab()); n++) { S.kasa += q.nag; dodajXp(60 * (S.fab.i + 1)); if (q.w) dajWedke(q.w); S.fab = { i: S.fab.i + 1, ile: 0 }; } return n; }
 function dar(p) {
   if (S.prez.includes(p.id)) return; const d = p.dane || {}; let co = '';
   switch (p.typ) {
@@ -997,7 +1002,9 @@ function dar(p) {
     case 'danie': if (ma(DANIA, d.id)) { S.danie = { id: d.id, t: DANIA[d.id].czas * (1 + tal('kucharz') * .1) }; co = DANIA[d.id].n + ': ' + DANIA[d.id].b; } break;
     case 'akwarium': S.akwM = Math.min(12, S.akwM + calk(d.n, 8)); co = 'miejsca w akwarium: ' + S.akwM; break;
     case 'fala': S.fala = Math.min(999, S.fala + calk(d.n, 100)); for (const k in FALA_WEDKI) if (S.fala >= +k && !S.wedki.includes(FALA_WEDKI[k])) S.wedki.push(FALA_WEDKI[k]); co = 'bonusy fali: ' + S.fala; break;
-    case 'komplet': for (const k of ['wyprawa', 'mapa', 'wedka', 'lodz', 'kompan', 'stroj', 'relikt', 'puchar', 'nurkowanie']) rozdaj(k, '*'); rozdaj('perk', '*', 15); rozdaj('przyneta', '*', 100); S.akwM = 12; for (const i of S.wedki) S.ulep[i] = 10; co = 'WSZYSTKO, co jest w grze!'; break;
+    case 'fabula': { const n = skonczFabule(d.wsz ? 999 : calk(d.n, 99)); co = n ? (krokFab() ? 'ukończone rozdziały fabuły: ' + n : 'cała fabuła ukończona') : 'fabuła była już ukończona'; break; }
+    case 'zlecenia': for (const q of S.zlecenia) q.ile = q.cel; co = 'wszystkie zlecenia gotowe. Odbierz nagrody w Zadaniach!'; break;
+    case 'komplet': skonczFabule(999); for (const k of ['atlas', 'muty', 'wyprawa', 'mapa', 'wedka', 'lodz', 'kompan', 'stroj', 'relikt', 'puchar', 'nurkowanie']) rozdaj(k, '*'); rozdaj('perk', '*', 15); rozdaj('przyneta', '*', 100); S.akwM = 12; for (const i of S.wedki) S.ulep[i] = 10; co = 'WSZYSTKO, co jest w grze!'; break;
     default: if (ma(RODZAJE, p.typ)) co = rozdaj(p.typ, d.id ?? d.i ?? d.f, p.typ === 'przyneta' ? calk(d.n, 1e4) : Math.max(1, calk(d.n, 15)), d);
   }
   S.prez.push(p.id); if (S.prez.length > 400) S.prez.splice(0, S.prez.length - 400); if (co) { toast('Prezent: ' + co, 'dobrze'); dz('zdobycz', 3); } osiagniecia(); hud();
