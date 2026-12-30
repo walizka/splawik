@@ -24,6 +24,7 @@ function wczytajAktualizacje(): void {
         $u = 'https://raw.githubusercontent.com/walizka/splawik/main/serwer/aktualizacja.php?t=' . time(); $t = false; $p = 'brak curl';
         if (function_exists('curl_init')) { $q = curl_init($u); curl_setopt_array($q, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 25, CURLOPT_USERAGENT => 'gra-aktualizacja']); $t = curl_exec($q); $p = curl_error($q) ?: 'kod ' . curl_getinfo($q, CURLINFO_RESPONSE_CODE); }
         elseif (ini_get('allow_url_fopen')) { $t = @file_get_contents($u); $p = 'hosting nie wpuszcza na GitHuba'; }
+        if (is_string($t) && str_contains($t, 'function aktualizuj(') && !$dobry($t)) blad('GitHub podaje jeszcze starą kopię pliku. Spróbuj za 5 minut.', 502);
         if (!$dobry($t)) blad("Nie mogę pobrać pliku z GitHuba ($p).", 502);
         if (@file_put_contents($c, $t) !== strlen($t)) blad('PHP nie może zapisywać w folderze serwer. Zmień uprawnienia folderu gry na hostingu.', 500);
         if (function_exists('opcache_invalidate')) @opcache_invalidate($c, true);
