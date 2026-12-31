@@ -261,3 +261,17 @@ wyj('Wieszak z Szafy', null, [], [6.94, 3.77, .216, .773, 99999], '#d89a6a', [['
 OZDOBY.wieszak20 = (c, r, k, t) => { c.save(); c.rotate(Math.sin(t * 1.5) * .18); c.strokeStyle = '#ffd24f'; c.lineWidth = r * .16; c.lineCap = 'round'; c.beginPath(); c.arc(0, -r * .72, r * .26, 3.3, 7.6); c.lineTo(0, -r * .3); c.stroke(); c.strokeStyle = '#8a5a3c'; c.lineWidth = r * .24; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-r, r * .35); c.lineTo(0, -r * .3); c.lineTo(r, r * .35); c.closePath(); c.stroke(); wielokat(c, [[-r * .2, r * .46], [r * .2, r * .46], [r * .26, r * 1.02], [-r * .26, r * 1.02]], k); c.restore(); };
 WYGLADY[NR20] = ['bambus', 'wieszak20', 19, 4];
 { const b = { id: 'b-szafa', n: 'Szafa, Która Chodzi', od: 8, w: NR20, s: 'szafa', h: 40, c: ['#8a5a3c', '#a8744c', '#4a2f34'], p: '', d: 'W środku jest zima, trzy płaszcze i ktoś, kto prosi o ciszę.', r: 5, wedka: NR20, z: 0, kg: [50000, 180000], bestia: true }; BESTIE.push(b); RYBA[b.id] = b; }
+
+// ---------- kompanka ze Strychu Świata ----------
+KOMPANI.naparstka = { n: 'Myszka Naparstka', cena: 9000000000, p: ['podwoj', 28], k: ['#b8a898', '#f0b8b8', '#c8d0dc'], d: 'Pilnuje zgubionych guzików i pamięta, od czego który był.' };
+{ const stary = rysujKompana; rysujKompana = (c, id, x, y, kier, t, idzie) => {
+  if (id !== 'naparstka') return stary(c, id, x, y, kier, t, idzie);
+  const [a, b, d] = KOMPANI.naparstka.k, h = -12 + (idzie ? -Math.abs(Math.sin(t * 11)) * 5 : Math.sin(t * 2.4) * .8), n = Math.sin(t * 11) * (idzie ? 4 : 0);
+  c.save(); c.translate(x, y); c.scale(kier, 1); c.lineCap = 'round'; c.strokeStyle = b; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-12, h + 6); c.quadraticCurveTo(-28, h + 9, -27, h - 7 + Math.sin(t * 3) * 4); c.stroke();
+  for (const s of [-1, 1]) owal(c, s * 6 + s * n, -1, 5, 2.6, b); owal(c, 0, h + 2, 14, 11.5, a); owal(c, 2, h + 5, 8.5, 7.5, '#f4ece0');
+  owal(c, 5, h - 12, 11.5, 10, a); for (const [X, r] of [[-5, 7.4], [13, 6.6]]) { owal(c, X, h - 20, r, r, a); owal(c, X, h - 20, r * .6, r * .6, b); }
+  c.save(); c.translate(4, h - 21); c.rotate(-.1 + Math.sin(t * 2) * .04); wielokat(c, [[-8, 1], [8, 1], [6, -12], [-6, -12]], d); owal(c, 0, -12, 6, 2.4, '#e4eaf2'); prost(c, -9.5, -1, 19, 3.6, 1.6, '#9aa6b8'); for (let i = 0; i < 6; i++) owal(c, -4.5 + i % 3 * 4.5, -4.5 - Math.floor(i / 3) * 3.6, .9, .9, '#8894a8'); c.restore();
+  owal(c, 16, h - 9, 2, 1.7, '#d86a7a'); c.strokeStyle = '#8a7a6c'; c.lineWidth = .8; c.beginPath(); for (const q of [-2, 1.5]) { c.moveTo(13, h - 8); c.lineTo(22, h - 8 + q * 1.6); } c.stroke();
+  c.save(); c.translate(13, h + 3); c.rotate(.5 + Math.sin(t * 2.2) * .12); prost(c, -.9, -25, 1.8, 29, .9, '#dfe6f0'); owal(c, 0, 4, 2.2, 3.4, '#d8a040'); c.restore(); owal(c, 12, h + 3, 3.4, 3, a);
+  owal(c, 9, h - 13, 2.6, t % 3.7 < .12 ? .4 : 2.9, '#1a1412'); owal(c, 9.9, h - 14, .9, .9, '#fff'); c.restore();
+}; }

@@ -1988,6 +1988,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Myszka Naparstka": "Thimble the Mouse",
+"Pilnuje zgubionych guzików i pamięta, od czego który był.": "Guards lost buttons and remembers what each one came from.",
 "Pogłaszcz kraba": "Pet the crab",
 "Pogłaszcz pingwina": "Pet the penguin",
 "Pogłaszcz mysz": "Pet the mouse",
