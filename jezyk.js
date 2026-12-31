@@ -2395,6 +2395,7 @@ const EN = {
 "Salto (5)": "Backflip (5)",
 "Bańki (6)": "Bubbles (6)",
 "Leżak (7)": "Deckchair (7)",
+"Lampion (8)": "Lantern (8)",
 "Taniec (2)": "Dance (2)",
 "Radość (3)": "Cheer (3)",
 "Siad (4)": "Sit (4)",
