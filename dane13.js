@@ -462,3 +462,8 @@ LODZIE.push({ n: 'Kuter Pocztowy', cena: 18000000000, v: 2150, k: '#d8483f', k2:
     c.strokeStyle = '#ffd24f'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.arc(w * .66, -10, 5, 0, 6.29); c.stroke(); wielokat(c, [[w * .7, -14], [w * .92, -21], [w * .92, -7], [w * .7, -10]], '#ffd24f');
   } };
   rysujLodz = (c, nr, x, y, kier, t, przod) => { stara(c, nr, x, y, kier, t, przod); const l = LODZIE[nr]; if (przod && l.oz6) { c.save(); c.translate(x, y); c.scale(kier, 1); O[l.oz6](c, 64, t); c.restore(); } }; }
+
+// ---------- styl kuriera: ryba najpierw pokazuje kopertę z adresem, a potem pędzi prosto tam (ruch w nowyRuch w gra.js) ----------
+STYLE.kurier = { n: 'kurier', d: 'Koperta pokazuje, dokąd zaraz popłynie. Bądź tam pierwszy.' };
+const KURIERZY = new Set(['q320', 'q323', 'q324', 'q326', 't32', ...RYBY.filter(r => r.n === 'Listonosz').map(r => r.id)]);
+{ const stara = stylRyby; stylRyby = f => KURIERZY.has(f.id) ? 'kurier' : stara(f); }
