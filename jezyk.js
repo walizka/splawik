@@ -1988,6 +1988,7 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Pływa tu Wędrowna Żółwica, jeszcze {}.": "The Wandering Turtle is here for another {}.",
 "Zawołaj Żółwicę": "Call the Turtle",
 "Żółwica pamięta cię jeszcze z czasów, gdy byłeś małą wydrą.": "The Turtle remembers you from when you were a little otter.",
 "Mydełek": "Soapy",
