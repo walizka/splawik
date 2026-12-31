@@ -116,3 +116,15 @@ Object.assign(STROJE, {
   czapka16(c, a, b, d, t) { c.fillStyle = a; c.beginPath(); c.moveTo(-20, -62); c.quadraticCurveTo(-26, -82, 2, -83); c.quadraticCurveTo(30, -82, 24, -62); c.closePath(); c.fill(); prost(c, -19, -66, 42, 7, 2, b); wielokat(c, [[8, -60], [36, -57], [33, -53], [8, -55]], '#1c1a40'); gwiazda(c, 5, -73, 7 + Math.sin(t * 3) * .8, d, t * .6, 5, .45); const u = (t * .4) % 1, m = c.globalAlpha; c.globalAlpha = m * Math.sin(u * 3.14); owal(c, 2 + Math.cos(u * 6.28) * 30, -80 + Math.sin(u * 6.28) * 7, 3, 3, d); c.globalAlpha = m; },
   };
   rysujCzapke = (c, t) => { const { cz, k } = STROJE[WYGLAD.id]; N[cz] ? N[cz](c, ...k, t) : stara(c, t); }; }
+
+// ---------- łodzie ----------
+LODZIE.push(
+  { n: 'Filiżanka Pełnomorska', cena: 9000000000, v: 2100, k: '#fbfaf6', k2: '#3f6fc0', typ: 0, oz4: 'filizanka', fx: '#e8b03a', d: 'Nie przecieka. Najwyżej się przelewa.' },
+  { n: 'Wagonik Linii Zero', cena: 20000000000, v: 2150, k: '#ff7f6f', k2: '#ffe9a0', typ: 0, oz4: 'wagonik', fx: '#ffe08f', d: 'Staje na żądanie. Czyje, nie wiadomo.' },
+);
+{ const stara = rysujLodz, O = {
+  filizanka(c, w, t) { const m = c.globalAlpha; c.strokeStyle = '#fbfaf6'; c.lineWidth = 8; c.beginPath(); c.arc(-w - 3, -2, 13, 1.3, 5); c.stroke(); for (let i = 0; i < 5; i++) owal(c, -w + 24 + i * (w * 2 - 48) / 4, 4 + i % 2 * 4, 5, 5, '#3f6fc0'); lamana(c, [[w - 34, -8], [w - 26, 0], [w - 33, 7], [w - 24, 15]], '#e8b03a', 3); for (let i = 0; i < 4; i++) { const u = (t * .4 + i / 4) % 1; c.globalAlpha = m * Math.sin(u * 3.14) * .5; owal(c, w - 18 + Math.sin(t * 1.6 + i * 2) * 6, -18 - u * 42, 5 + u * 6, 6 + u * 6, '#ffffff'); } c.globalAlpha = m; },
+  wagonik(c, w, t) { const m = c.globalAlpha; for (let i = 0; i < 4; i++) { c.globalAlpha = m * (.7 - i * .12); prost(c, -w - 30 - i * 13 - Math.sin(t * 7 + i * 2) * 6, -6 + i * 5, 34, 3.5, 1, i % 2 ? '#ffffff' : '#ffb04f'); } c.globalAlpha = m; for (let i = 0; i < 5; i++) prost(c, -w + 15 + i * (w * 2 - 40) / 5, -3, 14, 11, 3, Math.sin(t * 1.7 + i * 2) > -.7 ? '#ffe9a0' : '#2c2658'); prost(c, -w + 8, 12, w * 2 - 20, 3, 1, '#4f4888'); c.globalAlpha = m * .35; owal(c, w - 2, -8, 22, 22, '#fff0b0'); c.globalAlpha = m; owal(c, w - 2, -8, 7, 7, '#ffffff'); gwiazda(c, w - 2, -30, 9 + Math.sin(t * 3), '#ffe08f', t * .7, 5, .45); },
+  };
+  rysujLodz = (c, nr, x, y, kier, t, przod) => { stara(c, nr, x, y, kier, t, przod); const l = LODZIE[nr]; if (przod && l.oz4) { c.save(); c.translate(x, y); c.scale(kier, 1); O[l.oz4](c, l.typ > 1 ? 80 : 64, t); c.restore(); } }; }
+OSIAGNIECIA.find(o => o[0] === 'lodzie')[2].push(27);
