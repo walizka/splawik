@@ -305,3 +305,10 @@ Object.assign(STROJE, {
   zac15(c, a, b, d, t) { const y = -80 + Math.sin(t * 1.6) * 2, m = c.globalAlpha; c.globalAlpha = m * .25; owal(c, 2, y, 27, 27, b); c.globalAlpha = m; for (let i = 0; i < 12; i++) { const A = i * .5236 + t * .35, q = 20 + Math.sin(t * 2.4 + i * 2) * 4; wielokat(c, [[2 + Math.cos(A - .13) * 11, y + Math.sin(A - .13) * 11], [2 + Math.cos(A) * q, y + Math.sin(A) * q], [2 + Math.cos(A + .13) * 11, y + Math.sin(A + .13) * 11]], i % 2 ? b : d); } owal(c, 2, y, 13, 13, d); owal(c, 2, y, 11.6, 11.6, a); gwiazda(c, 11, y - 9, 5 + Math.sin(t * 3), '#ffffff', t, 4, .25); },
   };
   rysujCzapke = (c, t) => { const { cz, k } = STROJE[WYGLAD.id]; N[cz] ? N[cz](c, ...k, t) : stara(c, t); }; }
+
+// Osiągnięcia: serwer liczy je tak samo ($n w kontrola.php)
+OSIAGNIECIA.push(
+  ['wyprawy', 'Ukończone wyprawy', [1, 5, 12, 24, WYPRAWY.length], s => WYPRAWY.filter(w => s.wyp[w.id] && s.wyp[w.id].k >= w.kroki.length).length],
+  ['tropy', 'Rozwiązane tropy', [1, 5, 15, 30, 60], s => s.trop.n],
+  ['pogodowe', 'Ryby z nowych pogód', [1, 3, 6, 9], s => RYBY.filter(r => ['wiatr', 'zacmienie', 'przyplyw'].includes(r.w) && s.atlas[r.id]).length],
+);
