@@ -306,7 +306,7 @@ function pokazy(dt) {
   const szybciej = 1 + tal('showman') * .05, z = R.zeg ||= {};
   for (const [id, v] of WEDKI[S.wedka].pas || []) {
     const q = POKAZY[id]; if (!q) continue;
-    if (id === 'szal') { if (R.w_polu && (z.szal = (z.szal ?? .7) - dt * szybciej) <= 0) { z.szal = .8; R.ps += v / 100 * (R.boss ? R.tw.pokaz : 1); odpal('szal', v); dz('klik'); if ((R.ciosy = (R.ciosy || 0) + 1) % 3 === 0) { R.szal = 3; napisy.push({ s: 'SZAŁ!', k: '#ff8fe0', t: 0, x: R.x }); wstrzas(.4); if (S.dzwiek) [784, 988, 1175, 1568].forEach((f, i) => ton(f, .25, .06, 'triangle', i * .05)); } } continue; }
+    if (id === 'szal') { if (R.w_polu && (z.szal = (z.szal ?? .7) - dt * szybciej) <= 0) { z.szal = .8; R.ps += v / 100 * (R.boss ? R.tw.pokaz : 1); odpal('szal', v); dz('klik'); efekty.at(-1).nr = R.ciosy = (R.ciosy || 0) + 1; if (R.ciosy % 3 === 0) { R.szal = 3; napisy.push({ s: 'SZAŁ!', k: '#ff8fe0', t: 0, x: R.x }); wstrzas(.4); if (S.dzwiek) [784, 988, 1175, 1568].forEach((f, i) => ton(f, .25, .06, 'triangle', i * .05)); } } continue; }
     if (id === 'disco') { R.disco = R.w_polu ? Math.min(8, (R.disco || 0) + dt * szybciej) : Math.max(0, (R.disco || 0) - dt * 4); continue; }
     if (!q.co || (q.raz && z[id] === 'raz') || !(R.w_polu || q.zawsze)) continue;
     if ((z[id] = (z[id] ?? q.co * .6) - dt * szybciej) > 0) continue; z[id] = q.raz ? 'raz' : q.co;
@@ -353,7 +353,7 @@ function hol(dt) {
   R.ps += R.w_polu ? dt / (5 + RZADKOSCI[R.f.r].trud * 7) * holX() * R.przysp * (R.ciezka ? .75 : R.boss ? R.tw.hol : 1) : R.czas < 1.2 ? 0 : -dt / (8.5 - R.tr * 3.5) * (1 - tal('cierpliwosc') * .04);
   if (R.w_polu && (R.tik -= dt) <= 0) { dz('tik'); R.tik = .11; } if (Math.random() < dt * 8) bryzg(R.x, 0, 2);
   if (!R.w_polu && R.czas > 1.2) R.czysto = false; if (pas('cios') && R.ps >= pas('cios') / 100) R.ps = 1;
-  if (R.boss) { R.zapas = Math.min(.12, (R.zapas ?? .12) + R.tw.limit * dt); const d = R.ps - (R.ps0 ?? R.tw.start); if (d > 0) { const u = Math.min(d, R.zapas); R.ps -= d - u; R.zapas -= u; } }
+  if (R.boss) { R.zapas = Math.min(.12, (R.zapas ?? .12) + R.tw.limit * (R.szal > 0 ? 1 + pas('szal') / 10 : 1) * dt); const d = R.ps - (R.ps0 ?? R.tw.start); if (d > 0) { const u = Math.min(d, R.zapas); R.ps -= d - u; R.zapas -= u; } }
   if (R.ps <= 0 && pas('ratunek') && !R.ratunek) { R.ratunek = true; R.ps = pas('ratunek') / 100; toast('Druga szansa! Ryba wraca.', 'dobrze'); }
   if (R.ps <= 0 && pas('odrodzenie') && !R.odr) { R.odr = true; R.ps = pas('odrodzenie') / 100; turboNa(2, 4); odpal('odrodzenie', pas('odrodzenie')); }
   R.ps0 = R.ps;
@@ -855,6 +855,18 @@ function drzewo(typ, x, y, cn) {
   else if (typ === 'lod') { wielokat(c, [[x - 27, y + 4], [x - 9, y - 90], [x + 3, y - 65], [x + 27, y + 4]], cn('#c9ecf9')); wielokat(c, [[x - 9, y - 90], [x + 3, y - 65], [x + 27, y + 4], [x, y + 4]], cn('#8cc6e2')); }
   else { wielokat(c, [[x - 48, y + 4], [x - 15, y - 88], [x + 15, y - 88], [x + 48, y + 4]], cn('#3b2933')); wielokat(c, [[x + 3, y - 88], [x + 15, y - 88], [x + 48, y + 4], [x + 11, y + 4]], cn('#281b25')); wielokat(c, [[x - 15, y - 88], [x + 15, y - 88], [x + 6, y - 64], [x + 1, y - 38], [x - 5, y - 68]], '#ff7a3a'); }
 }
+// Cięcia wędki widać prosto na rybie na pasku: ostrze przelatuje, zostaje jasna rysa, co trzeci cios szału to krzyż
+const cieciaPaska = () => efekty.flatMap(e => e.id === 'szal' ? [{ u: e.t / .42, s: e.s, nr: e.nr || 1, v: e.v }] : e.id === 'ciecia' ? POKAZY.ciecia.kiedy.map((k, i) => ({ u: (e.t - k + .04) / .26, s: (e.s + i * .37) % 1, nr: 1, v: e.v })) : []).filter(q => q.u >= 0 && q.u < 1);
+function rysujCiecie(x, y, q) {
+  const duze = q.nr % 3 === 0, L = duze ? 62 : 46, lot = Math.min(1, q.u / .3), zan = 1 - Math.max(0, (q.u - .3) / .7), kol = TECZA[Math.floor(q.s * 7)];
+  for (const kat of duze ? [-.8, .8] : [(q.s < .5 ? -1 : 1) * (.45 + q.s * .7)]) {
+    c.save(); c.translate(x, y); c.rotate(kat); const a = -L, b = -L + 2 * L * lot;
+    for (const [g, k, m] of [[duze ? 15 : 11, kol, .55], [duze ? 7 : 5, '#ffffff', 1]]) { c.globalAlpha = zan * m; c.fillStyle = k; c.beginPath(); c.moveTo(a, 0); c.quadraticCurveTo((a + b) / 2, -g * zan, b, 0); c.quadraticCurveTo((a + b) / 2, g * zan * .5, a, 0); c.fill(); }
+    if (!spokojnie) for (let i = 0; i < 5; i++) { const w = (i - 2) * L * .36; c.globalAlpha = zan; owal(c, w + q.u * w * .5, (i % 2 ? 1 : -1) * q.u * 30, 3 * zan, 3 * zan, i % 2 ? '#ffffff' : kol); }
+    c.restore();
+  }
+  c.globalAlpha = 1;
+}
 // Hol: prosty pasek. Trzymanie przesuwa pole w prawo, puszczenie w lewo.
 function wskaznik() {
   const s = Math.min(W - 32, 640), h = 46, x = (W - s) / 2, y = H - Math.max(118, H * .2), rz = RZADKOSCI[R.f.r], wx = v => x + v * s;
@@ -864,8 +876,10 @@ function wskaznik() {
   c.save(); c.beginPath(); c.roundRect(x, y, s, h, 12); c.clip(); c.fillStyle = '#fff1d2'; c.fillRect(x, y, s, h);
   const l = wx(R.pole - R.szer / 2), d = R.szer * s; if (R.przysp > 1.05) { const g = c.createLinearGradient(l, 0, l + d, 0); for (let i = 0; i < 7; i++) g.addColorStop(i / 6, TECZA[(i + Math.floor(t * 5)) % 7]); c.fillStyle = g; } else c.fillStyle = R.w_polu ? '#37c98b' : '#ff6a4d'; c.fillRect(l, y, d, h); c.fillStyle = '#ffffff55'; c.fillRect(l, y, d, 8); c.restore();
   if (R.perla) { const px = wx(R.perla.x), py = y + h / 2, u = R.perla.t / PERLA_T; c.strokeStyle = '#e0609f'; c.lineWidth = 3; c.beginPath(); c.arc(px, py, 15, -1.57, -1.57 + 6.283 * u); c.stroke(); owal(c, px, py, 10, 10, '#f3b8d2'); owal(c, px, py, 8.6, 8.6, '#fff4fa'); owal(c, px - 3, py - 3, 2.8, 2.8, '#ffffff'); owal(c, px + 2.5, py + 3, 3, 2, '#f6cfe2'); }
-  const rx = wx(R.ryba); prost(c, rx - 3, y - 7, 6, h + 14, 3, R.lod ? '#6fd0ff' : '#10333a'); owal(c, rx, y + h / 2, 21, 21, R.lod ? '#4fa8d8' : '#10333a');
+  const cc = cieciaPaska(), ud = cc.length && !spokojnie ? Math.sin(t * 90) * 4 * (1 - Math.min(...cc.map(q => q.u))) : 0;
+  const rx = wx(R.ryba) + ud; prost(c, rx - 3, y - 7, 6, h + 14, 3, R.lod ? '#6fd0ff' : '#10333a'); owal(c, rx, y + h / 2, 21, 21, R.lod ? '#4fa8d8' : '#10333a');
   rysujRybe(c, R.f, rx, y + h / 2, 34, t, S.atlas[R.f.id] ? { lustro: R.cel < R.ryba } : { cien: '#fff', lustro: R.cel < R.ryba });
+  for (const q of cc) rysujCiecie(rx, y + h / 2, q);
   prost(c, x, y + h + 13, s, 12, 6, '#ffffff2e'); if (R.ps > .01) prost(c, x, y + h + 13, Math.max(12, s * ogr(R.ps, 0, 1)), 12, 6, R.ps < .2 ? '#ff6a4d' : '#ffc83d');
   c.font = '800 14px Nunito,sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(S.zlowione < 4 ? 'Trzymaj: w prawo. Puść: w lewo.' : S.zlowione < 8 ? 'Najedź polem na perłę: więcej postępu i lepsza cena.' : STYLE[R.boss ? STYLE_WLADCY[R.faza - 1] : R.styl].d, x + s / 2, y + h + 46);
   if (R.blyskP) { c.globalAlpha = R.blyskP; prost(c, x, y, s, h, 12, '#ffffff'); c.globalAlpha = 1; }

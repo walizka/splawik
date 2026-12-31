@@ -35,7 +35,7 @@ wyj('Macki z Głębin', 1500000, [5], [2.5, 2.1, .12, .45, 30000], '#a05fe0', [[
 wyj('Tysiąc Cięć', 3000000, [6], [2.8, 2.4, .128, .47, 35000], '#ff5f8f', [['ciecia', 1.6], ['turbo', 25]], '', 'Sushi, zanim zdążysz pomyśleć „ryż”.');
 wyj('Deszcz Komet', 9000000, [8], [3.4, 2.6, .145, .54, 70000], '#7fe8ff', [['komety', 4], ['m_kometowa', 16]], 'gwiazdy', 'Pomyśl życzenie. Pięć razy.');
 wyj('Horyzont Zdarzeń', 22000000, [8], [4, 2.8, .16, .58, 99999], '#a86fff', [['dziura', 2.5], ['m_zagieta', 16]], 'gwiazdy', 'Stąd nie ucieka nawet światło. Ani okoń.');
-wyj('Królowa Brylantów', null, [], [4.2, 2.8, .16, .58, 99999], '#4fe0a4', [['szal', 4], ['m_brylantowa', 25]], 'tecza', 'Wchodzi pierwsza, świeci ostatnia.');
+wyj('Królowa Brylantów', null, [], [7, 3.8, .22, .78, 99999], '#4fe0a4', [['szal', 6], ['turbo', 120], ['m_brylantowa', 35]], 'tecza', 'Wchodzi pierwsza, świeci ostatnia.');
 wyj('Turbośrubka', 2500, [0], [.5, 1.4, .06, .18, 120], '#ffc83d', [['turbo', 10]], '', 'Mała, tania i bardzo się śpieszy.');
 wyj('Rakieta Dziadka', 900000, [3], [2.2, 2.3, .115, .42, 20000], '#ff6a4d', [['turbo', 60]], 'ogien', 'Dziadek mówi, że jest legalna.');
 wyj('Nadświetlna', 5000000, [7], [2.6, 3, .12, .44, 40000], '#7ff0ff', [['turbo', 110], ['m_swietlna', 15]], 'gwiazdy', 'Złowiłeś rybę, zanim zarzuciłeś.');
@@ -107,7 +107,7 @@ WYPRAWY.push(
   { id: 'sen', n: 'Ostatnia mapa', kto: 'Sowa', po: 8, w: 119, kroki: [
     { tx: 'Są miejsca, do których płynie się z zamkniętymi oczami.', t: 'noc', cel: 35 }, { tx: 'Pokaż mi atlas. Gruby atlas.', t: 'atlas', cel: 90, otw: 18 }, { tx: 'Dno Snów jest na mapie. Wróć, zanim zadzwoni budzik.', t: 'strefa', z: 18, cel: 25 }] },
   { id: 'brylant', n: 'Pokaz Królowej', kto: 'Czapla', po: 7, w: 133, kroki: [
-    { tx: 'Królowa nie wychodzi do byle kogo. Pokaż styl.', t: 'czysto', cel: 25 }, { tx: 'Publiczność lubi kolory. Dużo kolorów.', t: 'mut', cel: 30 }, { tx: 'Teraz legendy do pierwszego rzędu.', t: 'rzad', r: 4, cel: 8 }, { tx: 'Brylanty kosztują. Dwadzieścia pięć milionów i jest twoja.', t: 'daj', cel: 25000000 }] },
+    { tx: 'Królowa nie wychodzi do byle kogo. Pokaż styl.', t: 'czysto', cel: 100 }, { tx: 'Publiczność lubi kolory. Dużo kolorów.', t: 'mut', cel: 120 }, { tx: 'W pierwszym rzędzie siadają tylko mity.', t: 'rzad', r: 5, cel: 15 }, { tx: 'Brylanty kosztują. Dwadzieścia pięć milionów i jest twoja.', t: 'daj', cel: 25000000 }] },
 );
 FABULA.push(
   { n: 'List w butelce', kto: 'Kapitan', tx: 'Myślałeś, że to koniec? Morze dopiero się obudziło.', t: 'mut', cel: 15, nag: 4000000 },

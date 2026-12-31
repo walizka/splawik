@@ -23,7 +23,7 @@ const POKAZY = {
   odrodzenie: { n: 'Lot feniksa', o: v => `gdy ryba ma uciec, feniks odradza hol na ${v}% i przyspiesza go 2× na 4 s (raz na hol)`, T: 2, wstrzas: .5, tx: 'JESZCZE NIE!', k: '#ffb03f', nuty: [523, 784, 1047, 1568] },
   gwiazdozbior: { n: 'Gwiazdozbiór', o: v => `perły pojawiają się 2× częściej, a po zebraniu ${v} masz rybę od razu`, T: 1.4, tx: 'KOMPLET!', k: '#fff2a8', nuty: [784, 988, 1175, 1568] },
   disco:    { n: 'Dyskoteka', o: v => `każda sekunda z rybą w polu rozkręca imprezę: hol szybszy o ${v}% za poziom, do 8 poziomów. Ryba ucieka, muzyka gaśnie`, k: '#ff8fe0' },
-  szal:     { n: 'Brylantowy szał', o: v => `gdy ryba jest w polu, wędka sama zadaje ciosy po +${v}% postępu. Trzeci cios włącza SZAŁ: hol 2,5× szybszy, a szał gaśnie przez 3 s`, T: .5, k: '#ff8fe0' },
+  szal:     { n: 'Brylantowy szał', o: v => `gdy ryba jest w polu, wędka sama zadaje ciosy po +${v}% postępu. Trzeci cios włącza SZAŁ: hol 2,5× szybszy, a szał gaśnie przez 3 s. W szale bestie i władcy słabną o ${v * 10}% szybciej`, T: .5, k: '#ff8fe0' },
 };
 for (const k in POKAZY) PASYWY[k] = [POKAZY[k].n, POKAZY[k].o];
 PASYWY.turbo = ['Turbo', v => `ryby łapiesz o ${v}% szybciej`];
