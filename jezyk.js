@@ -1987,6 +1987,7 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Kliknij w wodę, żeby nakarmić ryby.": "Click the water to feed the fish.",
 "spokojna": "calm",
 "drgacz": "twitcher",
 "falowa": "wavy",
