@@ -59,6 +59,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Pomoc w holu (`POMOC`, `pomocnicy` w `gra.js`): każdy gracz obok dodaje 10% do szybkości holu, najwyżej trzech. Liczy się samo z pozycji, bez zapisu.
 - Mapy skarbów (`SKARB`, `S.skarb`, `wylowSkarb` w `gra.js`): 6% ryb daje mapę, najwyżej jedna naraz. Los, miejsce i nagroda wynikają z numeru losu ryby, a serwer pamięta mapę w `$k['mapa']` i wypłaca skarb raz.
 - Listy w butelkach (`LISTY` w `dane13.js`, `S.listy`): co trzecia butelka daje następny list, a czyta się je w Atlasie. To sama opowieść, bez nagród.
+- Gablota Zgub (`ZGUBY` w `dane13.js`, `S.zguby`): 12% ryb ze Strychu Świata (31) daje nową zgubę. Sama kolekcja, bez nagród, tak jak listy.
 - Muzyka układa się sama z akordów w `NASTROJE` (`gra.js`). Tajne mapy mają nastrój w `NASTROJ_MAPY`, w kolejności łowisk: nowa mapa potrzebuje tam wpisu.
 - Nowa mapa potrzebuje wpisu w każdej z tabel: `STREFY`, `WYSPY`, `KOLORY_WYSP`, `DRZEWA`, `WLADCY`, `RELIKTY`, `RELIKT_OZDOBA`, `RELIKT_KOLOR`, `KRAJ`, `KLIMAT`, `NASTROJ_MAPY`. Bez ozdoby reliktu gra się wywala przy jego rysowaniu.
 - Tryb zdjęć (`foto`, `zdjecie` w `gra.js`): klawisz P albo Opcje. Nowy stały element interfejsu dopisz do listy `body.foto` w `style.css`. Akcja z `AKCJE`, która zamyka okno, musi oddać `true`.

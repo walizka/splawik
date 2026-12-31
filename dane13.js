@@ -284,3 +284,19 @@ LODZIE.push({ n: 'Pływająca Komoda', cena: 14000000000, v: 2125, k: '#a8744c',
     const X = -w * .84, m = c.globalAlpha; prost(c, X - 1.5, -46, 3, 34, 1, '#6a4634'); c.globalAlpha = m * (.2 + .05 * Math.sin(t * 3)); owal(c, X, -48, 30, 27, '#ffe08f'); c.globalAlpha = m; wielokat(c, [[X - 7, -62], [X + 7, -62], [X + 14, -43], [X - 14, -43]], '#ffd890'); prost(c, X - 14, -45, 28, 2.6, 1, '#d86a6a');
   } };
   rysujLodz = (c, nr, x, y, kier, t, przod) => { stara(c, nr, x, y, kier, t, przod); const l = LODZIE[nr]; if (przod && l.oz5) { c.save(); c.translate(x, y); c.scale(kier, 1); O[l.oz5](c, 64, t); c.restore(); } }; }
+
+// ---------- Gablota Zgub: rzeczy wyławiane na Strychu Świata; bez nagród, więc kontrola ich nie liczy ----------
+const ZGUBY = [
+  ["Druga rękawiczka", "Czeka na pierwszą od czterech zim."],
+  ["Parasol bez deszczu", "Otwarty ostatnio w bardzo słoneczny wtorek."],
+  ["Kostka domina", "Same szóstki. Reszta kompletu się obraziła."],
+  ["Klucz do pamiętnika", "Pamiętnik dawno się otworzył. Ze starości."],
+  ["Bilet do kina", "Rząd siódmy, miejsce obok kogoś ważnego."],
+  ["Ołówek po dziadku", "Zostały dwa centymetry i wszystkie dobre pomysły."],
+  ["Szklana kulka", "W środku widać lato, jeśli przymknąć jedno oko."],
+  ["Guzik od płaszcza", "Płaszcz twierdzi, że nigdy go nie było."],
+  ["Pocztówka bez adresu", "„Tu jest pięknie”. Nikt nie wie gdzie."],
+  ["Budzik, który odpuścił", "Zatrzymał się o siódmej i od tej pory wszyscy śpią."],
+  ["Latarka na jedną noc", "Świeci tylko wtedy, gdy ktoś opowiada historię."],
+  ["Pudełko po wszystkim", "Puste, a i tak nikt nie umie go wyrzucić."],
+];
