@@ -1988,6 +1988,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Kuter Pocztowy": "Mail Cutter",
+"Dopływa zawsze, czasem nawet tam, gdzie trzeba.": "It always arrives, sometimes even at the right place.",
 "Zimne ognie": "Sparklers",
 "Doręcz paczki Poczty Wydry": "Deliver Otter Post parcels",
 "Torba Doręczyciela": "Courier's Satchel",

@@ -451,3 +451,14 @@ OZDOBY.torba24 = (c, r, k, t) => { c.save(); c.rotate(Math.sin(t * 1.6) * .14); 
 WYGLADY[NR24] = ['bambus', 'torba24', 18, 3];
 WYPRAWY.push({ id: 'doreczyciel', n: 'Zastępstwo na poczcie', kto: 'Żółw', po: 3, w: NR24, kroki: [
   { tx: 'Listonosz ma urlop. Od czerwca. Zeszłego roku. Rozwieziesz kilka paczek?', t: 'dostawa', cel: 5 }, { tx: 'Dorzuć się do znaczków. Te stare ktoś polizał.', t: 'daj', cel: 2000000 }, { tx: 'Świetnie ci idzie! Zostały już tylko te z piwnicy.', t: 'dostawa', cel: 20 }] });
+
+// ---------- łódź z Zatoki Spóźnionych Listów ----------
+LODZIE.push({ n: 'Kuter Pocztowy', cena: 18000000000, v: 2150, k: '#d8483f', k2: '#ffd24f', typ: 0, oz6: 'poczta', fx: '#fff6e0', d: 'Dopływa zawsze, czasem nawet tam, gdzie trzeba.' });
+{ const stara = rysujLodz, O = {
+  poczta(c, w, t) {
+    prost(c, -w * .8, -5, w * 1.5, 5, 2, '#fff6e0'); koperta21(c, w * .34, 3, 19, 0);
+    for (const [X, h, k] of [[-w * .62, 24, '#c8a878'], [-w * .3, 19, '#b89468']]) { prost(c, X - 11, -6 - h, 22, h, [9, 9, 4, 4], k); prost(c, X - 7, -8 - h, 14, 4, 2, '#7a5a3a'); koperta21(c, X + 1, -11 - h + Math.sin(t * 2 + X) * 1.2, 13, .25 + Math.sin(t * 1.7 + X) * .1, '#fff6e0'); }
+    const X = -w * .9, f = Math.sin(t * 3) * 3; prost(c, X - 1.5, -74, 3, 70, 1, '#6a4a40'); wielokat(c, [[X + 1, -74], [X + 31, -71 + f], [X + 31, -53 + f], [X + 1, -56]], '#fff6e0'); lamana(c, [[X + 2, -73], [X + 16, -62 + f * .5], [X + 30, -70 + f]], '#c8a880', 1.5); owal(c, X + 16, -61 + f * .5, 3, 3, '#d8483f');
+    c.strokeStyle = '#ffd24f'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.arc(w * .66, -10, 5, 0, 6.29); c.stroke(); wielokat(c, [[w * .7, -14], [w * .92, -21], [w * .92, -7], [w * .7, -10]], '#ffd24f');
+  } };
+  rysujLodz = (c, nr, x, y, kier, t, przod) => { stara(c, nr, x, y, kier, t, przod); const l = LODZIE[nr]; if (przod && l.oz6) { c.save(); c.translate(x, y); c.scale(kier, 1); O[l.oz6](c, 64, t); c.restore(); } }; }

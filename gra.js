@@ -818,6 +818,11 @@ function pocztaZrob(b) {
   const q = p.p, szybko = zegar() - q.t <= POCZTA.ekspres, v = Math.round(pocztaNag(q.i, q.c) * (szybko ? 1.5 : 1)); p.p = null; p.n++; S.kasa += v; zap('dorecz', v, q.d, q.i); dz('kasa'); for (const w of WYPRAWY) { const st = stanWyp(w), k = st && w.kroki[st.k]; if (k && k.t === 'dostawa' && st.ile < k.cel && ++st.ile >= k.cel) toast('Wyprawa: ' + w.n + '. Krok gotowy!', 'dobrze'); } bryzg(S.x, -70, 16, '#ffd86f');
   toast((szybko ? 'Ekspres! Paczka doręczona: +' : 'Paczka doręczona: +') + kasa(v) + ' monet.', 'dobrze', 5000); zapisz();
 }
+// Wieziona paczka; dopóki liczy się ekspres, świeci na złoto
+function rysujPaczke(c, x, y, t, szybko) {
+  c.save(); c.translate(x, y + Math.sin(t * 2.6) * .8); c.rotate(Math.sin(t * 1.9) * .05); if (szybko) { const m = c.globalAlpha; c.globalAlpha = m * (.22 + .1 * Math.sin(t * 5)); owal(c, 0, -9, 25, 22, '#ffd24f'); c.globalAlpha = m; }
+  prost(c, -13, -19, 26, 20, 2.5, '#c8925a'); prost(c, -13, -19, 26, 5, 2, '#dba86c'); prost(c, -2.5, -19, 5, 20, 0, '#5f8fb8'); prost(c, -13, -10, 26, 4, 0, '#5f8fb8'); prost(c, 5, -17, 6, 6, 1, '#d8483f'); c.restore();
+}
 function rysujSkrzynke(c, i, t, cn) {
   const p = S.poczta, x = pocztaX(i), y = -51, moja = p.p && p.p.c === i, d = Math.floor(zegar() / POCZTA.co), jest = !p.p && S.dalej > 0 && i <= S.dalej && !(p.d === d && p.m >> i & 1);
   prost(c, x - 4, y - 38, 8, 40, 1, cn('#5a4038')); prost(c, x - 20, y - 74, 40, 38, [20, 20, 4, 4], cn('#d8483f')); prost(c, x - 13, y - 59, 26, 5, 2, cn('#5a1f20'));
@@ -981,7 +986,7 @@ function rysuj() {
   for (const q of S.wiec) if (q.x > L - 60 && q.x < P + 60) rysujWiec(q.x, wiecRyb(q), cn, n, true); if (!S.ukryj) for (const k of SIEC.inni.values()) for (const x of k.wiec || []) if (x > L - 60 && x < P + 60) rysujWiec(x, 2, cn, n, false);
   if (SIEC.inni.size && !S.ukryj) rysujInnych(L, P);
   // łódź i wydra
-  const ly = fala(S.lodzX); if (!gosc && (S.tryb === 'lodz' || (S.lodzX > L - 100 && S.lodzX < P + 100))) { rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, false); if (S.tryb === 'lodz') { wydra(); if (!S.ukryj) rysujPasazerow(SIEC.ja, ly - 9); } rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, true); if (S.tryb === 'lodz') { kilwater(S.lodzX, Math.sign(vx) || S.kier, Math.min(1, Math.abs(vx) / 420)); latarenka(S.lodzX, ly, S.kier); }
+  const ly = fala(S.lodzX); if (!gosc && (S.tryb === 'lodz' || (S.lodzX > L - 100 && S.lodzX < P + 100))) { rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, false); if (S.tryb === 'lodz') { wydra(); if (!S.ukryj) rysujPasazerow(SIEC.ja, ly - 9); } rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, true); if (S.poczta.p) rysujPaczke(c, S.lodzX - S.kier * 44, ly - 12, t, zegar() - S.poczta.p.t <= POCZTA.ekspres); if (S.tryb === 'lodz') { kilwater(S.lodzX, Math.sign(vx) || S.kier, Math.min(1, Math.abs(vx) / 420)); latarenka(S.lodzX, ly, S.kier); }
     c.save(); c.beginPath(); c.rect(L, 15, P - L, 90); c.clip(); c.globalAlpha = .2; c.translate(Math.sin(t * 2) * 2, 26); c.scale(1, -.6); rysujLodz(c, S.lodz, S.lodzX, -ly, S.kier, t, false); if (S.tryb === 'lodz') rysujWydre(c, S.x, -ly - 9, S.kier, t, false, katWedki()); rysujLodz(c, S.lodz, S.lodzX, -ly, S.kier, t, true); c.restore(); }
   if (S.tryb === 'lad') wydra(); if (SIEC.nick && R.st !== 'nurek') { const g = pozGracza(), h = tytulNad(SIEC.ja, g.x, g.y - 98); if (SIEC.dymki.size) dymek(0, g.x, g.y - 104 - h, performance.now()); }
   rysujSkarb(L, P); if (butelka) { c.save(); c.translate(butelka.x, fala(butelka.x)); c.rotate(.5 + Math.sin(t * 2) * .2); prost(c, -6, -14, 12, 22, 5, '#7fd3a0'); prost(c, -3, -23, 6, 10, 2, '#7fd3a0'); prost(c, -3, -27, 6, 6, 2, '#a4683a'); prost(c, -3, -9, 6, 12, 1, '#fff1d2'); c.restore(); }
