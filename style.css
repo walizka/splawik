@@ -243,3 +243,10 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 /* Kamień run: wędka i jej runa obok siebie */
 .para{display:flex;gap:10px}.para canvas{width:220px;max-width:calc(50% - 5px);border-radius:12px;display:block}
 .baner{display:block;width:100%;height:auto;border-radius:14px;margin-bottom:12px}.pusta{display:block;width:min(420px,100%);height:auto;border-radius:14px;margin:0 auto 12px}
+/* Zlecenia: obrazek po lewej, treść obok */
+.zobr{grid-template-columns:170px minmax(0,1fr);column-gap:14px;align-content:center}.zobr>canvas{grid-column:1;grid-row:1/span 6;width:170px;height:auto;border-radius:10px;align-self:center}.zobr>:not(canvas){grid-column:2}
+@media(max-width:560px){.zobr{grid-template-columns:96px minmax(0,1fr);column-gap:10px}.zobr>canvas{width:96px;align-self:start}}
+/* Ranking: medale dla pierwszej trójki */
+.medal{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#0000001a}
+.rank.m1{background:linear-gradient(90deg,#ffd95f,#ffe9a8)}.rank.m2{background:linear-gradient(90deg,#cfd9e2,#eef3f6)}.rank.m3{background:linear-gradient(90deg,#e8b083,#f7dcc4)}
+.m1 .medal{background:#b87a00;color:#fff;box-shadow:0 0 12px #ffc83d}.m2 .medal{background:#5f6f7c;color:#fff}.m3 .medal{background:#94542a;color:#fff}.rank.ja{outline:3px solid var(--koral);outline-offset:-3px}
