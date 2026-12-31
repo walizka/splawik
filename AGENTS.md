@@ -54,6 +54,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Nurkowanie (`zanurz`, `nurkuj`, `rysujNur` w `gra.js`): łup z jednego nurkowania musi się zmieścić w limicie 35 × baza łowiska z `kontrola.php`. Magnes i tarcza nie dają monet, więc go nie zmieniają.
 - Kompani w świecie: rysuj ich przez `kompanZyje` w `gra.js`, bo dodaje reakcje (radość, strach, sen, wypatrywanie) wspólne dla wszystkich.
 - Ognisko na Przystani (`OGNISKO`, `ogien`, `rysujOgnisko` w `gra.js`): pali się nocą, w deszczu słabiej. Siadanie to gest `pianka`, więc widzą je inni gracze; nie daje żadnych nagród.
+- Pogody są w `POGODY` (`dane.js`, `dane2.js`, `dane12.js`), a rysunki w `blask.js` (`wiatr`, `zacmienie`, `przyplyw`...). Nowa pogoda sama trafia do losowania na serwerze i do panelu; potrzebuje jeszcze wpisu w `EN`.
 - Zwierzaki na wyspach (`ZYCIE`, `zycieWyspy` w `gra.js`): rodzaj zależy od typu wyspy, trasa idzie ze wspólnego zegara. To tylko ozdoba.
 - Krok wyprawy `styl` (`s`: klucz ze `STYLE`) liczy ryby o danym zachowaniu; styl każdej ryby trafia do `gra.json` jako `st`.
 - Łodzi z `lim: 1` nie ma w sprzedaży (decyzja właściciela): można je dostać tylko z panelu, z handlu albo z rynku. Pilnuje tego też `kontrola.php`.

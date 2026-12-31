@@ -208,3 +208,10 @@ WYPRAWY.push(
   { id: 'spirale', n: 'W kółko Macieju', kto: 'Czapla', po: 8, po2: 'skoczki', w: NR14 + 2, kroki: [
     { tx: 'Spirala buja się coraz szerzej. Trzymaj środek i nie patrz za długo.', t: 'styl', s: 'spirala', cel: 60 }, { tx: 'Oszust rusza w jedną stronę, a ucieka w drugą. Znam takich.', t: 'styl', s: 'oszust', cel: 60 }, { tx: 'Na koniec coś naprawdę rzadkiego.', t: 'rzad', r: 5, cel: 30 }] },
 );
+
+// Nowe pogody: szczęście i ceny nie wyższe niż w dane2.js, bo z tych liczb korzysta kontrola na serwerze
+Object.assign(POGODY, {
+  wiatr:     { n: 'Wietrznie',         waga: 14, szcz: .05, tempo: 1.35 },
+  zacmienie: { n: 'Zaćmienie',         waga: 4,  szcz: .7,  tempo: 1 },
+  przyplyw:  { n: 'Świecący przypływ', waga: 6,  szcz: .35, tempo: 1.15, cena: 1.2 },
+});

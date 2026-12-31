@@ -1987,6 +1987,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Wietrznie": "Windy",
+"Świecący przypływ": "Glowing tide",
 "Turniej Graczy wystartował! 10 minut, liczy się każda ryba.": "The Players' Tournament has started! 10 minutes, every fish counts.",
 "Koniec Turnieju Graczy! Twoje miejsce: {}. Nagroda zaraz przyjdzie.": "The Players' Tournament is over! Your place: {}. Your reward is on its way.",
 "Turniej Graczy": "Players' Tournament",

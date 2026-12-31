@@ -140,7 +140,7 @@ const spelnia = w => !w || (w === 'noc' ? noc() > .5 : w === 'dzien' ? noc() <= 
 const naLadzie = x => WYSPY.some(w => x > w.x0 - 45 && x < w.x1 + 45);
 function dno(x) { const i = strefa(x), s = STREFY[i]; let g = s.dno; const n = STREFY[i + 1], p = STREFY[i - 1]; if (n && i < TAJNE - 1 && x > s.do - 500) g = lerp(g, (g + n.dno) / 2, (x - s.do + 500) / 500); if (p && i < TAJNE && x < s.od + 500) g = lerp((g + p.dno) / 2, g, (x - s.od) / 500); return g + Math.sin(x * .004) * 28 + Math.sin(x * .013) * 12; }
 function grunt(x, w = WYSPY[S.wyspa]) { if (x < w.x0 || x > w.x1) return -34; return -34 - 18 * Math.min(1, Math.min(x - w.x0, w.x1 - x) / 90); }
-const fala = x => Math.sin(x * .021 + t * 1.5) * 2.6 + Math.sin(x * .009 - t) * 3 * (pogoda === 'burza' ? 2.6 : 1);
+const fala = x => Math.sin(x * .021 + t * 1.5) * 2.6 + Math.sin(x * .009 - t) * 3 * (pogoda === 'burza' ? 2.6 : pogoda === 'wiatr' ? 1.8 : 1);
 const pas = id => { let v = 0; for (const p of WEDKI[S.wedka].pas || []) if (p[0] === id) v = p[1]; const k = S.kompan && KOMPANI[S.kompan].p; if (k && k[0] === id) v += k[1]; return v; };
 const ulep = i => S.ulep[i] || 0;
 const tal = k => S.tal[k] || 0;
@@ -790,7 +790,7 @@ function swiat(dt) {
   S.czas = SIEC.nick ? zegar() / 20 % 24 : (S.czas + dt / 20) % 24;
   const stala = STREFY[strefa(S.x)].pog; if (stala) { pogoda = stala; nastPog = 1; }
   else if (!SIEC.nick && (nastPog -= dt) <= 0) { pogoda = losWaga(Object.entries(POGODY).filter(e => e[0] !== pogoda).map(e => [e[0], e[1].waga])); nastPog = los(80, 160); toast('Zmiana pogody: ' + POGODY[pogoda].n.toLowerCase() + '.'); }
-  mgla += ((pogoda === 'mgla' ? .55 : strefa(kam) === 2 ? .2 : 0) - mgla) * dt * .5; ciemno += ((lowy && strefa(kam) === lowy.z ? .5 : pogoda === 'burza' ? .4 : pogoda === 'deszcz' ? .22 : pogoda === 'chmury' ? .1 : pogoda === 'mgla' || pogoda === 'snieg' ? .25 : pogoda === 'meteory' ? .06 : 0) - ciemno) * dt * .5; biel += ((pogoda === 'snieg' ? 1 : 0) - biel) * dt * .22;
+  mgla += ((pogoda === 'mgla' ? .55 : strefa(kam) === 2 ? .2 : 0) - mgla) * dt * .5; ciemno += ((lowy && strefa(kam) === lowy.z ? .5 : pogoda === 'burza' ? .4 : pogoda === 'deszcz' ? .22 : pogoda === 'chmury' ? .1 : pogoda === 'mgla' || pogoda === 'snieg' ? .25 : pogoda === 'zacmienie' ? .5 : pogoda === 'przyplyw' ? .16 : pogoda === 'meteory' ? .06 : 0) - ciemno) * dt * .5; biel += ((pogoda === 'snieg' ? 1 : 0) - biel) * dt * .22;
   const sek = Math.floor(zegar()); if (sek !== ostGrzmot && (ostGrzmot = sek) && pogoda === 'burza' && ziarno(sek, 5) < .09) { blysk = spokojnie ? 0 : 1; if (S.dzwiek) ton(70, 1.6, .16, 'sawtooth', .3, 28); } blysk = Math.max(0, blysk - dt * 3);
   wspolne();
   trzes = Math.max(0, trzes - dt * 2.2); { const c2 = S.x - S.kier * (S.tryb === 'lodz' ? 30 : 46); komX += (c2 - komX) * Math.min(1, dt * (S.tryb === 'lodz' ? 30 : 5)); if (Math.abs(c2 - komX) > 500) komX = c2; }
@@ -866,6 +866,7 @@ function rysuj() {
   // chmury i góry w tle
   const ck = mieszaj(mieszaj('#ffffff', g2, .25), '#465061', Math.min(1, ciemno * 1.7 + n * .55));
   if (bl) BLASK.chmury(e, ck, mieszaj(mieszaj(g1, '#4a5563', ciemno), ck, .35)); else for (let i = 0; i < 7; i++) { const x = ((i * 311 + t * (5 + i) - kam * .05) % (szer + 340) + szer + 340) % (szer + 340) - 170, y = 34 + (i * 47) % (sy * .42), q = .7 + (i % 3) * .3; c.globalAlpha = .8; owal(c, x, y, 62 * q, 15 * q, ck); owal(c, x - 18 * q, y - 11 * q, 26 * q, 19 * q, ck); owal(c, x + 18 * q, y - 8 * q, 21 * q, 15 * q, ck); } c.globalAlpha = 1;
+  if (pogoda === 'zacmienie' && slX >= 0) { if (bl) BLASK.zacmienie(e, slX, e.slY); else { owal(c, slX, e.slY, 46, 46, '#ffd9a0'); owal(c, slX, e.slY, 40, 40, '#0b0a16'); } }
   if (bl && blysk > .05) BLASK.piorun(e, blysk, ostGrzmot % 9973);
   const gk = mix(s.gory, s2.gory); if (bl) BLASK.daleki(e, cn(gk));
   for (const [pr, wy, bl] of [[.1, 118, .62], [.22, 72, .3]]) { c.fillStyle = mieszaj(cn(gk), mieszaj(g2, n > .5 ? '#2c3648' : '#73808a', chm), bl); c.beginPath(); c.moveTo(0, sy + 4); for (let x = 0; x <= szer + 16; x += 16) { const q = x + kam * pr; c.lineTo(x, sy - Math.max(3, wy * (.45 + .32 * Math.sin(q * .0061 + wy) + .22 * Math.sin(q * .015 + 2)))); } c.lineTo(szer, sy + 4); c.fill();
@@ -921,6 +922,7 @@ function rysuj() {
   if (bl) BLASK.teczaWoda(e, tec);
   if (bl && (pogoda === 'deszcz' || pogoda === 'burza')) BLASK.deszcz(e, pogoda === 'burza', spokojnie); else if (pogoda === 'deszcz' || pogoda === 'burza') { c.strokeStyle = '#d9f1ff'; c.globalAlpha = .4; c.lineWidth = 1.4; c.beginPath(); for (let i = 0; i < (spokojnie ? 30 : 110); i++) { const y = (i * 71 + t * 720) % (sy + 30) - 20, x = ((i * 97 - y * .25 - kam * .5) % szer + szer) % szer; c.moveTo(x, y); c.lineTo(x - 5, y + 17); } c.stroke(); c.globalAlpha = 1; }
   if (pogoda === 'snieg' && bl) BLASK.sniezyca(e, Math.min(1, .35 + biel), spokojnie); else if (pogoda === 'snieg') { c.globalAlpha = .85; for (let i = 0; i < (spokojnie ? 25 : 90); i++) { const y = (i * 71 + t * (45 + i % 5 * 12)) % (sy + 10), x = ((i * 97 + Math.sin(t + i) * 18 - kam * .5) % szer + szer) % szer; owal(c, x, y, 1.5 + i % 3, 1.5 + i % 3, '#fff'); } c.globalAlpha = 1; }
+  if (bl && pogoda === 'wiatr') BLASK.wiatr(e, spokojnie); if (bl && pogoda === 'przyplyw') BLASK.przyplyw(e, wys, spokojnie); else if (pogoda === 'przyplyw') { c.globalAlpha = .22; c.fillStyle = '#2fc0ff'; c.fillRect(0, sy, szer, wys - sy); c.globalAlpha = 1; }
   if (pogoda === 'zlota') { c.globalAlpha = .16; c.fillStyle = '#ffb52f'; c.fillRect(0, 0, szer, wys); c.globalAlpha = 1; }
   if (mgla > .02 && bl) { if (mgla < .4) BLASK.mgla(e, mgla * Math.min(1, (.4 - mgla) * 8)); if (mgla > .22) BLASK.opar(e, (mgla - .22) * 2.2); } else if (mgla > .02) for (let i = 0; i < 6; i++) { c.globalAlpha = mgla * .5; const x = ((i * 260 + t * 14 - kam * .3) % (szer + 700) + szer + 700) % (szer + 700) - 350; owal(c, x, sy - 60 + (i % 3) * 32, 340, 46, '#e3ecea'); } c.globalAlpha = 1;
   if (blysk > 0) { c.globalAlpha = blysk * (bl ? .2 : .45); c.fillStyle = '#fff'; c.fillRect(0, 0, szer, wys); c.globalAlpha = 1; }

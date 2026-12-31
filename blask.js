@@ -359,11 +359,32 @@ const BLASK = (() => {
       if (u > .9) swiec(c, x, y, 90 * duzy * (u - .9) * 10, kol, (1 - u) * 6);
     } });
   };
+  // Wiatr: smugi powietrza i liście, które lecą nad wodą
+  const LISCIE = ['#e0903f', '#c9b03f', '#7fae4f', '#d8643f'];
+  const wiatr = (e, malo) => {
+    const { c, szer, sy, t, n, kam } = e; c.save(); c.lineCap = 'round'; c.strokeStyle = n > .5 ? '#b8c8e8' : '#ffffff';
+    for (let i = 0; i < (malo ? 3 : 9); i++) { const s = szer + 700, x = mod(los(i, 501) * s + t * (330 + los(i, 502) * 260) - kam * .4, s) - 350, y = sy * (.1 + los(i, 503) * .82) + Math.sin(t * .8 + i) * 8, d = 120 + los(i, 504) * 150; c.globalAlpha = .28 * (.5 + .5 * Math.sin(t * 1.3 + i * 2)); c.lineWidth = 1.8; c.beginPath(); c.moveTo(x - d, y); c.bezierCurveTo(x - d * .6, y - 13, x - d * .3, y + 13, x, y); if (i % 3 === 0) c.arc(x, y - 9, 9, 1.57, -2.4, true); c.stroke(); }
+    for (let i = 0; i < (malo ? 8 : 34); i++) { const s = szer + 120, v = 150 + los(i, 511) * 210, x = mod(los(i, 512) * s + t * v - kam * (.5 + los(i, 513) * .5), s) - 60, y = sy * (.08 + los(i, 514) * .88) + Math.sin(t * (1.4 + los(i, 515)) + i * 3) * 24, r = 3.4 + los(i, 516) * 3.6; c.save(); c.translate(x, y); c.rotate(t * (2 + los(i, 517) * 3) + i); c.scale(1, .35 + .65 * Math.abs(Math.sin(t * 3 + i))); c.globalAlpha = .9 - n * .35; c.fillStyle = LISCIE[i % 4]; c.beginPath(); c.moveTo(-r * 1.5, 0); c.quadraticCurveTo(0, -r * 1.3, r * 1.5, 0); c.quadraticCurveTo(0, r * 1.3, -r * 1.5, 0); c.fill(); c.restore(); }
+    c.restore();
+  };
+  // Zaćmienie: czarna tarcza na słońcu albo księżycu, korona z promieni i jeden jasny błysk na brzegu
+  const zacmienie = (e, x, y) => {
+    const { c, t } = e; dodaj(c, () => { swiec(c, x, y, 330, '#ff7a3f', .75); swiec(c, x, y, 150, '#ffb870', 1); swiec(c, x, y, 78, '#fff0d0', 1); for (let i = 0; i < 16; i++) { c.save(); c.translate(x, y); c.rotate(i * .3927 + Math.sin(t * .1) * .2); c.globalAlpha = .6 + .3 * Math.sin(t * .9 + i * 1.7); smuga(c, 30, 105 + 46 * los(i, 521) + Math.sin(t * .7 + i) * 9, 0, 34, '#ffe0b0'); c.restore(); } });
+    c.save(); c.globalAlpha = 1; c.fillStyle = '#0b0a16'; c.beginPath(); c.arc(x, y, 40, 0, 6.29); c.fill(); c.strokeStyle = '#fff1d0'; c.lineWidth = 2; c.stroke(); c.restore(); dodaj(c, () => { swiec(c, x + 28, y - 28, 34, '#ffffff', .8 + .2 * Math.sin(t * 2)); swiec(c, x + 28, y - 28, 9, '#ffffff', 1); });
+  };
+  // Świecący przypływ: jasna tafla, chmury planktonu w wodzie i iskry unoszące się nad nią
+  const przyplyw = (e, wys, malo) => {
+    const { c, szer, sy, t, n, kam } = e, m = .5 + n * .5; dodaj(c, () => {
+      const g = c.createLinearGradient(0, sy - 6, 0, sy + 170); g.addColorStop(0, '#2fe0ff'); g.addColorStop(.12, '#1f9fe080'); g.addColorStop(1, '#0a4fb000'); c.globalAlpha = .34 * m; c.fillStyle = g; c.fillRect(0, sy - 6, szer, 176); c.globalAlpha = 1;
+      for (let i = 0; i < 9; i++) { const s = szer + 500, x = mod(los(i, 531) * s + t * (5 + i) - kam * .8, s) - 250; swiec(c, x, sy + 26 + los(i, 532) * Math.max(40, wys - sy - 80), 120 + los(i, 533) * 120, i % 3 ? '#1f8fff' : '#2fffd0', (.2 + .14 * Math.sin(t * .8 + i * 2)) * m, 40 + los(i, 534) * 40); }
+      for (let i = 0; i < (malo ? 14 : 60); i++) { const s = szer + 40, x = mod(los(i, 541) * s - kam * (i % 2 ? 1 : .85), s) - 20 + Math.sin(t * .7 + i) * 9, nad = i % 4 === 0, u = (t * (.06 + los(i, 542) * .07) + los(i, 543)) % 1, y = nad ? sy - u * 95 : sy + 14 + los(i, 544) * (wys - sy - 20) - u * 18, a = Math.sin(u * 3.14) * m; swiec(c, x, y, nad ? 9 : 12, i % 3 ? '#4fc8ff' : '#6fffd8', a * .8); swiec(c, x, y, 2.6, '#ffffff', a); }
+    });
+  };
   return {
     get poziom() { return poziom(); }, get tryb() { return tryb; }, TRYBY, DAL, KRAJ, KLIMAT, swiec, dodaj,
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
-    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, fajerwerki, opar, deszcz, tecza, teczaWoda, piorun, toniePod, blaskPod, koniec, wyskok, karta,
+    wiatr, zacmienie, przyplyw, gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, fajerwerki, opar, deszcz, tecza, teczaWoda, piorun, toniePod, blaskPod, koniec, wyskok, karta,
   };
 })();
