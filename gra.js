@@ -765,7 +765,7 @@ function rysuj() {
   if (R.boss && R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 110, 130 - R.ps * 50, R.f.bestia ? 380 : 230, t * 1.6, { lustro: R.cel < R.ryba }); else if (R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 90, 74 - R.ps * 48, 72, t * 1.8, { cien: '#06161c', lustro: R.cel < R.ryba });
   if (SIEC.inni.size && !S.ukryj) rysujInnych(L, P);
   // łódź i wydra
-  const ly = fala(S.lodzX); if (!gosc && (S.tryb === 'lodz' || (S.lodzX > L - 100 && S.lodzX < P + 100))) { rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, false); if (S.tryb === 'lodz') { wydra(); if (!S.ukryj) rysujPasazerow(SIEC.ja, ly - 9); } rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, true);
+  const ly = fala(S.lodzX); if (!gosc && (S.tryb === 'lodz' || (S.lodzX > L - 100 && S.lodzX < P + 100))) { rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, false); if (S.tryb === 'lodz') { wydra(); if (!S.ukryj) rysujPasazerow(SIEC.ja, ly - 9); } rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, true); if (S.tryb === 'lodz') { kilwater(S.lodzX, Math.sign(vx) || S.kier, Math.min(1, Math.abs(vx) / 420)); latarenka(S.lodzX, ly, S.kier); }
     c.save(); c.beginPath(); c.rect(L, 15, P - L, 90); c.clip(); c.globalAlpha = .2; c.translate(Math.sin(t * 2) * 2, 26); c.scale(1, -.6); rysujLodz(c, S.lodz, S.lodzX, -ly, S.kier, t, false); if (S.tryb === 'lodz') rysujWydre(c, S.x, -ly - 9, S.kier, t, false, katWedki()); rysujLodz(c, S.lodz, S.lodzX, -ly, S.kier, t, true); c.restore(); }
   if (S.tryb === 'lad') wydra(); if (SIEC.nick && R.st !== 'nurek') { const g = pozGracza(), h = tytulNad(SIEC.ja, g.x, g.y - 98); if (SIEC.dymki.size) dymek(0, g.x, g.y - 104 - h, performance.now()); }
   if (butelka) { c.save(); c.translate(butelka.x, fala(butelka.x)); c.rotate(.5 + Math.sin(t * 2) * .2); prost(c, -6, -14, 12, 22, 5, '#7fd3a0'); prost(c, -3, -23, 6, 10, 2, '#7fd3a0'); prost(c, -3, -27, 6, 6, 2, '#a4683a'); prost(c, -3, -9, 6, 12, 1, '#fff1d2'); c.restore(); }
@@ -808,10 +808,23 @@ function rysujInnych(L, P) {
     c.globalAlpha = 1; if (lodz) rysujLodz(c, q.lodz, x, y + 9, q.kier, t, false);
     if (q.kompan) rysujKompana(c, q.kompan, x - q.kier * (lodz ? 30 : 46), y, q.kier, t, !lodz && idzie);
     if (!nurek) osoba(q, x, y, !lodz && idzie); if (lodz) rysujPasazerow(q.id, y);
-    if (lodz) rysujLodz(c, q.lodz, x, y + 9, q.kier, t, true);
+    if (lodz) { rysujLodz(c, q.lodz, x, y + 9, q.kier, t, true); if (idzie) kilwater(x, q.kier, .7); latarenka(x, y + 9, q.kier); }
     podpis(q, x, y, teraz);
   }
   c.globalAlpha = 1;
+}
+// Ślad za płynącą łodzią: piana na tafli, smugi pod wodą i fala przy dziobie; m to siła od 0 do 1
+function kilwater(x, kier, m) {
+  if (!BLASK.poziom || m < .05) return; const n = noc(), k = n > .5 ? '#a8c8f0' : '#f4fffc'; c.save(); c.lineCap = 'round';
+  for (let i = 0; i < 26; i++) { const u = i / 26, X = x - kier * (58 + u * 210 * m), a = (1 - u) ** 1.5 * m * (n > .5 ? .5 : .85), w = 9 - u * 5 + Math.sin(i * 2.7 + t * 7) * 2; c.globalAlpha = Math.max(0, a); owal(c, X, fala(X) + 1 + Math.sin(i * 1.9 + t * 5) * 1.5, Math.max(1, w), Math.max(.8, w * .34), k); }
+  for (let i = 0; i < 3; i++) { c.globalAlpha = (.3 - i * .08) * m; c.strokeStyle = k; c.lineWidth = 2.4 - i * .5; c.beginPath(); for (let j = 0; j <= 12; j++) { const X = x - kier * (40 + j * (16 + i * 4) * m); c.lineTo(X, fala(X) + 8 + i * 7 + j * (.7 + i * .5) + Math.sin(j * .9 - t * 6 + i) * 1.8); } c.stroke(); }
+  const d = x + kier * 66; for (let i = 0; i < 7; i++) { const u = (t * 2.4 + i / 7) % 1; c.globalAlpha = (1 - u) * m * .8; owal(c, d - kier * u * 30, fala(d) - Math.sin(u * 3.14) * 13 * m + 2, 3.4 - u * 2, 3 - u * 1.8, k); }
+  c.restore();
+}
+// Latarenka na dziobie: nocą oświetla łódź i kładzie blask na wodę
+function latarenka(x, y, kier) {
+  const n = noc(); if (!BLASK.poziom || n < .15) return; const X = x + kier * 52, m = n * (.88 + Math.sin(t * 9 + x) * .04 + Math.sin(t * 3.7) * .05); c.strokeStyle = '#2c2530'; c.lineWidth = 2; c.beginPath(); c.moveTo(X, y - 14); c.lineTo(X, y - 36); c.lineTo(X + kier * 7, y - 38); c.stroke();
+  prost(c, X + kier * 7 - 4, y - 36, 8, 10, 2, '#ffd977'); BLASK.dodaj(c, () => { BLASK.swiec(c, X + kier * 7, y - 31, 92, '#ffb84f', m * .6); BLASK.swiec(c, X + kier * 7, y - 31, 15, '#fff0c0', m); BLASK.swiec(c, X + kier * 7, y + 26, 62, '#ffb84f', m * .32, 20); });
 }
 function rysujPasazerow(id, y) { for (const q of SIEC.inni.values()) if (q.pas === id) { osoba(q, q.px, y, false); podpis(q, q.px, y - 24, performance.now()); } if (gosc === id) wydra(); }
 function osoba(q, x, y, idzie) { const lowi = q.hx !== null && !q.idzie && ['czeka', 'branie', 'hol'].includes(q.st), stroj = WYGLAD.id; c.globalAlpha = 1;
