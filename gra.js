@@ -243,7 +243,7 @@ function pokonaj(los1) {
   // Zdobycz od razu trafia do siatki; „Wypuść” zamienia ją na monety
   const ryba = { f: f.id, w: olb ? f.kg[1] * los(1.05, 1.5) : los(f.kg[0], f.kg[1]), v, m: mut, o: olb, z: true }; zap('boss', ryba.w, f.id, z, v, R.serw || 0, mut, olb); if (mut) S.muty[mut] = (S.muty[mut] || 0) + 1; S.siatka.push(ryba);
   osiagniecia(); wstrzas(1); dz('plusk'); for (const k of ['#ffc83d', '#ff6a4d', '#fff']) bryzg(R.x, 0, 20, k, 1.8); R = { st: 'pokaz', f, lx: R.x, wladca: true, mut, olb, ryba, dl: 1100, od: performance.now() + (spokojnie ? 0 : 1100) };
-  $('zRzad').textContent = b ? 'Bestia z Wielkich Łowów' : 'Władca łowiska'; $('zRzad').style.background = '#ffc83d'; $('zNazwa').textContent = (olb ? 'Olbrzym: ' : '') + (mut ? MUTACJE[mut].n + ' odmiana: ' : '') + f.n; $('zDane').textContent = 'Pokonany! Waga: ' + waga(ryba.w) + ', wartość ' + kasa(v) + ' monet.' + (premia ? ' Premia za pierwszy raz: ' + kasa(premia) + ' monet' + (b ? ' i wędka ' + WEDKI[f.wedka].n : '') + '.' : '') + ' Możesz go zatrzymać, sprzedać później albo wpuścić do akwarium.'; $('zOpis').textContent = f.d; $('zOk').textContent = 'Do siatki'; $('zPusc').hidden = false; $('zPusc').textContent = 'Wypuść za ' + kasa(v) + ' monet'; hud(); zapisz();
+  ramkaKarty(5, '#ffc83d'); $('zRzad').textContent = b ? 'Bestia z Wielkich Łowów' : 'Władca łowiska'; $('zRzad').style.background = '#ffc83d'; $('zNazwa').textContent = (olb ? 'Olbrzym: ' : '') + (mut ? MUTACJE[mut].n + ' odmiana: ' : '') + f.n; $('zDane').textContent = 'Pokonany! Waga: ' + waga(ryba.w) + ', wartość ' + kasa(v) + ' monet.' + (premia ? ' Premia za pierwszy raz: ' + kasa(premia) + ' monet' + (b ? ' i wędka ' + WEDKI[f.wedka].n : '') + '.' : '') + ' Możesz go zatrzymać, sprzedać później albo wpuścić do akwarium.'; $('zOpis').textContent = f.d; $('zOk').textContent = 'Do siatki'; $('zPusc').hidden = false; $('zPusc').textContent = 'Wypuść za ' + kasa(v) + ' monet'; hud(); zapisz();
 }
 function wypusc() { if (R.st !== 'pokaz' || !R.ryba || performance.now() - R.od < 450) return; const i = S.siatka.indexOf(R.ryba); if (i >= 0) { S.siatka.splice(i, 1); S.kasa += R.ryba.v; dz('kasa'); toast('Wypuszczasz z honorem: ' + kasa(R.ryba.v) + ' monet.', 'dobrze'); } schowajZdobycz(); zapisz(); }
 // Jak mocno walczy ryba danej rzadkości i łowiska
@@ -385,9 +385,11 @@ function zlap() {
   dodajXp(rz.xp * (1 + f.z * .5) * (nowa ? 2 : 1) * mnozXp() * (bon('xp') || 1) * SIEC.mn.xp); postepZlecen(f, w); fabula(f, mut); wyprawy({ f, mut, olb, szybko, czysto }); osiagniecia();
   if (Object.keys(S.atlas).length === RYBY.length && !S.wedki.includes(8)) { S.wedki.push(8); toast('Komplet atlasu! Dostajesz wędkę Wąs Pramatki.', 'dobrze'); }
   dz('plusk'); wstrzas(f.r * .15); bryzg(R.x, 0, 24); if (f.r > 1) bryzg(R.x, -6, 12 + f.r * 6, RZADKOSCI[f.r].k, 1.5); R = { st: 'pokaz', f, mut, olb, lx: R.x, dl: f.r > 2 ? 950 : 620, od: performance.now() + (spokojnie ? 0 : f.r > 2 ? 950 : 620) };
-  $('zRzad').textContent = rz.n; $('zRzad').style.background = rz.k; $('zNazwa').textContent = (olb ? 'Olbrzym: ' : '') + (mut ? MUTACJE[mut].n + ' odmiana: ' : '') + f.n;
+  ramkaKarty(f.r, rz.k); $('zRzad').textContent = rz.n; $('zRzad').style.background = rz.k; $('zNazwa').textContent = (olb ? 'Olbrzym: ' : '') + (mut ? MUTACJE[mut].n + ' odmiana: ' : '') + f.n;
   $('zPusc').hidden = true; $('zOk').textContent = 'Do siatki'; $('zDane').textContent = info; $('zOpis').textContent = f.d; if (S.samouczek < 2) S.samouczek = 2; hud(); zapisz();
 }
+// Ramka karty: kolor rzadkości, od legendarnej pulsuje, mityczne ryby i władcy mają tęczę
+function ramkaKarty(r, k) { const e = $('zdobycz').querySelector('.etykieta'); e.style.setProperty('--rz', k); e.dataset.r = r; }
 function schowajZdobycz() { if (R.st !== 'pokaz' || performance.now() - R.od < 450) return; $('zdobycz').hidden = true; zwin(); }
 const xpDo = p => Math.round(45 * Math.pow(p, 1.45));
 function dodajXp(n) { S.xp += n; while (S.xp >= xpDo(S.poz)) { S.xp -= xpDo(S.poz); S.poz++; const b = 20 * S.poz; S.kasa += b; toast('Poziom ' + S.poz + '! Premia ' + kasa(b) + ' monet i punkt talentu.', 'dobrze'); } }
