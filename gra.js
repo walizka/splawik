@@ -420,7 +420,7 @@ function zlap() {
 }
 // Ramka karty: kolor rzadkości, od legendarnej pulsuje, mityczne ryby i władcy mają tęczę
 function ramkaKarty(r, k) { const e = $('zdobycz').querySelector('.etykieta'); e.style.setProperty('--rz', k); e.dataset.r = r; }
-function schowajZdobycz() { if (R.st !== 'pokaz' || performance.now() - R.od < 450) return; $('zdobycz').hidden = true; zwin(); }
+function schowajZdobycz() { if (R.st !== 'pokaz' || performance.now() - R.od < 450) return; const dobra = R.wladca || R.f.r > 2 || R.mut; $('zdobycz').hidden = true; zwin(); if (dobra) { gestW = null; zrobGest('radosc'); } }
 const xpDo = p => Math.round(45 * Math.pow(p, 1.45));
 function dodajXp(n) { S.xp += n; while (S.xp >= xpDo(S.poz)) { S.xp -= xpDo(S.poz); S.poz++; const b = 20 * S.poz; S.kasa += b; toast('Poziom ' + S.poz + '! Premia ' + kasa(b) + ' monet i punkt talentu.', 'dobrze'); } }
 
@@ -760,7 +760,7 @@ function cienR(i) {
 
 function krok(dt) {
   if (R.st === 'nurek') { nurkuj(dt); return; }
-  swiat(dt); ruch(dt); turniej(dt); wydarzenia(dt); ruchEfektow(dt); przerwaN = Math.max(0, przerwaN - dt);
+  swiat(dt); ruch(dt); turniej(dt); wydarzenia(dt); ruchEfektow(dt); ruchGestow(dt); przerwaN = Math.max(0, przerwaN - dt);
   if (R.st === 'laduj') { R.f += dt; R.sila = (1 - Math.cos(R.f * 2.6)) / 2; }
   else if (R.st === 'lot') { if ((R.f += dt / .7) >= 1) wyladuj(); }
   else if (R.st === 'czeka') { R.f += dt; R.skub = Math.max(0, R.skub - dt); if (R.f > R.nast && R.f < R.ile - .9) { R.skub = .3; R.nast = R.f + los(.9, 2.4); dz('skub'); } if (R.f >= R.ile) { R.st = 'branie'; R.f = 0; dz('branie'); bryzg(R.x, 0, 12); } }
@@ -871,7 +871,13 @@ function rysuj() {
   if (R.st === 'laduj') { const x = w2 + S.x - kam - 45, y = sy + pozGracza().y - 116; prost(c, x - 4, y - 4, 98, 20, 10, '#10333a'); prost(c, x, y, 90, 12, 6, '#fff1d2'); prost(c, x + 82, y, 8, 12, 3, '#ffc83d'); prost(c, x, y, Math.max(8, 90 * R.sila), 12, 6, R.sila > .92 ? '#ffc83d' : '#ff6a4d'); }
   c.setTransform(D, 0, 0, D, 0, 0); if (R.st === 'hol') wskaznik();
 }
-function wydra() { const p = pozGracza(); if (S.kompan && !gosc) { const l = S.tryb === 'lodz', x = l ? S.x - S.kier * 30 : ogr(komX, ...zakres(S.wyspa)); rysujKompana(c, S.kompan, x, l ? p.y : grunt(x), S.kier, t, !l && Math.abs(vx) > 5); } rysujWydre(c, p.x, p.y, S.kier, t, S.tryb === 'lad' && Math.abs(vx) > 5, katWedki()); }
+// Gest wybrany przez gracza albo sam z siebie: po 25 s bez ruchu wydra się przeciąga, po minucie zasypia
+const GESTY_G = ['macha', 'taniec', 'radosc', 'siad']; let gestW = null, bezRuchu = 0;
+const gest = () => gestW ? gestW.id : bezRuchu > 60 ? 'spi' : bezRuchu > 25 && bezRuchu < 28 ? 'ziewa' : '';
+function zrobGest(id) { if (R.st !== 'spokoj') return; gestW = gestW && gestW.id === id ? null : { id, do: t + GESTY[id].T }; bezRuchu = 0; }
+function ruchGestow(dt) { const rusza = klaw.l || klaw.p || (R.st !== 'spokoj' && R.st !== 'pokaz'); bezRuchu = rusza || panel ? 0 : bezRuchu + dt; if (gestW && (t > gestW.do || rusza)) gestW = null; }
+function wydra() { WYGLAD.gest = gest(); rysujSiebie(); WYGLAD.gest = ''; }
+function rysujSiebie() { const p = pozGracza(); if (S.kompan && !gosc) { const l = S.tryb === 'lodz', x = l ? S.x - S.kier * 30 : ogr(komX, ...zakres(S.wyspa)); rysujKompana(c, S.kompan, x, l ? p.y : grunt(x), S.kier, t, !l && Math.abs(vx) > 5); } rysujWydre(c, p.x, p.y, S.kier, t, S.tryb === 'lad' && Math.abs(vx) > 5, katWedki()); }
 // Inni gracze: łódź, kompan, wydra w swoim stroju, żyłka, nick i dymek czatu
 function rysujInnych(L, P) {
   const teraz = performance.now(), l = [...SIEC.inni.values()].filter(q => q.px > L - 160 && q.px < P + 160).sort((a, b) => Math.abs(b.px - S.x) - Math.abs(a.px - S.x)).slice(-30);
@@ -901,7 +907,7 @@ function latarenka(x, y, kier) {
 }
 function rysujPasazerow(id, y) { for (const q of SIEC.inni.values()) if (q.pas === id) { osoba(q, q.px, y, false); podpis(q, q.px, y - 24, performance.now()); } if (gosc === id) wydra(); }
 function osoba(q, x, y, idzie) { const lowi = q.hx !== null && !q.idzie && ['czeka', 'branie', 'hol'].includes(q.st), stroj = WYGLAD.id; c.globalAlpha = 1;
-  { const w = { kat: lowi ? -.5 : -.95, ugiecie: q.st === 'hol' ? 24 + Math.sin(t * 22) * 4 : 6, i: q.wedka }; WYGLAD.id = q.stroj; rysujWydre(c, x, y, q.kier, t, idzie, w); WYGLAD.id = stroj;
+  { const w = { kat: lowi ? -.5 : -.95, ugiecie: q.st === 'hol' ? 24 + Math.sin(t * 22) * 4 : 6, i: q.wedka }; WYGLAD.id = q.stroj; WYGLAD.gest = lowi ? '' : q.gest; rysujWydre(c, x, y, q.kier, t, idzie, w); WYGLAD.id = stroj; WYGLAD.gest = '';
       if (lowi) { const C = Math.cos(w.kat), s = Math.sin(w.kat), a = x + q.kier * (9 + C * 66 - s * w.ugiecie), b = y - 24 + s * 66 + C * w.ugiecie, h = fala(q.hx); c.strokeStyle = '#ffffffaa'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo((a + q.hx) / 2, (b + h) / 2 + 12, q.hx, h - 8); c.stroke(); owal(c, q.hx, h, 5.5, 5.5, '#ff4f32'); } }
 }
 function podpis(q, x, y, teraz) { const nurek = q.st === 'nurek'; c.globalAlpha = 1;
@@ -1190,7 +1196,7 @@ const PANELE = {
     if (Date.now() - rank.kiedy > 60000 && !rank.trwa) { const l = rank.l; rank.l = null; PANELE.ranking[1](); rank.l = l; rank.kiedy = Date.now(); }
     return Object.entries({ poz: 'Najwyższy poziom', kasa: 'Najbogatsi', atlas: 'Najwięcej gatunków', bestie: 'Pogromcy bestii', zlow: 'Najwięcej ryb' }).map(([k, n]) => `<h3>${n}</h3>` + ((rank.l[k] || []).map((q, i) => `<div class="wiersz rank${i < 3 ? ' m' + (i + 1) : ''}${q.id === SIEC.ja ? ' ja' : ''}"><span class="medal">${i + 1}</span><b>${tytulHtml(q.id)}${q.nick}${q.id === SIEC.ja ? ' (ty)' : ''}</b><span>${kasa(q.n)}</span></div>`).join('') || '<div class="wiersz"><span>Jeszcze pusto.</span></div>')).join('');
   }],
-  gracze: ['Gracze online', () => SIEC.nick ? `<p>Razem z tobą: ${SIEC.inni.size + 1}</p>` + ([...SIEC.inni.values()].map(q => `<div class="wiersz zobr"><canvas width="300" height="150" data-gracz="${q.id}"></canvas><b>${tytulHtml(q.id)}${q.nick}</b><span>Poziom ${q.poz}, ${STREFY[strefa(q.x)].n}</span><div class="pasek">${guzik('handluj', q.id, 'Handluj', !!SIEC.handel)}</div></div>`).join('') || '<div class="wiersz"><span>Nikogo innego teraz nie ma. Zaproś znajomych!</span></div>') : '<div class="wiersz"><span>Zaloguj się na ekranie startowym, żeby grać z innymi.</span></div>'],
+  gracze: ['Gracze online', () => `<h3>Gesty</h3><div class="chipy">${GESTY_G.map((k, i) => guzik('gest', k, GESTY[k].n + ' (' + (i + 1) + ')', false, 'cicho')).join('')}</div>` + (SIEC.nick ? `<p>Razem z tobą: ${SIEC.inni.size + 1}</p>` + ([...SIEC.inni.values()].map(q => `<div class="wiersz zobr"><canvas width="300" height="150" data-gracz="${q.id}"></canvas><b>${tytulHtml(q.id)}${q.nick}</b><span>Poziom ${q.poz}, ${STREFY[strefa(q.x)].n}</span><div class="pasek">${guzik('handluj', q.id, 'Handluj', !!SIEC.handel)}</div></div>`).join('') || '<div class="wiersz"><span>Nikogo innego teraz nie ma. Zaproś znajomych!</span></div>') : '<div class="wiersz"><span>Zaloguj się na ekranie startowym, żeby grać z innymi.</span></div>')],
   opcje: ['Opcje', () => `<div class="wiersz glosy"><b>Dźwięk</b>${Object.entries(DZWIEKI).map(([k, [n, d]]) => `<div><label for="gl-${k}">${n}<small>${d}</small></label><input type="range" id="gl-${k}" data-gl="${k}" min="0" max="100" step="5" value="${S[k] ? S.glos[k] : 0}"><output>${S[k] ? S.glos[k] : 0}%</output>${guzik('wycisz', k, S[k] ? 'Wycisz' : 'Włącz', false, 'cicho')}</div>`).join('')}</div><div class="pasek"><div>${guzik('jezyk', 0, JEZYK === 'en' ? 'Język: polski' : 'Language: English', false, 'cicho')}${guzik('obraz', 0, 'Obraz: ' + OBRAZY[obraz], false, 'cicho')}${guzik('blask', 0, 'Efekty: ' + BLASK.TRYBY[BLASK.tryb], false, 'cicho')}${SIEC.nick ? guzik('ukryj', 0, 'Inni gracze: ' + (S.ukryj ? 'ukryci' : 'widoczni'), false, 'cicho') + guzik('efInni', 0, 'Efekty wędek innych: ' + (S.efInni ? 'włączone' : 'wyłączone'), false, 'cicho') + guzik('bezHandlu', 0, 'Zaproszenia do handlu: ' + (S.bezHandlu ? 'wyłączone' : 'włączone'), false, 'cicho') + guzik('wyloguj', 0, 'Wyloguj', false, 'cicho') : ''}</div></div>${SIEC.nick ? '<p>Grasz jako <b>' + SIEC.nick + '</b>. Postęp zapisuje się na twoim koncie.</p>' : ''}<p>Złowione ryby: ${kasa(S.zlowione)}. Zarobek ze skupu: ${kasa(S.zarobek)} monet.</p><div class="wiersz"><b>Sterowanie</b><span>A i D lub strzałki: ruch. Spacja lub klik: rzut, zacięcie i hol. E: użyj. Esc: zamknij okno.</span></div>${SIEC.nick ? '' : `<div class="wiersz"><b>Kod zapisu</b><span>Gra zapisuje się sama w tej przeglądarce. Kodem przeniesiesz ją na inne urządzenie.</span><textarea id="kod" aria-label="Kod zapisu" spellcheck="false">${btoa(JSON.stringify(S))}</textarea><div class="pasek"><div>${guzik('kopiuj', 0, 'Kopiuj kod')}${guzik('wczytaj', 0, 'Wczytaj wklejony kod', false, 'cicho')}</div></div></div>`}<div>${guzik('reset', 0, reset ? 'Na pewno? Kliknij, by skasować grę' : 'Zacznij od nowa', false, reset ? '' : 'cicho')}</div>`],
 };
 let wroc = null;
@@ -1524,7 +1530,7 @@ const AKCJE = {
   runa: () => { if (plac(RUNA_CENA)) { const k = losWaga(Object.entries(RUNY).map(e => [e[0], e[1].waga])); S.runy[S.wedka] = k; toast('Wylosowano: ' + RUNY[k].n + '!', 'dobrze'); } },
   odbierz: i => { const q = S.zlecenia[i]; if (!q || q.ile < q.cel) return; S.kasa += q.nag; zap('zlec', q.nag, q.z); dodajXp(25 * (1 + q.z * .6)); S.zlecenia[i] = noweZlecenie(); dz('kasa'); toast('Nagroda: ' + kasa(q.nag) + ' monet.', 'dobrze'); },
   wymien: i => { S.zlecenia[i] = noweZlecenie(); },
-  efInni: () => { S.efInni = !S.efInni; }, bezHandlu: () => { S.bezHandlu = !S.bezHandlu; }, postawWiec: () => { postawWiec(); }, ...AKCJE_HANDLU, ...AKCJE_RYNKU, ukryj: () => { S.ukryj = !S.ukryj; }, jezyk: () => { zapisz(); zmienJezyk(); return true; }, wyloguj: () => { if (SIEC.wyloguj) SIEC.wyloguj(); return true; },
+  efInni: () => { S.efInni = !S.efInni; }, bezHandlu: () => { S.bezHandlu = !S.bezHandlu; }, postawWiec: () => { postawWiec(); }, gest: id => { if (!GESTY_G.includes(id)) return; zamknij(); zrobGest(id); return true; }, ...AKCJE_HANDLU, ...AKCJE_RYNKU, ukryj: () => { S.ukryj = !S.ukryj; }, jezyk: () => { zapisz(); zmienJezyk(); return true; }, wyloguj: () => { if (SIEC.wyloguj) SIEC.wyloguj(); return true; },
   blask: () => { const l = Object.keys(BLASK.TRYBY); BLASK.ustaw(l[(l.indexOf(BLASK.tryb) + 1) % l.length]); },
   obraz: () => { const l = Object.keys(OBRAZY); ustawObraz(l[(l.indexOf(obraz) + 1) % l.length]); },
   wycisz: k => { if (!ma(DZWIEKI, k)) return; S[k] = !S[k]; if (S[k] && !S.glos[k]) S.glos[k] = 50; ustawGlos(); },
@@ -1568,6 +1574,7 @@ addEventListener('keydown', e => {
   if (KIER[e.code]) { klaw[KIER[e.code]] = true; e.preventDefault(); }
   else if (e.code === 'Space') { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); e.preventDefault(); if (!e.repeat) wcisnij(); }
   else if (e.code === 'KeyE' && !e.repeat) uzyj();
+  else if (/^Digit[1-4]$/.test(e.code) && !e.repeat) zrobGest(GESTY_G[e.code[5] - 1]);
 });
 addEventListener('keyup', e => { if (KIER[e.code]) klaw[KIER[e.code]] = false; if (e.code === 'Space') pusc(); });
 addEventListener('blur', () => { klaw.l = klaw.p = klaw.g = klaw.d = false; if (N) N.wsk = null; if (R.st === 'laduj') zwin(); R.trzyma = false; });
@@ -1707,13 +1714,13 @@ Object.defineProperties(SIEC, Object.getOwnPropertyDescriptors({
   // Ryba na haczyku: jej los i zużyta już przynęta
   get hol() { return R.st === 'hol' && R.los ? [R.los, R.okol.p, R.okol.i, R.okol.k] : null; },
   dar, stanHandlu, poWymianie, zlapane, eventy: eventySerwera, toast, get gra() { return gra; }, get S() { return S; },
-  stan: () => ({ wiec: S.wiec.map(q => q.x), x: S.x, kier: S.kier, tryb: S.tryb, wyspa: S.wyspa, lodz: S.lodz, wedka: S.wedka, stroj: S.stroj, kompan: S.kompan || '', st: R.st, hx: ['czeka', 'branie', 'hol'].includes(R.st) ? R.x + (R.st === 'hol' ? (R.ryba - .5) * 90 : 0) : undefined, pas: gosc, poz: S.poz, moc: R.st === 'hol' ? R.przysp || 1 : 1, disco: R.st === 'hol' ? Math.floor(R.disco || 0) : 0, ef: mojeEf.filter(q => performance.now() - q[3] < 3000).map(q => q.slice(0, 3)) }),
+  stan: () => ({ gest: gest(), wiec: S.wiec.map(q => q.x), x: S.x, kier: S.kier, tryb: S.tryb, wyspa: S.wyspa, lodz: S.lodz, wedka: S.wedka, stroj: S.stroj, kompan: S.kompan || '', st: R.st, hx: ['czeka', 'branie', 'hol'].includes(R.st) ? R.x + (R.st === 'hol' ? (R.ryba - .5) * 90 : 0) : undefined, pas: gosc, poz: S.poz, moc: R.st === 'hol' ? R.przysp || 1 : 1, disco: R.st === 'hol' ? Math.floor(R.disco || 0) : 0, ef: mojeEf.filter(q => performance.now() - q[3] < 3000).map(q => q.slice(0, 3)) }),
   przyjmij(l) { const zyja = new Set(); for (const q of l) { if (!Number.isFinite(q.x)) continue; zyja.add(q.id); const o = SIEC.inni.get(q.id), teraz = performance.now(), wd = WEDKI[q.wedka] || WEDKI[0], pok = o ? o.pok.filter(e => teraz - e.od < e.T * 1000) : []; let ost = o ? o.ostEf : 0;
     for (const [n, id, los] of q.ef || []) if (n > ost) { ost = n; if (o && ma(POKAZY, id) && RYSUJ_POKAZ[id]) { const T = POKAZY[id].T, v = (wd.pas || []).find(p => p[0] === id)?.[1] || 3; pok.push({ id, los: los % 4, s: Math.random(), od: teraz, T: typeof T === 'function' ? T(v) : T || 1 }); } }
     if (q.pas === SIEC.ja && (!o || o.pas !== SIEC.ja)) toast(q.nick + ' wsiada do twojej łodzi.', 'dobrze');
     // Czas próbki liczymy od chwili, gdy serwer dostał pozycję. Wejście na ląd albo do łodzi to przeskok.
     const slad = o && !(o.tryb !== q.tryb && Math.abs(o.px - q.x) > 250) ? o.slad : [], tp = teraz - Math.max(0, Math.min(8, +q.wiek || 0)) * 1000, os = slad[slad.length - 1]; if (!os || tp - os.t > 200) { if (os && tp - os.t > 1600) slad.push({ t: tp - 750, x: os.x }); slad.push({ t: tp, x: q.x }); if (slad.length > 12) slad.shift(); }
-    SIEC.inni.set(q.id, { ...q, slad, idzie: !!(o && o.idzie), kier: o && o.idzie ? o.kier : q.kier, pok: pok.slice(-5), ostEf: ost, moc: +q.moc || 1, hx: q.hx ?? null, nick: String(q.nick), px: o ? o.px : q.x, lodz: LODZIE[q.lodz] ? q.lodz : 0, wedka: WEDKI[q.wedka] ? q.wedka : 0, stroj: ma(STROJE, q.stroj) ? q.stroj : 'klasyk', kompan: ma(KOMPANI, q.kompan) ? q.kompan : null }); } for (const id of SIEC.inni.keys()) if (!zyja.has(id)) SIEC.inni.delete(id); },
+    SIEC.inni.set(q.id, { ...q, slad, idzie: !!(o && o.idzie), kier: o && o.idzie ? o.kier : q.kier, pok: pok.slice(-5), ostEf: ost, moc: +q.moc || 1, hx: q.hx ?? null, gest: ma(GESTY, q.gest) ? q.gest : '', nick: String(q.nick), px: o ? o.px : q.x, lodz: LODZIE[q.lodz] ? q.lodz : 0, wedka: WEDKI[q.wedka] ? q.wedka : 0, stroj: ma(STROJE, q.stroj) ? q.stroj : 'klasyk', kompan: ma(KOMPANI, q.kompan) ? q.kompan : null }); } for (const id of SIEC.inni.keys()) if (!zyja.has(id)) SIEC.inni.delete(id); },
   // Podmienia zapis na zapis konta. Liczy się tylko ten z serwera.
   konto(nick, zapis) { SIEC.nick = nick; KLUCZ = 'splawik-zapis-1-' + nick.toLowerCase(); const d = zapis; SIEC.log = []; S = oczysc(d); S.bonus = true; poWczytaniu(); $('start').textContent = d ? 'Płyń dalej' : 'Na ryby'; zapisz(); },
   stop() { bezZapisu = true; }, zapisz,

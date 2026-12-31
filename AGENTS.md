@@ -48,6 +48,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Tropy (`TROPY` w `dane12.js`): trzy zagadki dziennie, u każdego te same. Rybę dnia liczy `tropRyba()` w `gra.js` i w `kontrola.php`, oba muszą dawać to samo.
 - Pływający Targ (`rysujTarg`, miejsce `TARG` w `gra.js`) to barka w Spokojnej Zatoce: pokazuje cztery najnowsze oferty, a E otwiera Rynek.
 - Więcierze (`S.wiec`, `postawWiec`, `wyciagnijWiec` w `gra.js`): kosz z przynętą, ryba co 4 minuty, najwyżej 6. Czas postawienia pamięta serwer (`$k['wiec']`), a ryby idą w dzienniku z rodzajem `wiec`.
+- Gesty wydry (`GESTY` w `rysunki.js`, `zrobGest` w `gra.js`): klawisze 1-4 albo okno Gracze online. Inni widzą je przez pole `gest` w `stan`. Bez ruchu wydra sama ziewa, a po minucie zasypia.
 - Łodzi z `lim: 1` nie ma w sprzedaży (decyzja właściciela): można je dostać tylko z panelu, z handlu albo z rynku. Pilnuje tego też `kontrola.php`.
 - `serwer/aktualizacja.php`: przycisk w panelu admina pobiera pliki z `main` na GitHubie (repo musi być publiczne). Nowy rodzaj pliku dopisz do `plikGry()`. Wszystko, co trafi na `main`, trafi do graczy po kliknięciu, więc `main` musi zawsze działać.
 - `./paczka.sh` dopisuje też w `index.html` skróty plików (`?v=...`), żeby po aktualizacji przeglądarka nie mieszała starych plików z nowymi.

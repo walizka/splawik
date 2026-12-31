@@ -102,9 +102,27 @@ function rysujRybe(c, f, x, y, dl, t, o = {}) {
 }
 
 // Bohater: wydra w koralowej czapce. (0,0) to łapy.
+// Gesty wydry: WYGLAD.gest ustawia ten, kto rysuje. ruch() przesuwa całe ciało, a łapy i dodatki rysuje dodatki().
+const GESTY = {
+  macha: { n: 'Machanie', T: 3 }, taniec: { n: 'Taniec', T: 8 }, radosc: { n: 'Radość', T: 2.6 }, siad: { n: 'Siad', T: 600 }, ziewa: { n: '', T: 3 }, spi: { n: '', T: 1e9 },
+};
+function ruchGestu(c, g, t) {
+  if (g === 'taniec') { const b = Math.sin(t * 6.3); c.translate(b * 6, -Math.abs(Math.cos(t * 6.3)) * 8); c.rotate(b * .16); if (Math.floor(t * 1.003) % 4 === 3) c.scale(-1, 1); }
+  else if (g === 'radosc') { const h = Math.abs(Math.sin(t * 7)); c.translate(0, -h * 20); c.scale(1 - h * .05, 1 + h * .08); }
+  else if (g === 'siad') { c.translate(0, 5); c.scale(1.08, .86); }
+  else if (g === 'spi') { c.translate(0, 6); c.scale(1.1, .8 + Math.sin(t * 1.5) * .02); c.rotate(.07); }
+  else if (g === 'ziewa') { const u = Math.sin(Math.min(1, t % 3 / 2.6) * 3.14); c.scale(1 - u * .06, 1 + u * .13); }
+}
+function dodatkiGestu(c, g, t) {
+  const lapa = (x, y) => { c.strokeStyle = '#7b5033'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-8, -28); c.quadraticCurveTo(-17, -36, x, y); c.stroke(); owal(c, x, y, 4.4, 4.4, '#5b3a26'); };
+  if (g === 'macha') lapa(-20 + Math.sin(t * 13) * 7, -58); else if (g === 'radosc') lapa(-19 + Math.sin(t * 20) * 3, -60); else if (g === 'taniec') lapa(-22, -44 + Math.sin(t * 12.6) * 12); else if (g === 'ziewa') { lapa(-20, -54); owal(c, 14, -38, 3.2, 3 + Math.sin(t * 2), '#4a1f1a'); }
+  if (g === 'spi') for (let i = 0; i < 3; i++) { const u = (t * .35 + i / 3) % 1, r = 5 + u * 7, x = 16 + u * 20 + Math.sin(u * 7) * 4, y = -62 - u * 34; c.globalAlpha = Math.sin(u * 3.14); c.strokeStyle = '#ffffff'; c.lineWidth = 2.6; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x + r, y + r); c.stroke(); c.globalAlpha = 1; }
+  if (g === 'taniec' || g === 'radosc') for (let i = 0; i < 4; i++) { const u = (t * .7 + i / 4) % 1, x = Math.sin(i * 2.4) * 34, y = -48 - u * 34, k = ['#ffd24f', '#ff8fb0', '#8fe8ff', '#b8f08f'][i]; c.globalAlpha = Math.sin(u * 3.14); owal(c, x, y, 3.4, 2.7, k, -.3); prost(c, x + 2, y - 11, 1.7, 11, 1, k); c.globalAlpha = 1; }
+}
 function rysujWydre(c, x, y, kier, t, idzie, wedka) {
+  const gest = idzie ? '' : WYGLAD.gest || '';
   const k = idzie ? Math.sin(t * 12) : 0, odd = Math.sin(t * 2) * .7;
-  c.save(); c.translate(x, y); c.scale(kier, 1);
+  c.save(); c.translate(x, y); c.scale(kier, 1); if (gest) ruchGestu(c, gest, t);
   c.fillStyle = '#5b3a26'; c.beginPath(); c.moveTo(-8, -10); c.quadraticCurveTo(-24, -4, -35, -12 + k * 3); c.quadraticCurveTo(-25, 4, -6, -1); c.fill();
   owal(c, -6 + k * 5, -2, 7, 4, '#4a2e1e'); owal(c, 6 - k * 5, -2, 7, 4, '#5b3a26');
   c.save(); c.translate(0, -Math.abs(k) * 2);
@@ -114,7 +132,7 @@ function rysujWydre(c, x, y, kier, t, idzie, wedka) {
   // głowa
   c.translate(0, odd * .5);
   owal(c, -9, -50, 4, 4, '#5b3a26'); owal(c, 3, -45, 14, 12, '#7b5033'); owal(c, 11, -41, 8.5, 6.5, '#e6c59c');
-  owal(c, 17, -44, 3.2, 2.5, '#231612'); owal(c, 7, -47, 2.2, (t % 4 < .13) ? .4 : 2.6, '#1b1210'); owal(c, 7.7, -48, .7, .7, '#fff');
+  owal(c, 17, -44, 3.2, 2.5, '#231612'); owal(c, 7, -47, 2.2, (t % 4 < .13 || gest === 'spi' || gest === 'ziewa') ? .4 : 2.6, '#1b1210'); owal(c, 7.7, -48, .7, .7, '#fff');
   c.strokeStyle = '#fff3df'; c.lineWidth = .8; c.beginPath(); c.moveTo(12, -40); c.lineTo(23, -38); c.moveTo(12, -39); c.lineTo(21, -34); c.stroke();
   // czapka
   rysujCzapke(c, t);
@@ -122,7 +140,7 @@ function rysujWydre(c, x, y, kier, t, idzie, wedka) {
   // wędka i łapa
   c.save(); c.translate(9, -24); c.rotate(wedka.kat);
   rysujWedke(c, wedka.i || 0, wedka.ugiecie, t); c.restore();
-  c.strokeStyle = '#7b5033'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-1, -27); c.lineTo(9, -24); c.stroke();
+  c.strokeStyle = '#7b5033'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-1, -27); c.lineTo(9, -24); c.stroke(); if (gest) dodatkiGestu(c, gest, t);
   c.restore();
 }
 
