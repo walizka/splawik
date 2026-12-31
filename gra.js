@@ -1096,7 +1096,7 @@ function rysujInnych(L, P) {
     c.globalAlpha = 1; if (lodz) rysujLodz(c, q.lodz, x, y + 9, q.kier, t, false);
     if (q.kompan) kompanZyje(q.kompan, x - q.kier * (lodz ? 30 : 46), y, q.kier, !lodz && idzie, idzie ? '' : nastrojKompana(q.st, q.gest, false));
     if (!nurek) osoba(q, x, y, !lodz && idzie); if (lodz) rysujPasazerow(q.id, y);
-    if (lodz) { rysujLodz(c, q.lodz, x, y + 9, q.kier, t, true); if (idzie) kilwater(x, q.kier, .7); latarenka(x, y + 9, q.kier); }
+    if (lodz) { rysujLodz(c, q.lodz, x, y + 9, q.kier, t, true); if (q.pacz) rysujPaczke(c, x - q.kier * 44, y - 3, t, q.pacz === 2); if (idzie) kilwater(x, q.kier, .7); latarenka(x, y + 9, q.kier); }
     podpis(q, x, y, teraz);
   }
   c.globalAlpha = 1;
@@ -2014,7 +2014,7 @@ Object.defineProperties(SIEC, Object.getOwnPropertyDescriptors({
   // Ryba na haczyku: jej los i zużyta już przynęta
   get hol() { return R.st === 'hol' && R.los ? [R.los, R.okol.p, R.okol.i, R.okol.k] : null; },
   nowyPolow, nowyTurg, dar, stanHandlu, poWymianie, zlapane, eventy: eventySerwera, toast, get gra() { return gra; }, get S() { return S; },
-  stan: () => ({ gest: gest(), wiec: S.wiec.map(q => q.x), x: S.x, kier: S.kier, tryb: S.tryb, wyspa: S.wyspa, lodz: S.lodz, wedka: S.wedka, stroj: S.stroj, kompan: S.kompan || '', st: R.st, hx: ['czeka', 'branie', 'hol'].includes(R.st) ? R.x + (R.st === 'hol' ? (R.ryba - .5) * 90 : 0) : undefined, pas: gosc, poz: S.poz, moc: R.st === 'hol' ? R.przysp || 1 : 1, disco: R.st === 'hol' ? Math.floor(R.disco || 0) : 0, ef: mojeEf.filter(q => performance.now() - q[3] < 3000).map(q => q.slice(0, 3)) }),
+  stan: () => ({ pacz: S.poczta.p ? zegar() - S.poczta.p.t <= POCZTA.ekspres ? 2 : 1 : 0, gest: gest(), wiec: S.wiec.map(q => q.x), x: S.x, kier: S.kier, tryb: S.tryb, wyspa: S.wyspa, lodz: S.lodz, wedka: S.wedka, stroj: S.stroj, kompan: S.kompan || '', st: R.st, hx: ['czeka', 'branie', 'hol'].includes(R.st) ? R.x + (R.st === 'hol' ? (R.ryba - .5) * 90 : 0) : undefined, pas: gosc, poz: S.poz, moc: R.st === 'hol' ? R.przysp || 1 : 1, disco: R.st === 'hol' ? Math.floor(R.disco || 0) : 0, ef: mojeEf.filter(q => performance.now() - q[3] < 3000).map(q => q.slice(0, 3)) }),
   przyjmij(l) { const zyja = new Set(); for (const q of l) { if (!Number.isFinite(q.x)) continue; zyja.add(q.id); const o = SIEC.inni.get(q.id), teraz = performance.now(), wd = WEDKI[q.wedka] || WEDKI[0], pok = o ? o.pok.filter(e => teraz - e.od < e.T * 1000) : []; let ost = o ? o.ostEf : 0;
     for (const [n, id, los] of q.ef || []) if (n > ost) { ost = n; if (o && ma(POKAZY, id) && RYSUJ_POKAZ[id]) { const T = POKAZY[id].T, v = (wd.pas || []).find(p => p[0] === id)?.[1] || 3; pok.push({ id, los: los % 4, s: Math.random(), od: teraz, T: typeof T === 'function' ? T(v) : T || 1 }); } }
     if (q.pas === SIEC.ja && (!o || o.pas !== SIEC.ja)) toast(q.nick + ' wsiada do twojej łodzi.', 'dobrze');
