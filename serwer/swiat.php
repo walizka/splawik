@@ -98,3 +98,28 @@ function ranking(): array {
     foreach ($w as $k => $l) { usort($l, fn($a, $b) => $b['n'] <=> $a['n']); $w[$k] = array_slice($l, 0, 10); }
     ustaw('ranking', ['t' => time(), 'l' => $w]); return ['l' => $w];
 }
+
+// Wspólny połów: jeden cel dnia dla wszystkich. Liczą się tylko ryby z przyjętych zapisów ($k['sw']), a nagroda idzie jako prezent.
+const POLOW = [['kazda', 40], ['rzadka', 15], ['mut', 6], ['olb', 4]], POLOW_MIN = 3; // rodzaj i ile sztuk na jednego aktywnego gracza
+function polowDnia(int $d): array {
+    $l = ustawienie('polow', []); if (isset($l[$d])) return $l[$d];
+    [$rodz, $na] = POLOW[$d % count(POLOW)]; $osob = max(2, min(200, (int)wartosc('SELECT COUNT(*) FROM gracze WHERE widziany > ? AND ban = 0', [time() - 3 * 86400])));
+    foreach (array_keys($l) as $x) if ($x < $d - 7) unset($l[$x]); $l[$d] = ['rodz' => $rodz, 'cel' => $na * $osob]; ustaw('polow', $l); pytaj('DELETE FROM polow WHERE dzien < ?', [$d - 7]); return $l[$d];
+}
+function dolozPolow(int $gracz, array $ryby): void {
+    $d = intdiv(time(), 86400); $rodz = polowDnia($d)['rodz']; $n = count(array_filter($ryby, fn($q) => match ($rodz) { 'rzadka' => $q[0] >= 2, 'mut' => $q[1], 'olb' => $q[2], default => true })); if (!$n) return;
+    if (!pytaj('UPDATE polow SET ile = ile + ? WHERE dzien = ? AND gracz = ?', [$n, $d, $gracz])->rowCount()) pytaj('INSERT INTO polow (dzien, gracz, ile) VALUES (?, ?, ?)', [$d, $gracz, $n]);
+}
+function widokPolowu(int $gracz): array {
+    $d = intdiv(time(), 86400); $p = polowDnia($d); $suma = fn(int $x) => (int)wartosc('SELECT COALESCE(SUM(ile), 0) FROM polow WHERE dzien = ?', [$x]);
+    foreach (pytaj('SELECT dzien FROM polow WHERE gracz = ? AND nagr = 0 AND ile >= ?', [$gracz, POLOW_MIN])->fetchAll() as $q) { $x = (int)$q['dzien']; $c = ustawienie('polow', [])[$x]['cel'] ?? 0; if ($c && $suma($x) >= $c) nagrodaPolowu($gracz, $x); }
+    $moj = wiersz('SELECT ile, nagr FROM polow WHERE dzien = ? AND gracz = ?', [$d, $gracz]);
+    return $p + ['ile' => $suma($d), 'moje' => (int)($moj['ile'] ?? 0), 'nagr' => (bool)($moj['nagr'] ?? 0), 'min' => POLOW_MIN, 'top' => array_map(fn($q) => [$q['nick'], (int)$q['ile']], pytaj('SELECT g.nick, p.ile FROM polow p JOIN gracze g ON g.id = p.gracz WHERE p.dzien = ? AND g.ban = 0 ORDER BY p.ile DESC, g.id LIMIT 5', [$d])->fetchAll())];
+}
+function nagrodaPolowu(int $gracz, int $d): void {
+    razem(function () use ($gracz, $d) {
+        if (!pytaj('UPDATE polow SET nagr = 1 WHERE dzien = ? AND gracz = ? AND nagr = 0', [$d, $gracz])->rowCount()) return;
+        $z = json_decode((string)wartosc('SELECT zapis FROM gracze WHERE id = ?', [$gracz]), true) ?: []; $l = gra()['strefy']; $i = max(0, min(count($l) - 1, (int)($z['dalej'] ?? 0)));
+        pytaj('INSERT INTO prezenty (gracz, typ, dane, czas) VALUES (?, ?, ?, ?)', [$gracz, 'kasa', json_encode(['n' => (int)round($l[$i]['baza'] * 60), 'za' => 'Nagroda za Wspólny połów.'], JSON_UNESCAPED_UNICODE), time()]);
+    });
+}

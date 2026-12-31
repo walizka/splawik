@@ -135,6 +135,7 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
     if ($hl && $hl !== ($k['hol'] ?? 0) && is_string($hp) && isset($G['przynety'][$hp]) && in_array($hi, $wedki, true) && ($hk === null || in_array($hk, $kompani, true)) && !$pasW($hi, $hk, 'oszcz')) $przyn[$hp] = ($przyn[$hp] ?? 0) + 1;
     $k['hol'] = $hl;
     if ($zlec > 3 + 3 * count($polow)) $nie('zlecenia');
+    $k['sw'] = []; foreach ($polow as $q) if (empty($q['nast'])) $k['sw'][] = [$q['q']['r'], (bool)$q['m'], $q['o']]; // świeże ryby do Wspólnego połowu
     // Więcierze: nowy kosz zjada przynętę i dostaje czas serwera, zabrany znika z pamięci
     foreach (array_diff_key($B['wiec'], $A['wiec']) as $nr => [$x, $p]) { $zz = 0; while ($zz < count($G['strefy']) - 1 && $x >= $G['strefy'][$zz]['do']) $zz++; $k['wiec'][$nr] = [$t, $zz]; $przyn[$p] = ($przyn[$p] ?? 0) + 1; }
     foreach (array_intersect_key($B['wiec'], $A['wiec']) as $nr => $q) if ($q !== $A['wiec'][$nr]) $nie('przestawiony więcierz');
