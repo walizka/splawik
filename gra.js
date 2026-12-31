@@ -78,7 +78,14 @@ let A = null, szum = null, szyna = null, wyEf = null, wyTik = null;
 // Rodzaje dźwięku: pole zapisu z włącznikiem, nazwa, opis. Głośność 0-100 jest w S.glos
 const DZWIEKI = { szum: ['Szum', 'woda, deszcz i burza w tle'], muzyka: ['Muzyka', 'melodia w tle i przy walce'], dzwiek: ['Efekty', 'plusk, branie, monety, pokazy wędek'], tik: ['Tykanie', 'gdy ryba jest w polu holu'] };
 const glosnosc = k => S[k] ? Math.pow(S.glos[k] / 100, 2) : 0;
-const ustawSzum = () => { szum.gain.value = glosnosc('szum') * (pogoda === 'burza' ? .5 : pogoda === 'deszcz' ? .35 : .13); };
+const ustawSzum = () => { szum.gain.value = glosnosc('szum') * (pogoda === 'burza' ? .5 : pogoda === 'deszcz' ? .35 : pogoda === 'wiatr' ? .27 + .13 * Math.sin(t * .7) + .06 * Math.sin(t * 1.9) : .13); };
+// Ciche dźwięki pogody: dzwonki w świecącym przypływie i niski pomruk w zaćmieniu, na głośności szumu
+let nastTlo = 0;
+function tloPogody() {
+  if (!A || !gra || t < nastTlo) return; const g = glosnosc('szum'); if (!g) return;
+  if (pogoda === 'przyplyw') { nastTlo = t + los(.9, 2.4); const f = [523, 587, 698, 784, 880, 1047][Math.floor(los(0, 6))]; ton(f, 1.6, .035 * g, 'sine', 0, f, A.destination); ton(f * 2, 1.1, .012 * g, 'sine', .06, f * 2, A.destination); }
+  else if (pogoda === 'zacmienie') { nastTlo = t + los(3.5, 6); ton(73, 4.2, .07 * g, 'sine', 0, 69, A.destination); ton(110, 3.6, .03 * g, 'triangle', .3, 104, A.destination); }
+}
 function ustawGlos() { if (!A) return; ustawSzum(); const T = A.currentTime; for (const [w, k] of [[szyna, 'muzyka'], [wyEf, 'dzwiek'], [wyTik, 'tik']]) w.gain.setTargetAtTime(glosnosc(k), T, .02); }
 function audio() {
   if (A) { if (A.state === 'suspended') A.resume(); return; }
@@ -1759,7 +1766,7 @@ function klatka(ms) {
   requestAnimationFrame(klatka); const dt = Math.min(.05, (ms - ost) / 1000 || 0); pilnujPlynnosci(ms - ost); ost = ms; t += dt;
   for (const q of SIEC.inni.values()) if (!q.pas) ruchInnego(q, performance.now() - 1500);
   for (const q of SIEC.inni.values()) if (q.pas) { const k = q.pas === SIEC.ja ? { px: S.x } : SIEC.inni.get(q.pas); q.px = k ? k.px + miejsceNr(q.pas, q.id) : q.x; }
-  if (!panel && R.st !== 'pokaz' && !bezZapisu) krok(dt); muzyka(t); rysuj();
+  if (!panel && R.st !== 'pokaz' && !bezZapisu) krok(dt); muzyka(t); tloPogody(); rysuj();
   if (panel === 'akwarium') akwObraz();
   if (R.st === 'pokaz') { ruchEfektow(dt); if (performance.now() < R.od) { swiatCzastek(dt); trzes = Math.max(0, trzes - dt * 2.2); } else if ($('zdobycz').hidden) { $('zdobycz').hidden = false; dz('zdobycz', R.wladca ? 5 : R.f.r); } }
   if (R.st === 'pokaz' && !$('zdobycz').hidden) { const k = $('zRyba').getContext('2d'), s = STREFY[R.f.z]; if (BLASK.poziom) BLASK.karta(k, t, R.f.r, R.wladca ? '#ffc83d' : RZADKOSCI[R.f.r].k, s.woda, R.wladca); else tlo(k, 840, 440, s); if (!BLASK.poziom) for (let i = 0; i < 12; i++) { k.save(); k.translate(420, 220); k.rotate(i * .5236 + (spokojnie ? 0 : t * .12)); k.globalAlpha = .16; wielokat(k, [[0, 0], [600, -62], [600, 62]], RZADKOSCI[R.f.r].k); k.restore(); } rysujRybe(k, R.f, 420, 225, 440, t * .6, { mut: R.mut }); }
