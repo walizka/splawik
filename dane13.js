@@ -161,3 +161,29 @@ const LISTY = [
   ['Dzień dwusetny', 'Zbudowałem chatkę i postawiłem lampę. Przypływają inni. Nazwali to miejsce od mojego imienia, choć prosiłem o coś krótszego.'],
   ['Ostatni list', 'Jeśli stoisz teraz na Przystani Rdest, to już wiesz, jak się skończyło. Usiądź przy ognisku. Drugi kubek jest dla ciebie.'],
 ];
+
+// ---------- ryby pogodowe na tajnych mapach: po jednej, każda czeka na swoją porę ----------
+[
+  [9, 3, 'Szeptucha Nocna', 'meduza', 22, ['#5a5f9f', '#d8dcff', '#ffd0f0'], '', 'noc', 'Mówi tak cicho, że trzeba się domyślać.'],
+  [10, 3, 'Odbijka', 'plaszczka', 23, ['#c8e0f0', '#ffffff', '#9f8fd8'], 'pas1', 'deszcz', 'W kałużach widzi same krewne.'],
+  [11, 3, 'Gasiświatło', 'latarnia', 24, ['#1f3a30', '#c8ff8f', '#fff4b0'], 'kropki', 'noc', 'Zawsze wychodzi ostatni i gasi za wszystkimi.'],
+  [12, 3, 'Zaginka', 'wegorz', 13, ['#a8483f', '#ffe8c0', '#e0b04f'], 'pasy', 'mgla', 'Pamięta stronę, zapomniała książkę.'],
+  [13, 3, 'Lukrecjusz', 'kula', 20, ['#ffc0d8', '#ffffff', '#8fe0d0'], 'kropki', 'snieg', 'Myśli, że śnieg to cukier puder. Nikt go nie poprawia.'],
+  [14, 3, 'Rozbitek', 'rekin', 25, ['#4f5f78', '#c8d8e8', '#ff9f6f'], 'blizny', 'burza', 'Czeka na ratunek i odmawia wejścia na pokład.'],
+  [15, 3, 'Fusik', 'ryba', 19, ['#7f5a38', '#e8d0a0', '#8fbf6f'], 'kropki', 'mgla', 'Wróży z siebie. Zawsze dobrze.'],
+  [16, 3, 'Kwadransik', 'krab', 20, ['#b8883f', '#fff0c0', '#5f8fa0'], '', 'dzien', 'Spóźnia się dokładnie o piętnaście minut.'],
+  [17, 3, 'Podmuchacz', 'kula', 22, ['#a8d8f0', '#ffffff', '#ffb86f'], 'pas1', 'wiatr', 'Nadyma się i leci tam, gdzie wieje.'],
+  [18, 3, 'Pierzynek', 'zolwryba', 23, ['#6f5fa8', '#d8c8ff', '#ffe8a0'], 'luski', 'noc', 'Złowiony, przewraca się na drugi bok.'],
+  [19, 3, 'Zwarcik', 'miecz', 19, ['#ff4fa0', '#5fffe8', '#2a1f50'], 'pasy', 'burza', 'Miga na trzy, świeci na cztery.'],
+  [20, 3, 'Sprężynek', 'wegorz', 14, ['#ffcf4f', '#ff6f5f', '#5fa8ff'], 'pasy', 'dzien', 'Nakręcony od rana.'],
+  [21, 3, 'Wirogłów', 'kalmar', 24, ['#3f6f88', '#c8f0f0', '#ffd07f'], '', 'burza', 'Kręci mu się w głowie, więc kręci i resztą.'],
+  [22, 3, 'Rosnik', 'ryba', 20, ['#4f9f6f', '#d8ffc8', '#ff9fc8'], 'luski', 'deszcz', 'Podlany podwaja humor.'],
+  [23, 3, 'Chórzystka', 'meduza', 23, ['#ff8f8f', '#fff0e8', '#ffd86f'], '', 'tecza', 'Każdy kolor śpiewa innym głosem.'],
+  [24, 3, 'Ostrożnik', 'krab', 21, ['#5f5878', '#d8d0f0', '#ff8f5f'], 'blizny', 'zacmienie', 'Stoi tyłem do krawędzi i udaje, że jej nie ma.'],
+  [25, 3, 'Ogonek Latawca', 'plaszczka', 24, ['#ff7f5f', '#ffe08f', '#5fc8d8'], 'pasy', 'wiatr', 'Reszta latawca odleciała we wtorek.'],
+  [26, 3, 'Żywiczek', 'kula', 19, ['#e89a2f', '#ffe8a0', '#7f4a1f'], '', 'zlota', 'W środku ma komara. Komar nie narzeka.'],
+  [27, 3, 'Zakrętka', 'zolwryba', 21, ['#d85f5f', '#ffffff', '#a8d8b8'], 'pas1', 'deszcz', 'Pasuje do każdego słoika oprócz twojego.'],
+  [28, 3, 'Spękanka', 'miecz', 22, ['#f0f4fa', '#3f6fc0', '#e8b03a'], 'luski', 'snieg', 'Na mrozie dostaje nowych wzorów.'],
+  [29, 3, 'Dopisek', 'kalmar', 21, ['#2c2850', '#d8d0ff', '#ffcf6f'], 'kropki', 'przyplyw', 'Zawsze ma coś do dodania na dole strony.'],
+  [30, 3, 'Spóźniona Iskra', 'latarnia', 26, ['#3a3470', '#ffe08f', '#8fd0ff'], '', 'meteory', 'Miała spaść wczoraj. Przeprasza.'],
+].forEach(([z, r, n, s, h, c, p, w, d]) => nowaRyba('t' + z, z, r, n, s, h, c, p, w, d));
