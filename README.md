@@ -15,6 +15,8 @@ Uruchomienie: otwórz `index.html` w przeglądarce.
 - `dane9.js`: nowe mapy, ryby, kompani, stroje, łodzie i wydarzenia
 - `jezyk.js`: angielski i przełącznik języka
 - `dane10.js`: mapy 19–21, bestie, wędki i eventy admina, tytuły
+- `dane11.js`: mapy 22–24, dwie bestie, trzy wyprawy, wędki 169–176, nowe pokazy i mutacje
+- `blask.js`: światło, woda, niebo i klimat map
 - `rysunki.js`: rysowanie postaci, ryb i budynków
 - `gra.js`: mechanika, obraz i interfejs
 

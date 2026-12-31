@@ -35,7 +35,7 @@ function oczysc(d) {
   for (const r of RYBY) { const a = d.atlas?.[r.id]; if (a && a.n > 0) s.atlas[r.id] = { n: C(a.n, 1, 1e9, 1), w: L(a.w, 0, 1e6, r.kg[0]) }; }
   if (Array.isArray(d.zlecenia)) s.zlecenia = d.zlecenia.filter(q => q && ['ryba', 'strefa', 'rzad', 'kg'].includes(q.t) && STREFY[q.z] && q.cel > 0 && q.ile >= 0 && q.nag > 0 && (q.t !== 'ryba' || Object.hasOwn(RYBA, q.f)) && (q.t !== 'rzad' || RZADKOSCI[q.r])).slice(0, 3).map(q => ({ t: q.t, z: q.z, f: q.f, r: q.r, cel: +q.cel, ile: +q.ile, nag: +q.nag }));
   s.tryb = d.tryb === 'lodz' ? 'lodz' : 'lad'; s.wyspa = C(d.wyspa, 0, WYSPY.length - 1, 0); s.kier = d.kier === -1 ? -1 : 1;
-  s.lodzX = L(d.lodzX, 1240, 80000, 1240); if (s.lodzX > KONIEC - 100 && !STREFY.some((q, i) => i >= TAJNE && s.lodzX > q.od && s.lodzX < q.do)) s.lodzX = 1240; const [a, b] = zakres(s.wyspa); s.x = s.tryb === 'lad' ? L(d.x, a, b, b) : s.lodzX;
+  s.lodzX = L(d.lodzX, 1240, 100000, 1240); if (s.lodzX > KONIEC - 100 && !STREFY.some((q, i) => i >= TAJNE && s.lodzX > q.od && s.lodzX < q.do)) s.lodzX = 1240; const [a, b] = zakres(s.wyspa); s.x = s.tryb === 'lad' ? L(d.x, a, b, b) : s.lodzX;
   if (s.tryb === 'lad' && !konce(s.wyspa).some(p => Math.abs(p - s.lodzX) < 90)) s.lodzX = WYSPY[s.wyspa].p1 + 60;
   s.czas = L(d.czas, 0, 24, 9) % 24; for (const k of ['zlowione', 'zarobek']) s[k] = L(d[k], 0, 1e12, 0);
   s.dalej = C(d.dalej, 0, TAJNE - 1, 0); s.fab = { i: C(d.fab?.i, 0, FABULA.length, 0), ile: C(d.fab?.ile, 0, 1e9, 0) };
@@ -696,7 +696,7 @@ function krok(dt) {
 }
 
 // ---------- obraz ----------
-const ZORZE = { 3: ['#4fe0b3', '#8de0ff', '#c89bf5'], 8: ['#8f7fff', '#ff8fe0', '#4fe0d8'], 18: ['#c89bf5', '#6f8fff'] };
+const ZORZE = { 3: ['#4fe0b3', '#8de0ff', '#c89bf5'], 8: ['#8f7fff', '#ff8fe0', '#4fe0d8'], 18: ['#c89bf5', '#6f8fff'], 23: ['#7fffe0', '#8f9fff', '#ff9fe0'], 24: ['#ffd8a0', '#ff9fc8', '#a8b8ff'] };
 const NIEBO = [[0, '#0c1738', '#2a3f6b'], [5, '#1f2c5a', '#7b5f86'], [6.5, '#5a7fae', '#ffb58a'], [9, '#5fc0d8', '#d9f2e4'], [16, '#54b3d3', '#ffeebc'], [19, '#6a6aa8', '#ff9a6e'], [20.5, '#27305f', '#a7597a'], [22, '#0c1738', '#2a3f6b'], [24, '#0c1738', '#2a3f6b']];
 function niebo() { const h = godz(); let i = 0; while (h >= NIEBO[i + 1][0] && i < NIEBO.length - 2) i++; const a = NIEBO[i], b = NIEBO[i + 1], u = (h - a[0]) / (b[0] - a[0]); return [mieszaj(a[1], b[1], u), mieszaj(a[2], b[2], u)]; }
 // Gdy klatki trwają za długo, obniża rozdzielczość rysowania (najniżej do 55%)
