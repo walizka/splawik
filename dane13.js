@@ -331,3 +331,24 @@ WARUNKI.banki = 'w bańkowej bryzie';
   ['w12', 7, 4, 'Cesarz Baniek', 'plaszczka', 27, ['#a88ff0', '#d8fff4', '#ffb8e8'], 'pas1', 'banki', 'Rządzi, dopóki ktoś nie pęknie ze śmiechu.'],
 ].forEach(q => nowaRyba(...q));
 MUTACJE.bankowa = { n: 'Bańkowa', x: 9, waga: 25, c: ['#a8e8ff', '#ffc8f0', '#ffffff'], w: 'banki' };
+
+// ---------- wędka, pokaz i wyprawa do Bańkowej bryzy ----------
+POKAZY.mydlana = { n: 'Bańka na rybę', o: v => `co 7 s wielka bańka łapie rybę, unosi ją i pęka: 3 trafienia po +${v}% postępu, a ryba stoi przez 2 s`, co: 7, T: 3, kiedy: [.7, 1.4, 2.2], ps: v => v, lod: 2, wstrzas: .3, tx: 'PYK!', k: '#e0b8ff', nuty: [523, 659, 880, 1175] };
+PASYWY.mydlana = [POKAZY.mydlana.n, POKAZY.mydlana.o];
+RYSUJ_POKAZ.mydlana = (c, u, t, e) => {
+  const q = u * 3, a = wjazd(u, .06, .92), K = ['#9fe8ff', '#ffb8ec', '#fff0a8', '#b8ffd8'], w = q - 2.2, y = 6 - 130 * Math.min(1, q / 2.2) ** 1.6, R = 74 * Math.min(1, q / .7) * (1 + Math.sin(t * 7) * .03); c.lineCap = 'round';
+  for (let i = 0; i < 16; i++) { const v = (q * .45 + losZ(e.s, i)) % 1, r = 5 + losZ(e.s, i + 20) * 11; c.globalAlpha = a * Math.sin(v * 3.14) * .8; c.strokeStyle = K[i % 4]; c.lineWidth = 2; c.beginPath(); c.arc(e.x + (losZ(e.s, i + 40) - .5) * 300 + Math.sin(t * 2 + i) * 8, 30 - v * 210, r, 0, 6.29); c.stroke(); }
+  if (w < 0) {
+    c.globalAlpha = a * .16; owal(c, e.x, y, R, R, '#ffffff'); c.globalAlpha = a; c.strokeStyle = '#ffffff'; c.lineWidth = 2.4; c.beginPath(); c.arc(e.x, y, R, 0, 6.29); c.stroke();
+    for (let i = 0; i < 4; i++) { c.globalAlpha = a * .7; c.strokeStyle = K[i]; c.lineWidth = 9; c.beginPath(); c.arc(e.x, y, R * .9, t * 1.4 + i * 1.57, t * 1.4 + i * 1.57 + 1.2); c.stroke(); }
+    c.globalAlpha = a * .95; owal(c, e.x - R * .42, y - R * .46, R * .2, R * .11, '#ffffff', -.7);
+  } else { const v = Math.max(0, 1 - w / .8); c.globalAlpha = a * v; c.strokeStyle = '#ffffff'; c.lineWidth = 9 * v; c.beginPath(); c.arc(e.x, y, 74 + w * 300, 0, 6.29); c.stroke(); for (let i = 0; i < 30; i++) { const A = i * .2094, d = 74 + w * (150 + losZ(e.s, i + 60) * 220); owal(c, e.x + Math.cos(A) * d, y + Math.sin(A) * d + w * w * 160, 6 * v, 6 * v, K[i % 4]); } }
+  for (const h of [.7, 1.4]) { const z = q - h; if (z < 0 || z > .4) continue; c.globalAlpha = a * (1 - z / .4); c.strokeStyle = '#e0b8ff'; c.lineWidth = 7 * (1 - z / .4); c.beginPath(); c.arc(e.x, y, R + z * 170, 0, 6.29); c.stroke(); }
+};
+PASYWY.m_bankowa = ['Własna mutacja: ' + MUTACJE.bankowa.n, v => `${v}% szans na mutację ${MUTACJE.bankowa.n} ×${MUTACJE.bankowa.x} w każdą pogodę`];
+const NR21 = WEDKI.length;
+wyj('Wielka Słomka', null, [], [6, 3.42, .193, .7, 99999], '#e0b8ff', [['mydlana', 10], ['turbo', 80], ['m_bankowa', 12]], 'gwiazdy', 'Dmuchasz z jednej strony, ryba dziwi się z drugiej.');
+OZDOBY.slomka21 = (c, r, k, t) => { const m = c.globalAlpha, y = -r * .8, K = ['#9fe8ff', '#ffb8ec', '#fff0a8', '#b8ffd8']; c.lineCap = 'round'; c.strokeStyle = k; c.lineWidth = r * .24; c.beginPath(); c.arc(0, y, r * .95, 0, 6.29); c.stroke(); c.globalAlpha = m * .3; owal(c, 0, y, r * .85, r * .85, '#e8fbff'); for (let i = 0; i < 4; i++) { c.globalAlpha = m * .8; c.strokeStyle = K[i]; c.lineWidth = r * .12; c.beginPath(); c.arc(0, y, r * .66, t + i * 1.57, t + i * 1.57 + 1.1); c.stroke(); } for (let i = 0; i < 4; i++) { const u = (t * .35 + i / 4) % 1, R = r * (.18 + u * .32); c.globalAlpha = m * Math.sin(u * 3.14); c.strokeStyle = K[i]; c.lineWidth = r * .08; c.beginPath(); c.arc(Math.sin(t + i * 2) * r * .6, y - r - u * r * 1.9, R, 0, 6.29); c.stroke(); } c.globalAlpha = m; };
+WYGLADY[NR21] = ['szklo', 'slomka21', 18, 4];
+WYPRAWY.push({ id: 'mydlo', n: 'Kto dmucha te bańki', kto: 'Bóbr', po: 7, w: NR21, kroki: [
+  { tx: 'Wyprałem ogon i od tej pory wszędzie lecą bańki. Sprawdź, co na to ryby.', t: 'pog', p: 'banki', cel: 12 }, { tx: 'Bańki lubią delikatnych. Żadnego szarpania.', t: 'czysto', cel: 45 }, { tx: 'Został mi cały kawałek mydła. Szkoda zmarnować.', t: 'pog', p: 'banki', cel: 25 }] });
