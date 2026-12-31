@@ -94,3 +94,25 @@ WYPRAWY.push(
 );
 FABULA.push({ n: 'Rozkład jazdy gwiazd', kto: 'Kapitan', tx: 'Ktoś przestawił zwrotnice na niebie. Zbierz załogę i dużo ryb.', t: 'rzad', r: 5, cel: 60, nag: 2000000000 });
 for (const [k, n] of [['atlas', RYBY.length], ['wladcy', 31], ['bestie', 15], ['relikty', 31], ['wyprawy', WYPRAWY.length], ['wedki', 184]]) OSIAGNIECIA.find(o => o[0] === k)[2].push(n);
+
+// ---------- kompani i stroje ----------
+Object.assign(KOMPANI, {
+  filizek: { n: 'Filiżek', cena: 4000000000, p: ['podwoj', 26], k: ['#fbfaf6', '#3f6fc0', '#e8b03a'], d: 'Wiecznie letni. Nie lubi, gdy się nim miesza.' },
+  kleksio: { n: 'Pan Kropka', cena: 7000000000, p: ['mut', 1.2], k: ['#24224f', '#8f8fe0', '#f0e2bc'], d: 'Kończy każde twoje zdanie.' },
+  kometka: { n: 'Kometka Spóźnialska', cena: 12000000000, p: ['turbo', 100], k: ['#ffb04f', '#fff4c8', '#6f8fff'], d: 'Miała tu być siedemdziesiąt pięć lat temu.' },
+});
+{ const stary = rysujKompana, N = {
+  filizek(c, a, b, d, t, o) { const h = -14 + o, m = c.globalAlpha; owal(c, 0, 1, 23, 5, d); owal(c, 0, 0, 21, 4, a); c.strokeStyle = a; c.lineWidth = 5; c.beginPath(); c.arc(-18, h, 7, 1.2, 5.2); c.stroke(); c.fillStyle = a; c.beginPath(); c.moveTo(-18, h - 12); c.lineTo(18, h - 12); c.quadraticCurveTo(16, h + 13, 6, h + 13); c.lineTo(-6, h + 13); c.quadraticCurveTo(-16, h + 13, -18, h - 12); c.fill(); owal(c, 0, h - 12, 18, 4.5, b); owal(c, 0, h - 11.4, 15, 3.2, '#c8803f'); lamana(c, [[-13, h - 7], [-8, h], [-10, h + 5], [-5, h + 11]], d, 1.8); for (let i = 0; i < 3; i++) { const u = (t * .5 + i / 3) % 1; c.globalAlpha = m * Math.sin(u * 3.14) * .6; owal(c, (i - 1) * 7 + Math.sin(t * 2 + i) * 3, h - 18 - u * 20, 3 + u * 3, 4 + u * 3, '#ffffff'); } c.globalAlpha = m; owal(c, 12, h + 3, 2.8, 1.6, '#ff9fb0'); return [6, h - 2, 3]; },
+  kleksio(c, a, b, d, t, o) { const h = -13 + o; for (let i = 0; i < 7; i++) { const A = 3.3 + i * .48, r = 16 + Math.sin(t * 3 + i * 2) * 3; owal(c, Math.cos(A) * r, h + 3 + Math.sin(A) * r * .8, 4.5, 4.5, a); } owal(c, 0, h + 1, 17, 14, a); owal(c, -7, h - 6, 4, 2.6, b, -.4); for (const x of [-8, 6]) owal(c, x, 0, 5, 2.4, a); c.save(); c.translate(-3, h - 13); c.rotate(-.16); prost(c, -12, -3, 24, 4, 2, d); prost(c, -8, -14, 16, 12, 2, d); prost(c, -8, -6, 16, 3, 0, b); c.restore(); owal(c, 6, h - 1, 5, 5.4, d); return [6.6, h - 1, 3]; },
+  kometka(c, a, b, d, t, o) { const h = -32 + Math.sin(t * 2.6) * 6, m = c.globalAlpha; for (let i = 0; i < 4; i++) { const y = h - 8 + i * 5; c.globalAlpha = m * .75; wielokat(c, [[-4, y - 3], [-34 - Math.sin(t * 7 + i * 2) * 8 - i % 2 * 8, y + 1], [-4, y + 4]], i % 2 ? b : d); } c.globalAlpha = m * .3; owal(c, 2, h, 24, 22, a); c.globalAlpha = m; gwiazda(c, 2, h, 20, a, Math.sin(t * 2) * .2, 5, .62); owal(c, 2, h, 12.5, 12, a); owal(c, -2, h - 5, 4, 3, b); prost(c, 5, h + 7, 7, 1.6, 1, '#8a4a1f'); return [7, h - 1, 3.1]; },
+  };
+  rysujKompana = (c, id, x, y, kier, t, idzie) => { if (!N[id]) return stary(c, id, x, y, kier, t, idzie); const o = idzie ? -Math.abs(Math.sin(t * 11)) * 5 : Math.sin(t * 2.4) * .8; c.save(); c.translate(x, y); c.scale(kier, 1); const [a, b, r] = N[id](c, ...KOMPANI[id].k, t, o); owal(c, a, b, r * .92, t % 3.7 < .12 ? .4 : r, '#1a1412'); owal(c, a + .9, b - 1, r * .3, r * .3, '#fff'); c.restore(); }; }
+Object.assign(STROJE, {
+  dzbanek16: { n: 'Pokrywka z imbryka', cena: 2500000000, cz: 'dzbanek16', k: ['#fbfaf6', '#3f6fc0', '#e8b03a'], sz: ['#3f6fc0', '#ffffff'], d: 'Pod spodem zawsze coś paruje.' },
+  czapka16: { n: 'Czapka zawiadowcy', cena: 8000000000, cz: 'czapka16', k: ['#3a3470', '#ff7f6f', '#ffe08f'], sz: ['#ff7f6f', '#3a3470'], d: 'Komety salutują pierwsze.' },
+});
+{ const stara = rysujCzapke, N = {
+  dzbanek16(c, a, b, d, t) { const m = c.globalAlpha; owal(c, 2, -59, 23, 6, b); c.fillStyle = a; c.beginPath(); c.moveTo(-20, -60); c.quadraticCurveTo(-14, -80, 2, -80); c.quadraticCurveTo(18, -80, 24, -60); c.closePath(); c.fill(); for (let i = 0; i < 3; i++) owal(c, -8 + i * 10, -66, 2.8, 2.8, b); lamana(c, [[8, -79], [5, -73], [10, -68], [7, -61]], d, 1.8); owal(c, 2, -84, 5, 5, d); for (let i = 0; i < 3; i++) { const u = (t * .45 + i / 3) % 1; c.globalAlpha = m * Math.sin(u * 3.14) * .55; owal(c, 2 + Math.sin(t * 2 + i * 2) * 6, -90 - u * 20, 3 + u * 3, 3 + u * 3, '#ffffff'); } c.globalAlpha = m; },
+  czapka16(c, a, b, d, t) { c.fillStyle = a; c.beginPath(); c.moveTo(-20, -62); c.quadraticCurveTo(-26, -82, 2, -83); c.quadraticCurveTo(30, -82, 24, -62); c.closePath(); c.fill(); prost(c, -19, -66, 42, 7, 2, b); wielokat(c, [[8, -60], [36, -57], [33, -53], [8, -55]], '#1c1a40'); gwiazda(c, 5, -73, 7 + Math.sin(t * 3) * .8, d, t * .6, 5, .45); const u = (t * .4) % 1, m = c.globalAlpha; c.globalAlpha = m * Math.sin(u * 3.14); owal(c, 2 + Math.cos(u * 6.28) * 30, -80 + Math.sin(u * 6.28) * 7, 3, 3, d); c.globalAlpha = m; },
+  };
+  rysujCzapke = (c, t) => { const { cz, k } = STROJE[WYGLAD.id]; N[cz] ? N[cz](c, ...k, t) : stara(c, t); }; }
