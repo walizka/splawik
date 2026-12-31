@@ -974,6 +974,7 @@ function rysuj() {
   c.save(); c.translate(w2 - kam + (trzes ? Math.sin(t * 71) * trzes * 9 : 0), sy + (trzes ? Math.cos(t * 83) * trzes * 7 : 0));
   // dno
   const pk = mieszaj(mieszaj(cn(mix(s.piach, s2.piach)), wd, .35), wg, .42); c.fillStyle = pk; c.beginPath(); c.moveTo(L, 2000); for (let x = Math.floor(L / 20) * 20; x <= P + 20; x += 20) c.lineTo(x, dno(x)); c.lineTo(P + 20, 2000); c.fill();
+  for (let i = Math.floor((L - 200) / 620); i <= (P + 200) / 620; i++) ruina(i, cg, n);
   for (let i = Math.floor(L / 74); i < P / 74; i++) rosliny(i * 74 + ((i * 7919) % 41), i, cg);
   WYSPY.forEach((w, i) => { if ((w.p1 + 200 > L) && (w.p0 ?? w.x0) - 200 < P) wyspa(w, i, L, P, cn, n, wg, cg, dol); });
   if (bl) { BLASK.kaustyka(e); BLASK.promienie(e, slX < 0 ? 0 : slX - w2); } else if (n < .6 && ciemno < .3) { c.fillStyle = '#fff'; for (let i = Math.floor(L / 170); i < P / 170 + 1; i++) { c.globalAlpha = .05 * (1 - n) * (1 + Math.sin(t * .6 + i * 2)); const x = i * 170; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 40, 0); c.lineTo(x - 50, dol); c.lineTo(x - 130, dol); c.fill(); } c.globalAlpha = 1; }
@@ -1140,6 +1141,26 @@ function splawik() {
   c.strokeStyle = '#ffffffcc'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(p.x, p.y); c.quadraticCurveTo((p.x + x) / 2, Math.max(p.y, y - 20) * (R.st === 'czeka' ? .55 : .8) + p.y * .2, x, y - 11); c.stroke();
   c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y - 2, 6.5, 0, 3.15); c.fill(); c.fillStyle = '#ff4f32'; c.beginPath(); c.arc(x, y - 2, 6.5, 3.1, 6.3); c.fill(); c.fillRect(x - 1.2, y - 14, 2.4, 7);
   if (R.st === 'branie') { const q = 1 + Math.sin(t * 18) * .08; c.save(); c.translate(x, y - 74); c.scale(q, q); owal(c, 0, 0, 25, 25, '#ffc83d'); prost(c, -4, -16, 8, 20, 4, '#2a0d05'); owal(c, 0, 11, 4.5, 4.5, '#2a0d05'); c.restore(); }
+}
+// Wraki i ruiny na dnie: sama ozdoba, a miejsce i rodzaj wynikają z numeru odcinka, więc u każdego leżą tak samo
+function ruina(i, cn, n) {
+  if (ziarno(i, 641) > .62) return; const x = i * 620 + ziarno(i, 642) * 380, y = dno(x) + 8; if (y > H / Z * .5 + 20 || WYSPY.some(w => x > (w.p0 ?? w.x0) - 130 && x < w.p1 + 130)) return;
+  const typ = Math.floor(ziarno(i, 643) * 5), k = ziarno(i, 644) < .5 ? -1 : 1, d1 = cn('#6a4a34'), d2 = cn('#8a6446'), s1 = cn('#7f8c8e'), s2 = cn('#a4b0ae'), mech = cn('#4f8a62'), swiatlo = (X, Y, r, kol) => { const m = .3 + .12 * Math.sin(t * 1.7 + i) + n * .3; if (BLASK.poziom) BLASK.dodaj(c, () => BLASK.swiec(c, X, Y, r, kol, m)); else { c.globalAlpha = m * .4; owal(c, X, Y, r * .6, r * .6, kol); c.globalAlpha = 1; } };
+  c.save(); c.translate(x, y); c.scale(k, 1); c.lineCap = 'round';
+  if (typ === 0) { // przełamana łódka z latarnią, która wciąż świeci
+    c.save(); c.rotate(-.16); wielokat(c, [[-86, -34], [-8, -30], [-16, -14], [-4, -2], [-14, 8], [-66, 8]], d1); prost(c, -90, -40, 84, 8, 3, d2); for (let j = 0; j < 3; j++) { c.strokeStyle = d2; c.lineWidth = 2; c.beginPath(); c.moveTo(-78 + j * 4, -24 + j * 10); c.lineTo(-18, -20 + j * 10); c.stroke(); } prost(c, -54, -104, 6, 68, 2, d2); wielokat(c, [[-48, -100], [-14, -78], [-26, -62], [-48, -52]], cn('#c8c0a8')); c.restore();
+    c.save(); c.translate(48, 0); c.rotate(.34); wielokat(c, [[-30, -20], [44, -28], [28, 10], [-24, 10], [-34, -4]], d1); prost(c, -32, -28, 78, 8, 3, d2); c.restore(); owal(c, -62, -34, 13, 4, mech); prost(c, 2, -20, 12, 18, 3, cn('#4a4038')); owal(c, 8, -11, 4, 6, '#ffe08f'); swiatlo(8, -11, 62, '#ffd27a');
+  } else if (typ === 1) { // brama z kolumn, jedna już leży
+    for (const [X, h] of [[-46, 96], [30, 82]]) { prost(c, X - 11, -h, 22, h, 2, s1); for (let j = -1; j < 2; j++) prost(c, X + j * 6 - 1.2, -h + 8, 2.4, h - 14, 1, s2); prost(c, X - 16, -h - 8, 32, 9, 2, s2); prost(c, X - 16, -8, 32, 9, 2, s2); }
+    c.save(); c.translate(-46, -104); c.rotate(.18); prost(c, -20, -14, 74, 14, 2, s1); prost(c, -20, -16, 74, 4, 2, s2); c.restore(); c.save(); c.translate(78, -9); c.rotate(-.08); prost(c, -26, -9, 60, 18, 3, s1); owal(c, 34, 0, 5, 9, s2); c.restore(); for (const [X, Y] of [[-46, -104], [30, -90], [74, -18]]) owal(c, X, Y, 15, 4.5, mech);
+  } else if (typ === 2) { // wielka kotwica z łańcuchem
+    c.rotate(.3); c.strokeStyle = cn('#5c6a70'); c.lineWidth = 11; c.beginPath(); c.moveTo(0, -92); c.lineTo(0, -4); c.moveTo(-25, -72); c.lineTo(25, -72); c.stroke(); c.beginPath(); c.arc(0, -38, 38, .25, 2.9); c.stroke(); for (const q of [-1, 1]) wielokat(c, [[q * 48, -42], [q * 24, -30], [q * 41, -14]], cn('#5c6a70')); c.lineWidth = 6; c.beginPath(); c.arc(0, -102, 10, 0, 6.29); c.stroke(); c.lineWidth = 3.5; c.strokeStyle = cn('#7f8c90'); for (let j = 0; j < 6; j++) { c.beginPath(); c.ellipse(14 + j * 13, -106 + j * j * 3.2, 7.5, 4.5, .3 + j * .2, 0, 6.29); c.stroke(); } owal(c, -18, -72, 12, 4, mech);
+  } else if (typ === 3) { // dzwon, który kołysze prąd
+    prost(c, -42, -92, 8, 94, 2, d1); prost(c, 34, -92, 8, 94, 2, d1); prost(c, -50, -98, 100, 10, 3, d2); c.save(); c.translate(0, -88); c.rotate(Math.sin(t * .8 + i) * .12); const b = cn('#c89a48'); c.fillStyle = b; c.beginPath(); c.moveTo(-9, 4); c.bezierCurveTo(-20, 12, -16, 40, -29, 52); c.lineTo(29, 52); c.bezierCurveTo(16, 40, 20, 12, 9, 4); c.fill(); prost(c, -31, 48, 62, 7, 3, cn('#e0b860')); owal(c, Math.sin(t * .8 + i - .5) * 6, 58, 6, 6, cn('#7a5a28')); c.restore(); owal(c, -20, -99, 16, 4, mech);
+  } else { // otwarty kufer ze złotym blaskiem
+    c.save(); c.translate(-30, -30); c.rotate(-.75); prost(c, 0, -20, 62, 20, [10, 10, 0, 0], d1); prost(c, 0, -4, 62, 4, 1, cn('#d8a84a')); c.restore(); prost(c, -32, -32, 64, 36, 4, d1); prost(c, -32, -32, 64, 5, 1, cn('#d8a84a')); prost(c, -6, -26, 12, 13, 2, cn('#e8bc5a')); for (let j = 0; j < 6; j++) owal(c, -22 + j * 9, -34 - j % 2 * 4, 6, 4, cn('#ffd86a')); swiatlo(0, -36, 58, '#ffd86a');
+    for (let j = 0; j < 3; j++) { const u = (t * .22 + j / 3 + i * .31) % 1; c.globalAlpha = Math.sin(u * 3.14) * .7; owal(c, -16 + j * 15 + Math.sin(u * 8 + j) * 4, -38 - u * 60, 2.4 + u * 2, 2.4 + u * 2, '#e8fbff'); } c.globalAlpha = 1;
+  } c.restore();
 }
 function rosliny(x, i, cn) {
   if (naLadzie(x)) return; const y = dno(x) + 4, z = flora(strefa(x)), q = Math.sin(t * 1.2 + i) * 6; if (y > H / Z * .5 + 60) return; c.lineCap = 'round';
