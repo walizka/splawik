@@ -67,6 +67,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Krok wyprawy `styl` (`s`: klucz ze `STYLE`) liczy ryby o danym zachowaniu; styl każdej ryby trafia do `gra.json` jako `st`.
 - Styl `lustrzana` (`LUSTRZANE` w `dane13.js`, ruch w `nowyRuch`): ryba robi odwrotnie niż pole. Nie wzmacniaj odbicia (`.45`) bez próby botem: przy `.65` gracz, który tylko goni rybę, przegrywa zawsze.
 - Wędrowna Żółwica (`zolwica`, `rysujZolwice` w `gra.js`): co 10 minut wynurza się na innym zwykłym łowisku, miejsce idzie ze wspólnego zegara. E ją woła. Bez nagród i bez zapisu.
+- Poczta Wydry (`POCZTA`, `pocztaZrob`, `rysujSkrzynke` w `gra.js`, `S.poczta`): na zwykłych wyspach stoi skrzynka i co 10 minut daje jedną paczkę. Adres liczą `pocztaCel()` i `kontrola.php` (`nadaj`, `dorecz`), oba muszą dawać to samo. Dostawa do 90 s to premia 1,5 raza.
 - Krok wyprawy `skarb` liczy skarby wyłowione z map (`wylowSkarb`), a serwer liczy je z wpisów `wykop`.
 - Krok wyprawy `gatunki` liczy z Atlasu ryby z tajnych map, które mają warunek (`pogodoweTajne` w `dane13.js` i `$krok` w `kontrola.php`).
 - Krok wyprawy `pog` (`p`: klucz z `POGODY`) liczy ryby złowione podczas danej pogody.

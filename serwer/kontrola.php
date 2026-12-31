@@ -129,6 +129,10 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
             case 'trop': // [trop, nagroda, dzień, numer, los]: ryba dnia złowiona w tym zapisie, każdy trop raz
                 [, , $d, $i, $l] = $z + array_fill(0, 5, null); $dz0 = intdiv(time(), 86400); if (!is_int($d) || $d > $dz0 || $d < $dz0 - 1 || !in_array($i, [0, 1, 2], true)) $nie('trop'); if (!is_int($l) || ($polow[$l]['f'] ?? '') !== tropRyba($d, $i) || !empty($polow[$l]['nast'])) $nie('trop: inna ryba');
                 foreach (array_keys($k['trop'] ?? []) as $x) if ($x < $dz0 - 2) unset($k['trop'][$x]); if (($k['trop'][$d] ?? 0) >> $i & 1) $nie('trop drugi raz'); if ($n1 > round($strefa($G['ryby'][$polow[$l]['f']]['z']) * $G['tropy']['poziomy'][$i]['x'] * $G['tropy']['mnoz']) + 1) $nie('trop'); $k['trop'][$d] = ($k['trop'][$d] ?? 0) | 1 << $i; $tropy++; $dochod += $n1; break;
+            case 'nadaj': // [nadaj, 0, okno, wyspa, najdalsze łowisko]: jedna paczka na wyspę i okno, adres liczy serwer
+                [, , $d, $i, $m] = $z + array_fill(0, 5, null); $ok0 = intdiv(time(), 600); if (!is_int($d) || $d > $ok0 + 1 || $d < $ok0 - 6 || !is_int($m) || $m < 1 || $m > min($G['TAJNE'] - 1, max($A['dalej'], $B['dalej'])) || !is_int($i) || $i < 0 || $i > $m) $nie('paczka pocztowa');
+                foreach (array_keys($k['pocz'] ?? []) as $x) if ($x < $ok0 - 8) unset($k['pocz'][$x]); if (($k['pocz'][$d] ?? 0) >> $i & 1) $nie('paczka drugi raz'); $k['pocz'][$d] = ($k['pocz'][$d] ?? 0) | 1 << $i; $c = (int)floor(ziarno($d, $i, 881) * $m); $k['pacz'] = [$d, $i, $c >= $i ? $c + 1 : $c]; break;
+            case 'dorecz': [, , $d, $i] = $z + array_fill(0, 4, null); $q = $k['pacz'] ?? null; if (!$q || $q[0] !== $d || $q[1] !== $i) $nie('dostawa bez paczki'); if ($n1 > round($G['strefy'][max($q[1], $q[2])]['baza'] * (4 + 2 * abs($q[1] - $q[2]))) * 1.5 + 1) $nie('dostawa'); $k['pacz'] = null; $dochod += $n1; break;
             case 'akw': $akw += $n1; break;
             default: $nie('dziennik');
         }
