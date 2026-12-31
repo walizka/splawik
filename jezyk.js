@@ -1987,6 +1987,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"To łowisko": "This fishing spot",
+"Brakujące": "Missing",
 "Cena": "Price",
 "Ulepszenie": "Upgrade level",
 "Ostatnio zdobyte": "Newest",
