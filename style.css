@@ -221,7 +221,7 @@ body:has(#panel:not([hidden])) #bCzat,.podwoda #bCzat,.podwoda #czat{display:non
 html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}html[lang=en] #hud nav button{font-size:12px;padding-left:2px;padding-right:2px}
 
 /* okna i przyciski: połysk, miękki cień i płynne wejście */
-#panel,#zdobycz{background:radial-gradient(90vmax 70vmax at 50% 40%,#0b3a42a6,#04161ce0);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#panel,#zdobycz{background:radial-gradient(90vmax 70vmax at 50% 40%,#0b3a42c4,#04161cea)} /* bez backdrop-filter: rozmycie ruchomej gry dawało 7 klatek na sekundę */
 #panel .karta,#zdobycz .etykieta{box-shadow:0 0 0 3px #ffffff2e,0 24px 70px #000a}
 .poz{transition:transform .16s,box-shadow .16s}.poz:hover{transform:translateY(-3px);box-shadow:0 10px 22px #10333a38}
 #hud nav button{transition:transform .14s}#hud nav button:hover{transform:translateY(-2px)}
@@ -288,3 +288,4 @@ body.foto :is(#hud,#cel,#turniej,#toasty,#podp,#dotyk,#bE,#online,#bCzat,#czat,#
 .lowisko .spokojnie { color: #2f6f4a; font-weight: 800; }
 /* Długa nazwa miejsca nie może zepchnąć przycisków do drugiego rzędu */
 @media(min-width:761px) and (max-width:1420px){#hMiejsce.dluga{font-size:17px;line-height:1.5}}
+#pTresc p{-webkit-user-select:text;user-select:text}
