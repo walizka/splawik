@@ -1392,7 +1392,7 @@ function otworz(n) {
   if (!panel) wroc = document.activeElement; klaw.l = klaw.p = false; reset = false; panel = n; $('panel').hidden = false; maluj(true); $('pX').focus(); hud();
 }
 function maluj(gora) {
-  const p = PANELE[panel], y = $('pTresc').scrollTop; $('pTyt').textContent = p[0]; const gr = GRUPY.find(g => g[panel]); $('pKarty').hidden = !gr; $('pKarty').innerHTML = gr ? Object.entries(gr).map(([k, n]) => `<button data-tab="${k}" aria-pressed="${k === panel}">${n}</button>`).join('') : ''; WYGLAD.id = S.stroj; $('pTresc').innerHTML = p[1](); $('pTresc').scrollTop = gora ? 0 : y;
+  const p = PANELE[panel], y = $('pTresc').scrollTop; $('pTyt').textContent = p[0]; const gr = GRUPY.find(g => g[panel]); $('pKarty').hidden = !gr; $('pKarty').innerHTML = gr ? Object.entries(gr).map(([k, n]) => `<button data-tab="${k}" aria-pressed="${k === panel}">${n}</button>`).join('') : ''; { const w = $('pKarty'), q = w.querySelector('[aria-pressed="true"]'); if (q) w.scrollLeft = q.offsetLeft - w.offsetLeft - (w.clientWidth - q.offsetWidth) / 2; } WYGLAD.id = S.stroj; $('pTresc').innerHTML = p[1](); $('pTresc').scrollTop = gora ? 0 : y;
   for (const e of $('pTresc').querySelectorAll('canvas')) { const k = e.getContext('2d');
     if (e.id === 'akwCv') continue;
     if (e.dataset.mapa) BLASK.pocztowka(k, +e.dataset.mapa, 600, 200, 1);
