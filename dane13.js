@@ -244,3 +244,20 @@ WYGLADY[NR19] = ['zloto', 'klucz19', 21, 4];
 WYPRAWY.push({ id: 'strych', n: 'Gdzie ja to położyłem', kto: 'Czapla', po: 8, po2: 'komety', w: NR19, kroki: [
   { tx: 'Zgubiłam klucz do strychu. Szukaj tam, gdzie ktoś już coś zakopał.', t: 'skarb', cel: 3 }, { tx: 'Ślusarz chce zapłaty z góry. I z dołu też.', t: 'daj', cel: 4000000000, otw: 31 }, { tx: 'Strych Świata jest na mapie. Uważaj na głowę, belki są niskie.', t: 'strefa', z: 31, cel: 75 }] });
 nowaRyba('t31', 31, 4, 'Kurzyca Domowa', 'plaszczka', 25, ['#c8b8a8', '#fff4e4', '#d89a6a'], 'kropki', 'wiatr', 'Przy każdym przeciągu przeprowadza się pod inną szafę.');
+
+// ---------- bestia 16: Szafa, Która Chodzi (własny kształt „szafa”) ----------
+{ const stara = rysujRybe; rysujRybe = function (c, f, ...r) {
+  if (f.s !== 'szafa') return stara.call(this, c, f, ...r);
+  const [x, y, dl, t = 0, o = {}] = r, m = o.mut && MUTACJE[o.mut], [g, b, w] = m ? m.c : f.c, cien = o.cien, K = k => cien ? (typeof cien === 'string' ? cien : '#0a2430') : k, o1 = .5 + .5 * Math.sin(t * 2.4);
+  c.save(); c.translate(x, y); c.scale(dl / 110 * (o.lustro ? -1 : 1), dl / 110); c.rotate((o.obrot || 0) + Math.sin(t * 1.6) * .04); if (m && m.a) c.globalAlpha *= m.a;
+  for (const [X, q] of [[-36, 0], [-14, 2], [12, 1], [34, 3]]) { c.save(); c.translate(X, 34); c.rotate(Math.sin(t * 5 + q * 1.6) * .4); prost(c, -4, -2, 8, 17, 3, K(w)); owal(c, 3, 15, 8, 4, K(w)); c.restore(); }
+  prost(c, -47, -42, 94, 78, 7, K(g)); prost(c, -52, -50, 104, 12, 5, K(w)); if (!cien) { prost(c, -40, -34, 80, 62, 4, '#1c1220'); for (let i = 0; i < 6; i++) { wielokat(c, [[-36 + i * 12, -34], [-25 + i * 12, -34], [-30.5 + i * 12, -23]], '#fff8e8'); wielokat(c, [[-36 + i * 12, 28], [-25 + i * 12, 28], [-30.5 + i * 12, 17]], '#fff8e8'); }
+    owal(c, -13, -5, 9, 9 * (Math.sin(t * .9) > -.94 ? 1 : .15), '#ffe08f'); owal(c, 15, -5, 9, 9 * (Math.sin(t * .9) > -.94 ? 1 : .15), '#ffe08f'); owal(c, -10, -5, 3.6, 4.6, '#1c1220'); owal(c, 18, -5, 3.6, 4.6, '#1c1220'); }
+  for (const s of [-1, 1]) { const sz = 40 * (1 - o1 * .72); prost(c, s < 0 ? -40 - (40 - sz) * .25 : 40 - sz + (40 - sz) * .25, -36, sz, 66, 3, K(b)); if (!cien) owal(c, s * (40 - sz + 5), -2, 2.8, 2.8, '#ffd24f'); }
+  c.restore();
+}; }
+const NR20 = WEDKI.length;
+wyj('Wieszak z Szafy', null, [], [6.94, 3.77, .216, .773, 99999], '#d89a6a', [['przeprowadzka', 10], ['m_odnaleziona', 22], ['stopczas', 3]], '', 'Trofeum za Szafę, Która Chodzi. Płaszcza nie oddała.');
+OZDOBY.wieszak20 = (c, r, k, t) => { c.save(); c.rotate(Math.sin(t * 1.5) * .18); c.strokeStyle = '#ffd24f'; c.lineWidth = r * .16; c.lineCap = 'round'; c.beginPath(); c.arc(0, -r * .72, r * .26, 3.3, 7.6); c.lineTo(0, -r * .3); c.stroke(); c.strokeStyle = '#8a5a3c'; c.lineWidth = r * .24; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-r, r * .35); c.lineTo(0, -r * .3); c.lineTo(r, r * .35); c.closePath(); c.stroke(); wielokat(c, [[-r * .2, r * .46], [r * .2, r * .46], [r * .26, r * 1.02], [-r * .26, r * 1.02]], k); c.restore(); };
+WYGLADY[NR20] = ['bambus', 'wieszak20', 19, 4];
+{ const b = { id: 'b-szafa', n: 'Szafa, Która Chodzi', od: 8, w: NR20, s: 'szafa', h: 40, c: ['#8a5a3c', '#a8744c', '#4a2f34'], p: '', d: 'W środku jest zima, trzy płaszcze i ktoś, kto prosi o ciszę.', r: 5, wedka: NR20, z: 0, kg: [50000, 180000], bestia: true }; BESTIE.push(b); RYBA[b.id] = b; }
