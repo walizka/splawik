@@ -283,4 +283,4 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 @media(max-width:760px){.srodek{min-width:0}#hMiejsce{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#hMiejsce.dluga{font-size:14px}}
 /* Tryb zdjęć: znika wszystko poza obrazem gry i dwoma przyciskami */
 body.foto :is(#hud,#cel,#turniej,#toasty,#podp,#dotyk,#bE,#online,#bCzat,#czat,#hPros){visibility:hidden!important}body.foto :is(#hud,#czat,#dotyk,#toasty) *{visibility:hidden!important}
-#foto{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;z-index:5;opacity:.85}#foto[hidden]{display:none}
+#foto{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;z-index:5;opacity:.85}#foto[hidden]{display:none}#foto button{white-space:nowrap}
