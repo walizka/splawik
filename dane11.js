@@ -114,6 +114,8 @@ Object.assign(KOMPANI, {
   rysujKompana = (c, id, x, y, kier, t, idzie) => { if (!N[id]) return stary(c, id, x, y, kier, t, idzie); const o = idzie ? -Math.abs(Math.sin(t * 11)) * 5 : Math.sin(t * 2.4) * .8; c.save(); c.translate(x, y); c.scale(kier, 1); const [a, b, r] = N[id](c, ...KOMPANI[id].k, t, o); owal(c, a, b, r * .92, t % 3.7 < .12 ? .4 : r, '#1a1412'); owal(c, a + .9, b - 1, r * .3, r * .3, '#fff'); c.restore(); }; }
 
 // ---------- stroje ----------
+// „Wianek z łąki” z dane5.js ma teraz klucz `laka`, bo `wianek` należy do stroju niżej i jest już w zapisach graczy
+{ const l = Object.entries(STROJE); for (const [k] of l) delete STROJE[k]; for (const [k, v] of l) STROJE[k === 'wianek' ? 'laka' : k] = v; }
 Object.assign(STROJE, {
   wianek: { n: 'Wianek o zmierzchu', cena: 1000000000, cz: 'wian11', k: ['#ff9fd0', '#ffd890', '#5fa88a'], sz: ['#b88fe0', '#7f5fa8'], d: 'Pszczoły przychodzą, ale tylko popatrzeć.' },
   aureola: { n: 'Poranna aureola', cena: 2500000000, cz: 'aur11', k: ['#ffe4a8', '#ffffff', '#ffb87f'], sz: ['#ffe4b8', '#e0a878'], d: 'Należy się za wstawanie o piątej na ryby.' },
