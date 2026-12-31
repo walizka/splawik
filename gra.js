@@ -476,11 +476,11 @@ function osiagniecia() {
 }
 // Wyprawy: kilka kroków, na końcu wędka
 const stanWyp = w => S.wyp[w.id] || (S.dalej >= w.po && (!w.po2 || ukonczona(w.po2)) ? (S.wyp[w.id] = { k: 0, ile: 0 }) : null);
-const ileWyp = (w, q) => { const k = w.kroki[q.k]; return Math.min(k.cel, k.t === 'atlas' ? Object.keys(S.atlas).length : k.t === 'daj' ? S.kasa : q.ile); };
+const ileWyp = (w, q) => { const k = w.kroki[q.k]; return Math.min(k.cel, k.t === 'atlas' ? Object.keys(S.atlas).length : k.t === 'gatunki' ? pogodoweTajne(S.atlas) : k.t === 'daj' ? S.kasa : q.ile); };
 // Kolejność na liście: gotowy krok, potem im bliżej końca kroku, tym wyżej, na dole zablokowane i ukończone
 const kolejWyp = w => { const q = stanWyp(w); if (!q) return -1; if (q.k >= w.kroki.length) return -2; const u = ileWyp(w, q) / w.kroki[q.k].cel; return u >= 1 ? 2 : u; };
 const otwarte = i => S.mapy.includes(i) || WYPRAWY.some(w => S.wyp[w.id] && w.kroki.some((k, j) => k.otw === i && S.wyp[w.id].k > j));
-const opisKroku = k => ({ noc: 'Złów ryby nocą', mokro: 'Złów ryby w deszczu lub burzy', czysto: 'Zrób czyste hole (ryba cały czas w polu)', szybko: 'Zatnij błyskawicznie i złów', olb: 'Złów olbrzymy', daj: 'Zapłać monety', skarb: 'Wyłów skarby z map', styl: 'Złów ryby o stylu ' + (STYLE[k.s] || STYLE.spokojna).n, pog: 'Złów ryby ' + (WARUNKI[k.p] || '') })[k.t] || opisFab(k);
+const opisKroku = k => ({ noc: 'Złów ryby nocą', mokro: 'Złów ryby w deszczu lub burzy', czysto: 'Zrób czyste hole (ryba cały czas w polu)', szybko: 'Zatnij błyskawicznie i złów', olb: 'Złów olbrzymy', daj: 'Zapłać monety', skarb: 'Wyłów skarby z map', gatunki: 'Odkryj na tajnych mapach gatunki zależne od pory lub pogody', styl: 'Złów ryby o stylu ' + (STYLE[k.s] || STYLE.spokojna).n, pog: 'Złów ryby ' + (WARUNKI[k.p] || '') })[k.t] || opisFab(k);
 function wyprawy(o) {
   const mokro = pogoda === 'deszcz' || pogoda === 'burza';
   for (const w of WYPRAWY) { const q = stanWyp(w); if (!q || q.k >= w.kroki.length) continue; const k = w.kroki[q.k], przed = ileWyp(w, q);

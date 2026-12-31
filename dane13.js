@@ -187,3 +187,26 @@ const LISTY = [
   [29, 3, 'Dopisek', 'kalmar', 21, ['#2c2850', '#d8d0ff', '#ffcf6f'], 'kropki', 'przyplyw', 'Zawsze ma coś do dodania na dole strony.'],
   [30, 3, 'Spóźniona Iskra', 'latarnia', 26, ['#3a3470', '#ffe08f', '#8fd0ff'], '', 'meteory', 'Miała spaść wczoraj. Przeprasza.'],
 ].forEach(([z, r, n, s, h, c, p, w, d]) => nowaRyba('t' + z, z, r, n, s, h, c, p, w, d));
+
+// ---------- wyprawa po ryby pogodowe z tajnych map (krok „gatunki”) ----------
+const pogodoweTajne = atlas => RYBY.filter(r => r.z >= TAJNE && r.w && atlas[r.id]).length;
+POKAZY.czterypogody = { n: 'Cztery pogody naraz', o: v => `co 7 s nad wodą przechodzą słońce, deszcz, burza i śnieg: 4 trafienia po +${v}% postępu, a śnieg zatrzymuje rybę na 1 s`, co: 7, T: 2.8, kiedy: [.5, 1.1, 1.7, 2.2], ps: v => v, lod: 1, wstrzas: .4, tx: 'CO ZA POGODA!', k: '#8fd8ff', nuty: [523, 622, 784, 1047] };
+PASYWY.czterypogody = [POKAZY.czterypogody.n, POKAZY.czterypogody.o];
+RYSUJ_POKAZ.czterypogody = (c, u, t, e) => {
+  const q = u * 2.8, a = wjazd(u, .06, .9);
+  for (let i = 0; i < 4; i++) {
+    const w = q - i * .58, x = e.x - 225 + i * 150, m = a * Math.max(0, Math.min(1, w * 4)); if (!m) continue; const y = -190 + (1 - Math.min(1, w * 3)) * -60;
+    c.globalAlpha = m;
+    if (!i) { c.save(); c.translate(x, y); c.rotate(t * .6); for (let j = 0; j < 10; j++) { c.rotate(.6283); wielokat(c, [[34, -7], [58, 0], [34, 7]], '#ffc83d'); } c.restore(); owal(c, x, y, 30, 30, '#ffe08f'); c.globalAlpha = m * .22; wielokat(c, [[x - 24, y + 20], [x + 24, y + 20], [x + 66, 6], [x - 66, 6]], '#ffe9a0'); continue; }
+    const k = ['', '#c8d8e8', '#5f6488', '#eef6ff'][i]; for (const [dx, dy, r] of [[-26, 4, 22], [0, -10, 30], [28, 3, 23]]) owal(c, x + dx, y + dy, r, r * .82, k); prost(c, x - 44, y + 4, 92, 18, 9, k);
+    if (i === 1) for (let j = 0; j < 12; j++) { const s = (t * 1.7 + losZ(e.s, j)) % 1; c.globalAlpha = m * .8; prost(c, x - 40 + j * 7.4, y + 26 + s * 150, 2.6, 15, 1, '#8fd0ff'); }
+    if (i === 2 && Math.sin(t * 17 + e.s) > -.4) { const p = [[x + 4, y + 20], [x - 14, y + 74], [x + 9, y + 82], [x - 8, 2]]; lamana(c, p, '#ffe88f', 11); lamana(c, p, '#ffffff', 4); }
+    if (i === 3) for (let j = 0; j < 12; j++) { const s = (t * .55 + losZ(e.s, j + 40)) % 1; c.globalAlpha = m * (1 - s * .4); gwiazda(c, x - 42 + j * 7.6 + Math.sin(t * 2 + j) * 7, y + 26 + s * 155, 6, '#ffffff', t + j, 6, .4); }
+  }
+};
+const NR18 = WEDKI.length;
+wyj('Barometr', null, [], [6.4, 3.5, .204, .74, 99999], '#8fd8ff', [['czterypogody', 8], ['turbo', 90]], 'gwiazdy', 'Zawsze pokazuje pogodę. Nie zawsze dzisiejszą.');
+OZDOBY.barometr18 = (c, r, k, t) => { c.save(); c.translate(0, -r * .25); owal(c, 0, 0, r * 1.12, r * 1.12, '#8a5a30'); owal(c, 0, 0, r * .92, r * .92, '#fff8e4'); for (let i = 0; i < 4; i++) { c.fillStyle = ['#ffc83d', '#8fd0ff', '#5f6488', '#dcecff'][i]; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r * .8, i * 1.571 + .05, i * 1.571 + 1.52); c.fill(); } owal(c, 0, 0, r * .42, r * .42, '#fff8e4'); c.save(); c.rotate(Math.sin(t * .9) * 2.4); wielokat(c, [[-r * .08, 0], [0, -r * .78], [r * .08, 0]], '#d84f4f'); c.restore(); owal(c, 0, 0, r * .13, r * .13, '#3a2c1c'); c.restore(); };
+WYGLADY[NR18] = ['metal', 'barometr18', 16, 3];
+WYPRAWY.push({ id: 'prognoza', n: 'Prognoza na wczoraj', kto: 'Sowa', po: 8, w: NR18, kroki: [
+  { tx: 'Moja prognoza zawsze się sprawdza, tylko dzień później. Przynieś dowody z tajnych map.', t: 'gatunki', cel: 5 }, { tx: 'Potrzebny nowy deszczomierz. Stary zardzewiał od deszczu.', t: 'daj', cel: 400000000 }, { tx: 'Jeszcze kilka gatunków i ogłoszę, co było w zeszły czwartek.', t: 'gatunki', cel: 14 }] });
