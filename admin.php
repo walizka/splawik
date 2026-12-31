@@ -94,6 +94,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
             $s = tekst($d['tekst'] ?? '', 200); $n = tekst($d['nadawca'] ?? '', 24) ?: 'Admin'; $sek = (int)liczba($d['sekundy'] ?? 5, 1, 60, 5); if ($s === '') blad('Wpisz treść wiadomości.');
             $do = ($d['kto'] ?? '') === 'jeden' ? (int)graczNick($d)['id'] : null;
             pytaj('INSERT INTO wiadomosci (gracz, do_kogo, nadawca, tekst, sekundy, czas) VALUES (NULL, ?, ?, ?, ?, ?)', [$do, $n, $s, $sek, microtime(true)]); ustaw('nadawca', $n); ustaw('admin_s', $sek); dziennik("Wiadomość od $n: $s"); return [];
+        case 'pobierzZapis': // zapis gracza do pliku, razem z ostatnią odrzuconą próbą (bez hasła i adresów)
+            $g = wiersz('SELECT id, nick, zapis, kontrola FROM gracze WHERE id = ?', [(int)liczba($d['id'] ?? 0, 0, 1e15, 0)]); if (!$g) blad('Nie ma takiego gracza.');
+            return ['plik' => ['nick' => $g['nick'], 'pobrano' => date('Y-m-d H:i:s'), 'php' => PHP_VERSION, 'baza' => mysql() ? 'mysql' : 'sqlite', 'zapis' => json_decode((string)$g['zapis']), 'kontrola' => json_decode((string)$g['kontrola']), 'odrzut' => ustawienie('odrzut:' . $g['id']),
+                'powody' => array_values(array_filter(pytaj('SELECT czas, opis FROM dziennik ORDER BY id DESC LIMIT 3000')->fetchAll(), fn($q) => str_starts_with($q['opis'], 'Odrzucony zapis: ' . $g['nick'] . ' (')))]];
         case 'wczytajZapis': // zastępuje postęp gracza kodem zapisu z gry bez konta
             $g = graczNick($d);
             $s = base64_decode(preg_replace('/\s+/', '', is_string($d['kod'] ?? null) ? $d['kod'] : ''), true); $o = $s === false ? null : json_decode($s); $z = $s === false ? null : json_decode($s, true);

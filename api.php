@@ -17,7 +17,7 @@ function nickHaslo(array $d): array {
     return [$n, $h];
 }
 function otworzKarte(int $id): array {
-    $k = bin2hex(random_bytes(12)); [$g, $l] = razem(function () use ($k, $id) { $g = wiersz('SELECT * FROM gracze WHERE id = ?' . (mysql() ? ' FOR UPDATE' : ''), [$id]); $q = json_decode((string)$g['kontrola'], true) ?: []; $l = losy($q, zegar()); pytaj('UPDATE gracze SET karta = ?, kontrola = ? WHERE id = ?', [$k, json_encode($q), $id]); return [$g, $l]; }); zapiszAdres($id);
+    $k = bin2hex(random_bytes(12)); [$g, $l] = razem(function () use ($k, $id) { $g = wiersz('SELECT * FROM gracze WHERE id = ?' . (mysql() ? ' FOR UPDATE' : ''), [$id]); $q = json_decode((string)$g['kontrola'], true) ?: []; $l = losy($q, zegar()); $q['dzN'] = 0; pytaj('UPDATE gracze SET karta = ?, kontrola = ? WHERE id = ?', [$k, json_encode($q), $id]); return [$g, $l]; }); zapiszAdres($id);
     return ['zalogowany' => true, 'tytuly' => (object)ustawienie('tytuly', []), 'id' => $id, 'nick' => $g['nick'], 'karta' => $k, 'hid' => (int)((json_decode((string)$g['kontrola'], true) ?: [])['hid'] ?? 0), 'losy' => $l, 'zapis' => $g['zapis'] ? json_decode($g['zapis']) : null, 'czat' => array_reverse(pytaj('SELECT gracz, nadawca, tekst FROM wiadomosci WHERE gracz IS NOT NULL ORDER BY id DESC LIMIT 40')->fetchAll()), 'od' => (int)wartosc('SELECT COALESCE(MAX(id), 0) FROM wiadomosci')];
 }
 
@@ -54,17 +54,21 @@ obsluz(function (array $d): array {
             // Dekodujemy jeszcze raz bez tablic, żeby puste {} nie zamieniło się w []
             $s = json_encode(json_decode((string)file_get_contents('php://input'))->zapis, JSON_UNESCAPED_UNICODE); if ($s === false || strlen($s) > ZAPIS_MAX) blad('Zapis jest za duży.', 413);
             $t = microtime(true); $odeb = array_values(array_unique(array_filter(array_slice(is_array($d['odebrane'] ?? null) ? $d['odebrane'] : [], 0, 300), 'is_int')));
+            $pak = null; // to, co trafiło do kontroli: przy odrzuceniu admin może pobrać to z panelu
             try {
-                $losy = razem(function () use ($g, $d, $z, $s, $t, $odeb) {
+                $losy = razem(function () use ($g, $d, $z, $s, $t, $odeb, &$pak) {
                     $g = wiersz('SELECT * FROM gracze WHERE id = ?' . (mysql() ? ' FOR UPDATE' : ''), [$g['id']]); karta($g, $d); $k = json_decode((string)$g['kontrola'], true) ?: [];
                     if ((int)($k['hid'] ?? 0) !== (int)liczba($d['hid'] ?? 0, 0, 1e15, 0)) blad('Chwila, kończymy handel.', 425);
                     $pr = []; foreach ($odeb as $i) if ($p = wiersz('SELECT * FROM prezenty WHERE id = ? AND gracz = ?', [$i, $g['id']])) { $pr[] = ['id' => (int)$p['id'], 'typ' => $p['typ'], 'dane' => json_decode($p['dane'], true) ?: []]; pytaj('DELETE FROM prezenty WHERE id = ?', [$i]); }
                     $ev = array_map(fn($q) => ['typ' => $q['typ'], 'dane' => json_decode($q['dane'], true) ?: []], pytaj('SELECT typ, dane FROM eventy WHERE koniec > ?', [($k['real'] ?? $t) - 120])->fetchAll());
-                    sprawdzZapis($g['zapis'] ? json_decode($g['zapis'], true) : null, $z, is_array($d['dziennik'] ?? null) ? array_values($d['dziennik']) : [], (int)liczba($d['losDo'] ?? 0, 0, 1e15, 0), is_array($d['hol'] ?? null) ? $d['hol'] : [], $pr, $ev, $k, zegar()); $k['real'] = $t; $l = losy($k, zegar()); dolozPolow((int)$g['id'], $k['sw'] ?? []); dolozTurg((int)$g['id'], $k['sw'] ?? []); unset($k['sw']);
+                    // Gdy odpowiedź serwera zginęła po drodze, gra wysyła te same wpisy jeszcze raz. Już policzone pomijamy.
+                    $dz = is_array($d['dziennik'] ?? null) ? array_values($d['dziennik']) : []; $dzOd = is_int($d['dzOd'] ?? null) && $d['dzOd'] >= 0 ? $d['dzOd'] : null; $dzN = $dzOd === null ? null : max((int)($k['dzN'] ?? 0), $dzOd + count($dz)); if ($dzOd !== null) $dz = array_slice($dz, max(0, (int)($k['dzN'] ?? 0) - $dzOd));
+                    $stary = $g['zapis'] ? json_decode($g['zapis'], true) : null; $losDo = (int)liczba($d['losDo'] ?? 0, 0, 1e15, 0); $hol = is_array($d['hol'] ?? null) ? $d['hol'] : []; $teraz = zegar(); $pak = ['stary' => $stary, 'nowy' => $z, 'dziennik' => $dz, 'losDo' => $losDo, 'hol' => $hol, 'prezenty' => $pr, 'eventy' => $ev, 'kontrola' => $k, 'zegar' => $teraz];
+                    sprawdzZapis($stary, $z, $dz, $losDo, $hol, $pr, $ev, $k, $teraz); if ($dzN !== null) $k['dzN'] = $dzN; $k['real'] = $t; $l = losy($k, zegar()); dolozPolow((int)$g['id'], $k['sw'] ?? []); dolozTurg((int)$g['id'], $k['sw'] ?? []); unset($k['sw']);
                     pytaj('UPDATE gracze SET zapis = ?, kontrola = ?, poziom = ?, kasa = ? WHERE id = ?', [$s, json_encode($k), (int)liczba($z['poz'] ?? 1, 1, 999, 1), liczba($z['kasa'] ?? 0, 0, 1e12, 0), $g['id']]); return $l;
                 });
             } catch (Oszustwo $e) {
-                dziennik('Odrzucony zapis: ' . $g['nick'] . ' (' . $e->getMessage() . ')'); blad('Serwer odrzucił zapis, bo coś się w nim nie zgadza. Wczytaj grę jeszcze raz.', 422);
+                dziennik('Odrzucony zapis: ' . $g['nick'] . ' (' . $e->getMessage() . ')'); try { ustaw('odrzut:' . $g['id'], ['czas' => time(), 'powod' => $e->getMessage()] + ($pak ?? [])); } catch (Throwable $x) { error_log((string)$x); } blad('Serwer odrzucił zapis, bo coś się w nim nie zgadza. Powód: ' . $e->getMessage(), 422);
             }
             return ['losy' => $losy];
 

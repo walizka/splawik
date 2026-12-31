@@ -1988,6 +1988,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Pobierz zapis": "Download save",
+"Serwer odrzucił zapis, bo coś się w nim nie zgadza. Powód: {}": "The server rejected the save because something in it does not match. Reason: {}",
 "Nie udało się zapisać gry. Spróbuj za chwilę.": "Could not save the game. Try again in a moment.",
 "Łączę z kontem...": "Connecting to your account...",
 "Serwer nie odpowiada. Próbuję dalej, twoje konto jest bezpieczne.": "The server is not responding. Still trying, your account is safe.",
