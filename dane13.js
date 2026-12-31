@@ -128,3 +128,20 @@ LODZIE.push(
   };
   rysujLodz = (c, nr, x, y, kier, t, przod) => { stara(c, nr, x, y, kier, t, przod); const l = LODZIE[nr]; if (przod && l.oz4) { c.save(); c.translate(x, y); c.scale(kier, 1); O[l.oz4](c, l.typ > 1 ? 80 : 64, t); c.restore(); } }; }
 OSIAGNIECIA.find(o => o[0] === 'lodzie')[2].push(27);
+
+// ---------- wyprawa po skarby ----------
+POKAZY.skrzynia = { n: 'Skrzynia z głębin', o: v => `co 6 s wynurza się skrzynia i strzela monetami: 4 trafienia po +${v}% postępu`, co: 6, T: 2.4, kiedy: [.8, 1.1, 1.4, 1.7], ps: v => v, wstrzas: .4, tx: 'SKARB!', k: '#ffc83d', nuty: [659, 880, 1175] };
+PASYWY.skrzynia = [POKAZY.skrzynia.n, POKAZY.skrzynia.o];
+RYSUJ_POKAZ.skrzynia = (c, u, t, e) => {
+  const q = u * 2.4, a = wjazd(u, .05, .88), y = 40 - Math.min(1, q * 1.8) * 104 + Math.sin(t * 3) * 3, o = Math.max(0, Math.min(1, (q - .55) * 5)), x = e.x;
+  c.globalAlpha = a * .35 * o; owal(c, x, y - 20, 150, 120, '#ffe08f'); c.globalAlpha = a;
+  for (let i = 0; i < 28; i++) { const w = q - .75 - (i % 4) * .3; if (w < 0 || w > 1) continue; const k = -2.7 + losZ(e.s, i) * 2.2, d = 190 + losZ(e.s, i + 50) * 150; c.globalAlpha = a * (1 - w); owal(c, x + Math.cos(k) * d * w, y - 18 + Math.sin(k) * d * w + 210 * w * w, 9 * Math.abs(Math.cos(t * 7 + i)) + 2, 9, i % 3 ? '#ffc83d' : '#fff0b0'); }
+  c.globalAlpha = a; prost(c, x - 58, y - 14, 116, 60, 8, '#8f5530'); prost(c, x - 58, y + 8, 116, 9, 0, '#e8b03a'); for (const s of [-48, 38]) prost(c, x + s, y - 14, 10, 60, 2, '#e8b03a');
+  c.save(); c.translate(x - 58, y - 14); c.rotate(-o * .95); prost(c, 0, -32, 116, 32, 13, '#b0703c'); prost(c, 10, -32, 10, 32, 2, '#e8b03a'); prost(c, 96, -32, 10, 32, 2, '#e8b03a'); c.restore(); prost(c, x - 11, y - 8, 22, 24, 5, '#ffd86f'); owal(c, x, y + 2, 4, 5, '#6f4020');
+};
+const NR17 = WEDKI.length;
+wyj('Klucz do Morza', null, [], [5.6, 3.1, .19, .7, 99999], '#ffc83d', [['skrzynia', 7], ['turbo', 70]], 'gwiazdy', 'Otwiera wszystko, co leży na dnie. Drzwi od domu nie.');
+OZDOBY.klucz17 = (c, r, k, t) => { const y = Math.sin(t * 2) * r * .1; c.save(); c.translate(0, y - r * .3); c.strokeStyle = '#a8701c'; c.lineWidth = r * .52; c.beginPath(); c.arc(0, -r * .55, r * .55, 0, 7); c.stroke(); c.strokeStyle = k; c.lineWidth = r * .32; c.beginPath(); c.arc(0, -r * .55, r * .55, 0, 7); c.stroke(); prost(c, -r * .16, 0, r * .32, r * 1.5, r * .1, k); prost(c, 0, r * .85, r * .62, r * .24, r * .06, k); prost(c, 0, r * 1.22, r * .46, r * .24, r * .06, k); gwiazda(c, 0, -r * .55, r * .3, '#7fe0e8', t, 4, .4); c.restore(); };
+WYGLADY[NR17] = ['zloto', 'klucz17', 17, 3];
+WYPRAWY.push({ id: 'skarby', n: 'Kapitan bez mapy', kto: 'Kapitan', po: 6, w: NR17, kroki: [
+  { tx: 'Miałem mapę. Zjadła ją ryba. Potem druga. Wyłów mi trzy skrzynie.', t: 'skarb', cel: 3 }, { tx: 'Świetnie! Teraz łopata, lina i drugie śniadanie.', t: 'daj', cel: 60000000 }, { tx: 'Zostało tylko dwanaście. Tak mi się zdaje, mapy nie mam.', t: 'skarb', cel: 12 }] });

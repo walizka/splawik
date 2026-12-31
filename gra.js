@@ -480,7 +480,7 @@ const ileWyp = (w, q) => { const k = w.kroki[q.k]; return Math.min(k.cel, k.t ==
 // Kolejność na liście: gotowy krok, potem im bliżej końca kroku, tym wyżej, na dole zablokowane i ukończone
 const kolejWyp = w => { const q = stanWyp(w); if (!q) return -1; if (q.k >= w.kroki.length) return -2; const u = ileWyp(w, q) / w.kroki[q.k].cel; return u >= 1 ? 2 : u; };
 const otwarte = i => S.mapy.includes(i) || WYPRAWY.some(w => S.wyp[w.id] && w.kroki.some((k, j) => k.otw === i && S.wyp[w.id].k > j));
-const opisKroku = k => ({ noc: 'Złów ryby nocą', mokro: 'Złów ryby w deszczu lub burzy', czysto: 'Zrób czyste hole (ryba cały czas w polu)', szybko: 'Zatnij błyskawicznie i złów', olb: 'Złów olbrzymy', daj: 'Zapłać monety', styl: 'Złów ryby o stylu ' + (STYLE[k.s] || STYLE.spokojna).n, pog: 'Złów ryby ' + (WARUNKI[k.p] || '') })[k.t] || opisFab(k);
+const opisKroku = k => ({ noc: 'Złów ryby nocą', mokro: 'Złów ryby w deszczu lub burzy', czysto: 'Zrób czyste hole (ryba cały czas w polu)', szybko: 'Zatnij błyskawicznie i złów', olb: 'Złów olbrzymy', daj: 'Zapłać monety', skarb: 'Wyłów skarby z map', styl: 'Złów ryby o stylu ' + (STYLE[k.s] || STYLE.spokojna).n, pog: 'Złów ryby ' + (WARUNKI[k.p] || '') })[k.t] || opisFab(k);
 function wyprawy(o) {
   const mokro = pogoda === 'deszcz' || pogoda === 'burza';
   for (const w of WYPRAWY) { const q = stanWyp(w); if (!q || q.k >= w.kroki.length) continue; const k = w.kroki[q.k], przed = ileWyp(w, q);
@@ -830,6 +830,7 @@ let skrzynia = null, pamS = {}; // skrzynia: wyłowiony skarb wynurza się na ch
 const skarbX = () => { if (!S.skarb) return 0; if (pamS.nr !== S.skarb.nr) pamS = { nr: S.skarb.nr, x: miejsceW(S.skarb.z, S.skarb.nr, 80) }; return pamS.x; };
 function wylowSkarb() {
   const q = S.skarb; if (!q) return; const x = skarbX(), v = Math.round(STREFY[q.z].baza * lerp(SKARB.min, SKARB.max, ziarno(q.nr, 772, 5)));
+  for (const w of WYPRAWY) { const p = stanWyp(w), k = p && w.kroki[p.k]; if (k && k.t === 'skarb' && p.ile < k.cel && ++p.ile >= k.cel) toast('Wyprawa: ' + w.n + '. Krok gotowy!', 'dobrze'); }
   S.skarb = null; S.kasa += v; zap('wykop', v, q.nr, q.z); skrzynia = { x, od: t }; bryzg(x, 0, 40, '#ffd86f', 1.8); wstrzas(.4); dz('zdobycz', 3); toast('Skarb wyłowiony: ' + kasa(v) + ' monet!', 'dobrze', 5000); zapisz();
 }
 function rysujSkarb(L, P) {
