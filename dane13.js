@@ -310,3 +310,14 @@ STROJE.szperacz = { n: 'Szperacz Strychowy', cena: 5000000000, cz: 'szperacz', k
   prost(c, -22, -66, 48, 9, 4, b); for (let i = 0; i < 6; i++) prost(c, -17 + i * 7.4, -65, 2, 7, 1, '#ffffff44'); prost(c, -13, -79, 11, 10, 2, '#4f7a78'); lamana(c, [[-13, -74], [-2, -74]], '#fff0d8', 1.2); owal(c, 1, -86, 5.5, 5.5, b);
   prost(c, 13, -74, 13, 10, 3, '#3a3a44'); owal(c, 26, -69, 3.4, 5.4, '#fff6d0'); c.save(); c.translate(-21, -58); c.rotate(Math.sin(t * 2.4) * .3); prost(c, -.6, 0, 1.2, 8, 0, '#fff0d8'); klucz14(c, 0, 15, 4.4, '#ffd24f'); c.restore();
 }; }
+
+// ---------- Album Zwierzaków: gatunki do pogłaskania na wyspach (klucze jak w ZYCIE w gra.js) ----------
+const ALBUM_ZW = {
+  krab: ["Krab", "Chodzi bokiem, żeby nikt nie wiedział, dokąd naprawdę idzie."],
+  pingwin: ["Pingwin", "Szalik zrobił sam. Tak przynajmniej twierdzi."],
+  mysz: ["Mysz", "Zna każdą dziurę w podłodze i każdy okruszek z imienia."],
+  kot: ["Kot", "Pozwolił się pogłaskać. To on tu decyduje."],
+  slimak: ["Ślimak", "Nigdzie się nie spieszy i zawsze jest już w domu."],
+  ptaszek: ["Ptaszek", "Nakręcany kluczykiem. Kto go nakręca, nie wiadomo."],
+  salamandra: ["Salamandra", "Ciepła jak kaloryfer i dwa razy milsza."],
+};

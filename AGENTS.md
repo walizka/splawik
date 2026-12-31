@@ -63,7 +63,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Muzyka układa się sama z akordów w `NASTROJE` (`gra.js`). Tajne mapy mają nastrój w `NASTROJ_MAPY`, w kolejności łowisk: nowa mapa potrzebuje tam wpisu.
 - Nowa mapa potrzebuje wpisu w każdej z tabel: `STREFY`, `WYSPY`, `KOLORY_WYSP`, `DRZEWA`, `WLADCY`, `RELIKTY`, `RELIKT_OZDOBA`, `RELIKT_KOLOR`, `KRAJ`, `KLIMAT`, `NASTROJ_MAPY`. Bez ozdoby reliktu gra się wywala przy jego rysowaniu.
 - Tryb zdjęć (`foto`, `zdjecie` w `gra.js`): klawisz P albo Opcje. Nowy stały element interfejsu dopisz do listy `body.foto` w `style.css`. Akcja z `AKCJE`, która zamyka okno, musi oddać `true`.
-- Zwierzaki na wyspach (`ZYCIE`, `zycieWyspy` w `gra.js`): rodzaj zależy od typu wyspy, trasa idzie ze wspólnego zegara. To tylko ozdoba. Spokojnie stojąca wydra może zwierzaka pogłaskać (E, `glaszcz`): bez nagród i bez zapisu. Nowy gatunek potrzebuje nazwy w `ZW_N` i wpisu w `EN`.
+- Zwierzaki na wyspach (`ZYCIE`, `zycieWyspy` w `gra.js`): rodzaj zależy od typu wyspy, trasa idzie ze wspólnego zegara. To tylko ozdoba. Spokojnie stojąca wydra może zwierzaka pogłaskać (E, `glaszcz`): bez nagród, tylko gatunek trafia do Albumu Zwierzaków (`S.glask`, `ALBUM_ZW` w `dane13.js`). Nowy gatunek potrzebuje nazwy w `ZW_N`, wpisu w `ALBUM_ZW` i `EN`, a rysunek w `rysujZw`.
 - Krok wyprawy `styl` (`s`: klucz ze `STYLE`) liczy ryby o danym zachowaniu; styl każdej ryby trafia do `gra.json` jako `st`.
 - Krok wyprawy `skarb` liczy skarby wyłowione z map (`wylowSkarb`), a serwer liczy je z wpisów `wykop`.
 - Krok wyprawy `gatunki` liczy z Atlasu ryby z tajnych map, które mają warunek (`pogodoweTajne` w `dane13.js` i `$krok` w `kontrola.php`).
