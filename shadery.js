@@ -54,9 +54,10 @@ void main() { vec2 p = gl_FragCoord.xy / roz; float x = p.x * roz.x / roz.y * 1.
     return !zepsute;
   };
   const rgb = k => [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16) / 255);
+  let wl = true; try { wl = localStorage.getItem('splawik-shadery') !== '0'; } catch { /* bez pamięci przeglądarki */ }
   function licz(n, w, h, t, kam, sila, K, gora = 0, sk = 1) {
-    if (!start()) return null; w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    if (!wl || !start()) return null; w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     const { P, u } = prog[n]; gl.viewport(0, 0, w, h); gl.useProgram(P); gl.uniform2f(u.roz, w, h); gl.uniform1f(u.t, t % 3600); gl.uniform1f(u.kam, kam); gl.uniform1f(u.sila, sila); if (u.gora) { gl.uniform1f(u.gora, gora); gl.uniform1f(u.sk, sk); } K.forEach((k, i) => gl.uniform3fv(u['k' + (i + 1)], rgb(k))); gl.drawArrays(gl.TRIANGLES, 0, 3); return cv;
   }
-  return { woda: (w, h, t, kam, sila, K) => licz('woda', w, h, t, kam, sila, K), zorza: (w, h, t, kam, sila, K) => licz('zorza', w, h, t, kam, sila, K), mgla: (w, h, t, kam, sila, K) => licz('mgla', w, h, t, kam, sila, K), ton: (w, h, t, kam, sila, K, gora, sk) => licz('ton', w, h, t, kam, sila, K, gora, sk), get dziala() { return start(); } };
+  return { woda: (w, h, t, kam, sila, K) => licz('woda', w, h, t, kam, sila, K), zorza: (w, h, t, kam, sila, K) => licz('zorza', w, h, t, kam, sila, K), mgla: (w, h, t, kam, sila, K) => licz('mgla', w, h, t, kam, sila, K), ton: (w, h, t, kam, sila, K, gora, sk) => licz('ton', w, h, t, kam, sila, K, gora, sk), get dziala() { return wl && start(); }, get wl() { return wl; }, wlacz(v) { wl = v; try { localStorage.setItem('splawik-shadery', v ? '1' : '0'); } catch { /* jak wyżej */ } } };
 })();

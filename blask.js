@@ -4,7 +4,9 @@
 const BLASK = (() => {
   const spok = matchMedia('(prefers-reduced-motion:reduce)').matches, TRYBY = { auto: 'automatyczne', pelne: 'pełne', lekkie: 'lekkie', brak: 'wyłączone' };
   let tryb = 'auto', auto = 2; try { const q = localStorage.getItem('splawik-efekty'); if (Object.hasOwn(TRYBY, q)) tryb = q; } catch { /* bez pamięci przeglądarki */ }
-  const poziom = () => tryb === 'auto' ? auto : { pelne: 2, lekkie: 1, brak: 0 }[tryb];
+  // Suwak „Ziemniak” (0-100) ścina efekty niezależnie od trybu
+  let ziemniak = 0, nrKl = 0;
+  const poziom = () => Math.min(ziemniak >= 45 ? 0 : ziemniak >= 15 ? 1 : 2, tryb === 'auto' ? auto : { pelne: 2, lekkie: 1, brak: 0 }[tryb]);
   const L1 = (a, b, u) => a + (b - a) * u, los = (a, b = 0) => losZ(a, b), mod = (a, b) => ((a % b) + b) % b;
   const plotno = (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; };
   const pam = new Map(), raz = (k, f) => { if (!pam.has(k)) { if (pam.size > 60) pam.delete(pam.keys().next().value); pam.set(k, f()); } return pam.get(k); };
@@ -105,9 +107,10 @@ const BLASK = (() => {
   // Niebo i góry odbite w wodzie: paski obrazu znad tafli, odwrócone i lekko rozkołysane
   let lustro = null, lg = null;
   function odbicie(e) {
-    const { c, szer, sy, t, D, Z, cv } = e, p = D * Z, N = poziom() > 1 ? 26 : 13, WY = 104, b = 66 / N; if (sy < 110) return;
+    const { c, szer, sy, t, D, Z, cv } = e, p = D * Z, N = poziom() > 1 ? 26 : 13, WY = 104, b = 66 / N; nrKl++; if (sy < 110 || poziom() < 2) return; // na lekkich efektach bez żadnej kopii ekranu
     // jedna mała kopia nieba nad taflą; kopiowanie ekranu dla każdego paska z osobna zatykało grę
-    if (!lustro) { lustro = plotno(640, 104); lg = lustro.getContext('2d'); } lg.globalCompositeOperation = 'copy'; lg.drawImage(cv, 0, Math.max(0, Math.round((sy - WY) * p)), cv.width, Math.round(WY * p), 0, 0, 640, 104);
+    // Kopia ekranu to najdroższa rzecz w klatce, więc robimy ją co trzecią klatkę, na zmianę z poświatą
+    const nowe = !lustro; if (nowe) { lustro = plotno(640, 104); lg = lustro.getContext('2d'); } if (nowe || nrKl % 3 === 0) { lg.globalCompositeOperation = 'copy'; lg.drawImage(cv, 0, Math.max(0, Math.round((sy - WY) * p)), cv.width, Math.round(WY * p), 0, 0, 640, 104); }
     for (let i = 0; i < N; i++) { const u = i / N, w = Math.sin(t * 2.1 + i * 1.1) * (1 + u * 7) + Math.sin(t * 1.2 + i * .5) * u * 5, h = 104 / N; c.save(); c.globalAlpha = .62 * (1 - u) ** 1.3; c.translate(0, sy + i * b); c.scale(1, -1); c.drawImage(lustro, 0, 104 - (i + 1) * h, 640, h, w - 6, -b - .6, szer + 12, b + 1.2); c.restore(); }
   }
   // Siatka światła na dnie: krawędzie komórek, kafelek łączy się ze sobą z każdej strony
@@ -176,13 +179,15 @@ const BLASK = (() => {
   let maly = null, mg = null, mini = null, ng = null;
   function koniec(e) {
     const { c, szer, wys, cv, n, slX, slY, sy, ciemno } = e; if (poziom() < 2) return;
-    if (!maly) { maly = plotno(192, 108); mg = maly.getContext('2d'); mini = plotno(48, 27); ng = mini.getContext('2d'); }
+    const nowe = !maly; if (nowe) { maly = plotno(192, 108); mg = maly.getContext('2d'); mini = plotno(48, 27); ng = mini.getContext('2d'); }
+    if (nowe || nrKl % 3 === 1 || sy < 110) {
     mg.globalAlpha = 1; mg.globalCompositeOperation = 'copy'; mg.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, 192, 108);
     // obraz pomnożony przez siebie zostawia tylko jasne miejsca
     mg.globalCompositeOperation = 'multiply'; mg.drawImage(maly, 0, 0); mg.drawImage(maly, 0, 0); if (n < .5) mg.drawImage(maly, 0, 0);
     // szeroka poświata i ciepłe światło od słońca (albo chłodne od księżyca) liczą się w małym obrazku, a na ekran idzie jedna warstwa
     ng.globalCompositeOperation = 'copy'; ng.drawImage(maly, 0, 0, 48, 27); mg.globalCompositeOperation = 'lighter'; mg.globalAlpha = .9; mg.drawImage(mini, 0, 0, 192, 108);
     if (slX >= 0) { const x = slX / szer * 192, y = slY / wys * 108; mg.globalAlpha = (n > .5 ? .3 : slY > sy * .6 ? .5 : .2) * slonca(ciemno); mg.drawImage(plama(n > .5 ? '#5f7fd0' : slY > sy * .6 ? '#ff8f4f' : '#ffe0a0'), x - 130, y - 85, 260, 170); }
+    }
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .11 + n * .22; c.drawImage(maly, 0, 0, szer, wys); c.restore();
   }
 
@@ -453,7 +458,7 @@ const BLASK = (() => {
     });
   };
   return {
-    get poziom() { return poziom(); }, get tryb() { return tryb; }, TRYBY, DAL, KRAJ, KLIMAT, swiec, dodaj,
+    get poziom() { return poziom(); }, set ziemniak(v) { ziemniak = v; }, get tryb() { return tryb; }, TRYBY, DAL, KRAJ, KLIMAT, swiec, dodaj,
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
