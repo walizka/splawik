@@ -941,22 +941,29 @@ function rysujCiecie(x, y, q) {
   }
   c.globalAlpha = 1;
 }
+// Tor holu jako woda: ciemna toń, dwie fale i bąbelki
+function wodaToru(x, y, s, h, kol) {
+  const m = spokojnie ? 0 : t, w = STREFY[strefa(S.x)].woda, g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, mieszaj(w[0], '#0a2733', .55)); g.addColorStop(1, mieszaj(w[1], '#061a24', .6)); c.fillStyle = g; c.fillRect(x, y, s, h);
+  for (const [dy, v, a] of [[13, 1.3, '#ffffff14'], [25, -1, '#ffffff10']]) { c.fillStyle = a; c.beginPath(); c.moveTo(x, y + h); for (let i = 0; i <= s; i += 16) c.lineTo(x + i, y + dy + Math.sin(i * .028 + m * v) * 4); c.lineTo(x + s, y + h); c.fill(); }
+  for (let i = 0; i < 9; i++) { const u = (m * (.25 + i % 3 * .1) + i * .37) % 1; c.globalAlpha = .35 * Math.sin(u * 3.14); owal(c, x + s * ((i * .113 + .06) % 1) + Math.sin(m * 2 + i) * 4, y + h * (1 - u), 2 + i % 3, 2 + i % 3, i % 2 ? '#ffffff' : kol); } c.globalAlpha = 1;
+}
 // Hol: prosty pasek. Trzymanie przesuwa pole w prawo, puszczenie w lewo.
 function wskaznik() {
   const s = Math.min(W - 32, 640), h = 46, x = (W - s) / 2, y = H - Math.max(118, H * .2), rz = RZADKOSCI[R.f.r], wx = v => x + v * s;
   prost(c, x - 12, y - 46, s + 24, h + 104, 18, '#10333af2');
   c.font = '800 19px "Baloo 2","Arial Black",sans-serif'; c.textAlign = 'left'; c.fillStyle = rz.k; c.fillText(R.boss ? R.f.n + ', faza ' + R.faza + ' z 3' : rz.n + ', ' + STYLE[R.styl].n, x, y - 17);
   c.textAlign = 'right'; c.fillStyle = '#fff'; c.fillText((R.przysp > 1.05 ? 'Hol ×' + (holX() * R.przysp).toFixed(1).replace('.', ',') + '   ' : '') + Math.round(ogr(R.ps, 0, 1) * 100) + '%', x + s, y - 17);
-  c.save(); c.beginPath(); c.roundRect(x, y, s, h, 12); c.clip(); c.fillStyle = '#fff1d2'; c.fillRect(x, y, s, h);
+  c.save(); c.beginPath(); c.roundRect(x, y, s, h, 12); c.clip(); if (BLASK.poziom) wodaToru(x, y, s, h, rz.k); else { c.fillStyle = '#fff1d2'; c.fillRect(x, y, s, h); }
   const l = wx(R.pole - R.szer / 2), d = R.szer * s; if (R.przysp > 1.05) { const g = c.createLinearGradient(l, 0, l + d, 0); for (let i = 0; i < 7; i++) g.addColorStop(i / 6, TECZA[(i + Math.floor(t * 5)) % 7]); c.fillStyle = g; } else c.fillStyle = R.w_polu ? '#37c98b' : '#ff6a4d'; c.fillRect(l, y, d, h); c.fillStyle = '#ffffff55'; c.fillRect(l, y, d, 8);
   if (BLASK.poziom) { // wypukłe pole, cień pod górną krawędzią i smuga światła, gdy ryba jest w polu
     let g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#10333a4d'); g.addColorStop(.2, '#10333a00'); g.addColorStop(.75, '#10333a00'); g.addColorStop(1, '#10333a33'); c.fillStyle = g; c.fillRect(x, y, s, h);
     if (R.w_polu && !spokojnie) { const q = l + (t * .9 % 1) * (d + 80) - 80; g = c.createLinearGradient(q, 0, q + 80, 0); g.addColorStop(0, '#ffffff00'); g.addColorStop(.5, '#ffffff80'); g.addColorStop(1, '#ffffff00'); c.save(); c.beginPath(); c.rect(l, y, d, h); c.clip(); c.fillStyle = g; c.fillRect(q, y, 80, h); c.restore(); }
     c.fillStyle = '#ffffffb0'; c.fillRect(l, y, 3, h); c.fillRect(l + d - 3, y, 3, h);
   } c.restore();
+  if (BLASK.poziom) { c.strokeStyle = rz.k; c.globalAlpha = .85; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x, y, s, h, 12); c.stroke(); c.globalAlpha = 1; if (R.f.r > 2) BLASK.dodaj(c, () => BLASK.swiec(c, wx(R.ryba), y + h / 2, 46 + R.f.r * 6 + (spokojnie ? 0 : Math.sin(t * 5) * 5), rz.k, .55)); }
   if (R.perla) { const px = wx(R.perla.x), py = y + h / 2, u = R.perla.t / PERLA_T; c.strokeStyle = '#e0609f'; c.lineWidth = 3; c.beginPath(); c.arc(px, py, 15, -1.57, -1.57 + 6.283 * u); c.stroke(); owal(c, px, py, 10, 10, '#f3b8d2'); owal(c, px, py, 8.6, 8.6, '#fff4fa'); owal(c, px - 3, py - 3, 2.8, 2.8, '#ffffff'); owal(c, px + 2.5, py + 3, 3, 2, '#f6cfe2'); }
   const cc = cieciaPaska(), ud = cc.length && !spokojnie ? Math.sin(t * 90) * 4 * (1 - Math.min(...cc.map(q => q.u))) : 0;
-  const rx = wx(R.ryba) + ud; prost(c, rx - 3, y - 7, 6, h + 14, 3, R.lod ? '#6fd0ff' : '#10333a'); owal(c, rx, y + h / 2, 21, 21, R.lod ? '#4fa8d8' : '#10333a');
+  const rx = wx(R.ryba) + ud; prost(c, rx - 3, y - 7, 6, h + 14, 3, R.lod ? '#6fd0ff' : BLASK.poziom ? rz.k : '#10333a'); if (BLASK.poziom) owal(c, rx, y + h / 2, 23.5, 23.5, R.lod ? '#bfeaff' : rz.k); owal(c, rx, y + h / 2, 21, 21, R.lod ? '#4fa8d8' : '#10333a');
   rysujRybe(c, R.f, rx, y + h / 2, 34, t, S.atlas[R.f.id] ? { lustro: R.cel < R.ryba } : { cien: '#fff', lustro: R.cel < R.ryba });
   for (const q of cc) rysujCiecie(rx, y + h / 2, q);
   prost(c, x, y + h + 13, s, 12, 6, '#ffffff2e'); if (R.ps > .01) prost(c, x, y + h + 13, Math.max(12, s * ogr(R.ps, 0, 1)), 12, 6, R.ps < .2 ? '#ff6a4d' : '#ffc83d');
