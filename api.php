@@ -23,6 +23,7 @@ function otworzKarte(int $id): array {
 
 obsluz(function (array $d): array {
     if (zbanowaneIp(ip())) blad('Dostęp z tego adresu jest zablokowany.', 403);
+    wycofaj();
     switch ($d['a'] ?? '') {
         case 'rejestruj':
             hamulec('nowe:' . ip(), 10, 3600); [$n, $h] = nickHaslo($d);

@@ -45,7 +45,7 @@ wyj('Samowar', 2600000, [15], [2.9, 2.3, .13, .48, 35000], '#e07f4f', [['smok', 
 wyj('Kukułka', 7000000, [16], [3.1, 2.6, .14, .52, 50000], '#e0a85f', [['stopczas', 3], ['turbo', 40], ['m_zatrzymana', 14]], 'gwiazdy', 'Kuka tylko wtedy, gdy ma rację.');
 wyj('Śmigłowiec', 18000000, [17], [3.8, 2.9, .155, .57, 90000], '#8fd0ff', [['tornado', 60], ['turbo', 60]], 'lod', 'Startuje bez pozwolenia wieży.');
 wyj('Poduszka Losu', 50000000, [18], [4.5, 3, .17, .62, 99999], '#ffe89a', [['portal', 35], ['karty', 15], ['m_senna', 18]], 'gwiazdy', 'Prześpij się z tą decyzją.');
-wyj('Wszystko Naraz', 150000000, [8], [5, 3.2, .185, .66, 99999], '#ff8fd8', [['piorun', 8], ['smok', 5], ['disco', 12], ['ciecia', 1.5], ['turbo', 80], ['m_wszechbarwna', 12]], 'tecza', 'Instrukcja ma 400 stron. Nikt nie przeczytał.');
+wyj('Wszystko Naraz', null, [], [5, 3.2, .185, .66, 99999], '#ff8fd8', [], 'tecza', 'Instrukcja ma 400 stron. Nikt nie przeczytał.');
 // Wędki bestii z Wielkich Łowów, 144–149
 wyj('Szczęka Megalodona', null, [], [3, 2.3, .13, .48, 99999], '#c8d4dc', [['ciecia', 1.8], ['olbrzym', 15], ['m_prehistoryczna', 14]], '', 'Dwieście siedemdziesiąt sześć zębów i jeden haczyk.');
 wyj('Ramię Krakena', null, [], [2.6, 2.2, .125, .46, 60000], '#e0506f', [['macki', 13], ['podwoj', 20], ['m_glebinowa', 16]], 'ogien', 'Zostało siedem. Nie jest zły.');
@@ -133,3 +133,6 @@ BESTIE.forEach(b => { RYBA[b.id] = b; });
 const BESTIA_CENA = 5000000, BESTIA_PREMIA = 2500000;
 WLADCY.forEach(w => { RYBA[w.id] = w; });
 OSIAGNIECIA.push(['bestie', 'Różne bestie z Wielkich Łowów', [1, 3, 6], s => Object.keys(s.bestie).length]);
+
+// Wędki wycofane z gry: numer zostaje (jest w zapisach), ale nikt nie może ich mieć. cena: zwrot, prezent: dodatek dla właścicieli
+const WYCOFANE = { 143: { cena: 150000000, prezent: 50000000 } };

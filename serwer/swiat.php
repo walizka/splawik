@@ -28,6 +28,25 @@ function upoluj(int $gracz, int $nr): array {
         pytaj('UPDATE gracze SET kontrola = ? WHERE id = ?', [json_encode($k), $gracz]); return ['moje' => true];
     });
 }
+/** Zabiera wycofane wędki ze wszystkich kont, raz. Zwrot (z ulepszeniami) i dodatek idą jako prezenty. */
+function wycofaj(): void {
+    $l = array_keys(gra()['wycofane'] ?? []); if (!array_diff($l, ustawienie('wycofane', []))) return;
+    razem(function () use ($l) {
+        if (mysql()) { pytaj("INSERT IGNORE INTO ustawienia (klucz, wartosc) VALUES ('wycofane', '[]')"); wiersz("SELECT wartosc FROM ustawienia WHERE klucz = 'wycofane' FOR UPDATE"); }
+        $byly = ustawienie('wycofane', []); $nowe = array_diff($l, $byly); if (!$nowe) return; $ile = 0;
+        foreach (pytaj('SELECT id FROM gracze WHERE zapis IS NOT NULL')->fetchAll(PDO::FETCH_COLUMN) as $id) {
+            $z = json_decode((string)wartosc('SELECT zapis FROM gracze WHERE id = ?' . (mysql() ? ' FOR UPDATE' : ''), [$id])); if (!is_object($z) || !is_array($z->wedki ?? null)) continue; $zm = false;
+            foreach ($nowe as $i) {
+                if (!in_array($i, $z->wedki, true)) continue; $w = gra()['wycofane'][$i]; $zwrot = $w['cena']; $zm = true; $ile++;
+                foreach (['ulep', 'runy'] as $p) { $t = (array)($z->$p ?? []); if ($p === 'ulep') for ($n = 0; $n < min(10, (int)($t[$i] ?? 0)); $n++) $zwrot += zaokr($w['cena'] * .12 * pow(1.45, $n)); unset($t[$i]); $z->$p = (object)$t; }
+                $z->wedki = array_values(array_diff($z->wedki, [$i])); if (($z->wedka ?? 0) === $i) $z->wedka = 0;
+                foreach ([[$zwrot, 'Zwrot za wycofaną wędkę Wszystko Naraz.'], [$w['prezent'], 'Dodatek za wycofaną wędkę.']] as [$n, $za]) pytaj('INSERT INTO prezenty (gracz, typ, dane, czas) VALUES (?, ?, ?, ?)', [(int)$id, 'kasa', json_encode(['n' => (int)$n, 'za' => $za], JSON_UNESCAPED_UNICODE), time()]);
+            }
+            if ($zm) pytaj('UPDATE gracze SET zapis = ? WHERE id = ?', [json_encode($z, JSON_UNESCAPED_UNICODE), (int)$id]);
+        }
+        ustaw('wycofane', array_values(array_unique([...$byly, ...$l]))); dziennik('Wycofane wędki: zwrot i prezent dostało kont: ' . $ile . '.');
+    });
+}
 function strefaX(float $x): int { $l = gra()['strefy']; foreach ($l as $i => $s) if ($x < $s['do']) return $i; return count($l) - 1; }
 
 /** Co kilka sekund sprawdza, czy pora na coś nowego. Wołane, gdy ktoś jest online. */
