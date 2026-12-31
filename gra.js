@@ -1984,6 +1984,8 @@ function codzienny() {
 }
 let ost = 0, hudT = 0;
 // Pokazuje innych 1,5 s później, za to płynnie: idą równo między zapamiętanymi miejscami
+// Innych pokazujemy z opóźnieniem. Gdy serwer się zacina, opóźnienie powoli rośnie, zamiast zatrzymywać łodzie.
+let opoz = 1500, opozCel = 1500;
 function ruchInnego(q, kiedy) {
   const l = q.slad; while (l.length > 2 && l[1].t <= kiedy) l.shift(); const a = l[0], b = l[1]; if (!b || kiedy <= a.t) { q.px = a.x; q.idzie = false; return; }
   if (Math.abs(b.x - a.x) > 1200) { q.px = kiedy >= b.t ? b.x : a.x; q.idzie = false; return; } // szybka podróż
@@ -1995,7 +1997,7 @@ document.addEventListener('visibilitychange', () => { widac = performance.now();
 function klatka(ms) {
   const kl0 = performance.now(); if (gra && !document.hidden && ms - ost > 250 && ost > widac + 1000) { zaciecia.push({ kiedy: new Date().toLocaleTimeString('pl'), ms: Math.round(ms - ost), kod: Math.round(Math.max(kodMs, malMs)), siec: SIEC.robi || '-', co: [panel || R.st, 'łowisko ' + strefa(S.x), pogoda, 'eventy ' + wydL.length, 'gracze ' + SIEC.inni.size].join(', ') }); if (zaciecia.length > 50) zaciecia.shift(); }
   malMs = 0; requestAnimationFrame(klatka); const dt = Math.min(.05, (ms - ost) / 1000 || 0); pilnujPlynnosci(ms - ost); ost = ms; t += dt;
-  for (const q of SIEC.inni.values()) if (!q.pas) ruchInnego(q, performance.now() - 1500);
+  opozCel = Math.max(1500, opozCel - dt * 40); opoz += ogr(opozCel - opoz, -dt * 150, dt * 350); for (const q of SIEC.inni.values()) if (!q.pas) ruchInnego(q, performance.now() - opoz);
   for (const q of SIEC.inni.values()) if (q.pas) { const k = q.pas === SIEC.ja ? { px: S.x } : SIEC.inni.get(q.pas); q.px = k ? k.px + miejsceNr(q.pas, q.id) : q.x; }
   if (!panel && R.st !== 'pokaz' && !bezZapisu) krok(dt); muzyka(t); tloPogody(); rysuj();
   if (panel === 'akwarium') akwObraz();
@@ -2098,11 +2100,13 @@ Object.defineProperties(SIEC, Object.getOwnPropertyDescriptors({
     for (const [n, id, los] of q.ef || []) if (n > ost) { ost = n; if (o && ma(POKAZY, id) && RYSUJ_POKAZ[id]) { const T = POKAZY[id].T, v = (wd.pas || []).find(p => p[0] === id)?.[1] || 3; pok.push({ id, los: los % 4, s: Math.random(), od: teraz, T: typeof T === 'function' ? T(v) : T || 1 }); } }
     if (q.pas === SIEC.ja && (!o || o.pas !== SIEC.ja)) toast(q.nick + ' wsiada do twojej łodzi.', 'dobrze');
     // Czas próbki liczymy od chwili, gdy serwer dostał pozycję. Wejście na ląd albo do łodzi to przeskok.
-    const slad = o && !(o.tryb !== q.tryb && Math.abs(o.px - q.x) > 250) ? o.slad : [], tp = teraz - Math.max(0, Math.min(8, +q.wiek || 0)) * 1000, os = slad[slad.length - 1]; if (!os || tp - os.t > 200) { if (os && tp - os.t > 1600) slad.push({ t: tp - 750, x: os.x }); slad.push({ t: tp, x: q.x }); if (slad.length > 12) slad.shift(); }
+    const slad = o && !(o.tryb !== q.tryb && Math.abs(o.px - q.x) > 250) ? o.slad : [], tp = teraz - Math.max(0, Math.min(8, +q.wiek || 0)) * 1000, os = slad[slad.length - 1]; if (!os || tp - os.t > 200) { if (os && tp - os.t > 6000) slad.push({ t: tp - 750, x: os.x }); slad.push({ t: tp, x: q.x }); if (os && tp - os.t < 6000) opozCel = Math.max(opozCel, Math.min(4500, tp - os.t + 500)); if (slad.length > 16) slad.shift(); }
     SIEC.inni.set(q.id, { ...q, slad, idzie: !!(o && o.idzie), kier: o && o.idzie ? o.kier : q.kier, pok: pok.slice(-5), ostEf: ost, moc: +q.moc || 1, hx: q.hx ?? null, gest: ma(GESTY, q.gest) ? q.gest : '', nick: String(q.nick), px: o ? o.px : q.x, lodz: LODZIE[q.lodz] ? q.lodz : 0, wedka: WEDKI[q.wedka] ? q.wedka : 0, stroj: ma(STROJE, q.stroj) ? q.stroj : 'klasyk', kompan: ma(KOMPANI, q.kompan) ? q.kompan : null }); } for (const id of SIEC.inni.keys()) if (!zyja.has(id)) SIEC.inni.delete(id); },
   // Podmienia zapis na zapis konta. Liczy się tylko ten z serwera.
   konto(nick, zapis) { SIEC.nick = nick; KLUCZ = 'splawik-zapis-1-' + nick.toLowerCase(); const d = zapis; SIEC.log = []; S = oczysc(d); S.bonus = true; poWczytaniu(); $('start').textContent = d ? 'Płyń dalej' : 'Na ryby'; zapisz(); },
   stop() { bezZapisu = true; }, zapisz,
+  // Serwer długo milczał: gra szła dalej, ale trafia to do „Kopiuj zacięcia”
+  zator(ms) { if (!gra || document.hidden) return; zaciecia.push({ kiedy: new Date().toLocaleTimeString('pl'), ms: Math.round(ms), kod: 0, siec: 'stan', co: 'serwer długo nie odpowiadał' }); if (zaciecia.length > 50) zaciecia.shift(); },
 }));
 window.SIEC = SIEC;
 

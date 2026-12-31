@@ -55,7 +55,7 @@ function wiesc(w) {
   SIEC.dymki.set(+w.gracz === ja ? 0 : +w.gracz, { s: w.tekst, do: performance.now() + s }); doCzatu(w); if (!czatOtw && +w.gracz !== ja) { nowe++; pokazCzat(); }
 }
 async function obieg() {
-  const t0 = performance.now(), o = await api('stan', { od, stan: SIEC.gra ? SIEC.stan() : { ...SIEC.stan(), st: 'spokoj' } }), rtt = performance.now() - t0; if (!dziala) return; bledy = 0;
+  const t0 = performance.now(), o = await api('stan', { od, stan: SIEC.gra ? SIEC.stan() : { ...SIEC.stan(), st: 'spokoj' } }), rtt = performance.now() - t0; if (!dziala) return; bledy = 0; if (rtt > 1500) SIEC.zator(rtt);
   if (o.t) { const roz = o.t - (t0 + rtt / 2) / 1000; if (rtt < najRtt || Math.abs(roz - SIEC.roz) > .5 + rtt / 1000) { SIEC.roz = roz; najRtt = rtt; } } // zegar serwera z najszybszej odpowiedzi
   if (SIEC.gra) { if (o.wynik && o.wynik.id !== hid) { SIEC.poWymianie(o.wynik); hid = o.wynik.id; SIEC.zapisz(); } SIEC.stanHandlu(o.handel || null); }
   SIEC.nowyPolow(o.polow); SIEC.nowyTurg(o.turg); SIEC.prognoza = [performance.now(), o.prognoza || []]; SIEC.tytuly = o.tytuly || {}; SIEC.przyjmij(o.gracze); for (const w of o.wiadomosci) { od = Math.max(od, +w.id); wiesc(w); }
