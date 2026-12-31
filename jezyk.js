@@ -1988,6 +1988,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Ślimak Polecony": "Registered Snail",
+"Najwolniejsza poczta świata, ale jeszcze nic nie zgubił.": "The slowest mail in the world, but it has never lost a thing.",
 "Paczka Bez Adresu": "Parcel With No Address",
 "Ostrożnie, zawartość patrzy.": "Handle with care, the contents are watching.",
 "Sznurek od Paczki": "Parcel String",

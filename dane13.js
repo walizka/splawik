@@ -428,3 +428,18 @@ MUTACJE.stemplowana.tylko = 'Tylko z wędkami: Pióro Listonosza, Sznurek od Pac
 OZDOBY.kokarda23 = (c, r, k, t) => { const q = 1 + Math.sin(t * 2.4) * .06; c.save(); c.translate(0, -r * .5); prost(c, -r * .85, -r * .3, r * 1.7, r * 1.3, r * .12, '#b8854f'); prost(c, -r * .13, -r * .3, r * .26, r * 1.3, 0, '#d8483f'); prost(c, -r * .85, r * .22, r * 1.7, r * .24, 0, '#d8483f'); for (const s of [-1, 1]) { owal(c, s * r * .5 * q, -r * .58, r * .5 * q, r * .3, '#e8685f', s * -.35); owal(c, s * r * .5 * q, -r * .58, r * .24, r * .12, '#8a2a28', s * -.35); lamana(c, [[0, -r * .5], [s * r * .42, -r * .02 + Math.sin(t * 3 + s) * r * .08]], '#e8685f', r * .16); } owal(c, 0, -r * .56, r * .2, r * .2, '#ffd24f'); c.restore(); };
 WYGLADY[NR23] = ['bambus', 'kokarda23', 19, 4];
 { const b = { id: 'b-paczka', n: 'Paczka Bez Adresu', od: 8, w: NR23, s: 'paczka', h: 40, c: ['#c8925a', '#5f8fb8', '#b86a98'], p: '', d: 'Ostrożnie, zawartość patrzy.', r: 5, wedka: NR23, z: 0, kg: [55000, 190000], bestia: true }; BESTIE.push(b); RYBA[b.id] = b; }
+
+// ---------- kompan z Zatoki Spóźnionych Listów ----------
+KOMPANI.polecony = { n: 'Ślimak Polecony', cena: 12000000000, p: ['podwoj', 30], k: ['#e8c89a', '#d8483f', '#fff6e0'], d: 'Najwolniejsza poczta świata, ale jeszcze nic nie zgubił.' };
+{ const stary = rysujKompana; rysujKompana = (c, id, x, y, kier, t, idzie) => {
+  if (id !== 'polecony') return stary(c, id, x, y, kier, t, idzie);
+  const [a, b, d] = KOMPANI.polecony.k, s = idzie ? Math.sin(t * 9) : Math.sin(t * 2) * .25, mruga = t % 4.1 < .12;
+  c.save(); c.translate(x, y); c.scale(kier, 1); c.lineCap = 'round';
+  prost(c, -21 - s * 2, -7, 42 + s * 4, 7, 3.5, a); owal(c, 15 + s * 2, -11, 7, 9, a);
+  for (const [X, q] of [[12, 0], [19, 1.4]]) { const ox = X + s * 2 + Math.sin(t * 2.2 + q) * 1.6, oy = -29 + Math.sin(t * 1.8 + q); c.strokeStyle = a; c.lineWidth = 2.4; c.beginPath(); c.moveTo(X + s * 2, -16); c.lineTo(ox, oy); c.stroke(); owal(c, ox, oy, 3.4, mruga ? .7 : 3.6, '#ffffff'); if (!mruga) owal(c, ox + .9, oy, 1.6, 2, '#1a1412'); }
+  c.strokeStyle = '#8a5a3c'; c.lineWidth = 1.3; c.beginPath(); c.arc(17 + s * 2, -10, 2.6, .3, 2.5); c.stroke();
+  koperta21(c, -6, -33 + Math.sin(t * 2.4) * 1.2, 19, -.14 + Math.sin(t * 1.7) * .06, d, b);
+  owal(c, -5, -17, 15, 14, b); owal(c, -5, -17, 10.5, 9.8, d); owal(c, -5, -17, 6.6, 6, b); owal(c, -5, -17, 2.8, 2.6, d); prost(c, -13, -28, 16, 3, 1.5, '#8a2a28');
+  if (idzie) for (let i = 0; i < 3; i++) { c.globalAlpha *= .6; owal(c, -26 - i * 7, -1, 3 - i * .6, 1.2, '#ffffff'); }
+  c.restore();
+}; }
