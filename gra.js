@@ -696,7 +696,7 @@ function krok(dt) {
   else if (R.st === 'branie') { if ((R.f += dt) > 1.25) { toast('Ryba zeszła z haczyka. Czekaj na następną.'); planuj(); } }
   else if (R.st === 'hol') hol(dt);
   let cel = S.x + S.kier * 40; if (['czeka', 'branie', 'hol'].includes(R.st)) cel = (S.x + R.x) / 2 + S.kier * 20; if (R.st === 'lot') cel = lerp(S.x, (S.x + R.cel) / 2, R.f);
-  if (!gra) cel = S.x - (W > 760 ? 215 : 0); kam += (cel - kam) * Math.min(1, dt * (S.tryb === 'lodz' && R.st === 'spokoj' ? 6 : 3.5));
+  if (!gra) cel = S.x - obokPanelu(); kam += (cel - kam) * Math.min(1, dt * (S.tryb === 'lodz' && R.st === 'spokoj' ? 6 : 3.5));
   if ((brudny += dt) > 8 && gra) zapisz();
 }
 
@@ -1295,7 +1295,9 @@ const AKCJE = {
 };
 function sprzedane(v) { S.kasa += v; S.zarobek += v; dz('kasa'); toast('Sprzedano za ' + kasa(v) + ' monet.', 'dobrze'); if (S.samouczek < 3) S.samouczek = 3; }
 function kupPrz(k, n) { if (Object.hasOwn(PRZYNETY, k) && plac(PRZYNETY[k].cena * n)) { S.przynety[k] = (S.przynety[k] || 0) + n; if (!S.przyneta) S.przyneta = k; } }
-function poWczytaniu() { while (S.zlecenia.length < 3) S.zlecenia.push(noweZlecenie()); kam = S.x; ostStrefa = strefa(S.x); vx = 0; if (!gra && innerWidth > 760) kam -= 215; cienie.length = 0; WYGLAD.id = S.stroj; lawica = butelka = wladca = null; komX = S.x; lowy = null; gosc = 0; efekty = []; napisy = []; if (!S.akwT) S.akwT = Date.now(); passa = licznik = 0; R = { st: 'spokoj' }; }
+// Na ekranie startowym wydra stoi obok panelu logowania, a nie za nim
+function obokPanelu() { return innerWidth > 760 ? Math.max(215, Math.min(335, innerWidth / 2 - 110)) : 0; }
+function poWczytaniu() { while (S.zlecenia.length < 3) S.zlecenia.push(noweZlecenie()); kam = S.x; ostStrefa = strefa(S.x); vx = 0; if (!gra) kam -= obokPanelu(); cienie.length = 0; WYGLAD.id = S.stroj; lawica = butelka = wladca = null; komX = S.x; lowy = null; gosc = 0; efekty = []; napisy = []; if (!S.akwT) S.akwT = Date.now(); passa = licznik = 0; R = { st: 'spokoj' }; }
 
 // Suwaki głośności: działają od razu, bez przerysowania panelu
 $('pTresc').addEventListener('input', e => {
