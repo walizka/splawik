@@ -896,21 +896,27 @@ function wskaznik() {
   c.font = '800 19px "Baloo 2","Arial Black",sans-serif'; c.textAlign = 'left'; c.fillStyle = rz.k; c.fillText(R.boss ? R.f.n + ', faza ' + R.faza + ' z 3' : rz.n + ', ' + STYLE[R.styl].n, x, y - 17);
   c.textAlign = 'right'; c.fillStyle = '#fff'; c.fillText((R.przysp > 1.05 ? 'Hol ×' + (holX() * R.przysp).toFixed(1).replace('.', ',') + '   ' : '') + Math.round(ogr(R.ps, 0, 1) * 100) + '%', x + s, y - 17);
   c.save(); c.beginPath(); c.roundRect(x, y, s, h, 12); c.clip(); c.fillStyle = '#fff1d2'; c.fillRect(x, y, s, h);
-  const l = wx(R.pole - R.szer / 2), d = R.szer * s; if (R.przysp > 1.05) { const g = c.createLinearGradient(l, 0, l + d, 0); for (let i = 0; i < 7; i++) g.addColorStop(i / 6, TECZA[(i + Math.floor(t * 5)) % 7]); c.fillStyle = g; } else c.fillStyle = R.w_polu ? '#37c98b' : '#ff6a4d'; c.fillRect(l, y, d, h); c.fillStyle = '#ffffff55'; c.fillRect(l, y, d, 8); c.restore();
+  const l = wx(R.pole - R.szer / 2), d = R.szer * s; if (R.przysp > 1.05) { const g = c.createLinearGradient(l, 0, l + d, 0); for (let i = 0; i < 7; i++) g.addColorStop(i / 6, TECZA[(i + Math.floor(t * 5)) % 7]); c.fillStyle = g; } else c.fillStyle = R.w_polu ? '#37c98b' : '#ff6a4d'; c.fillRect(l, y, d, h); c.fillStyle = '#ffffff55'; c.fillRect(l, y, d, 8);
+  if (BLASK.poziom) { // wypukłe pole, cień pod górną krawędzią i smuga światła, gdy ryba jest w polu
+    let g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#10333a4d'); g.addColorStop(.2, '#10333a00'); g.addColorStop(.75, '#10333a00'); g.addColorStop(1, '#10333a33'); c.fillStyle = g; c.fillRect(x, y, s, h);
+    if (R.w_polu && !spokojnie) { const q = l + (t * .9 % 1) * (d + 80) - 80; g = c.createLinearGradient(q, 0, q + 80, 0); g.addColorStop(0, '#ffffff00'); g.addColorStop(.5, '#ffffff80'); g.addColorStop(1, '#ffffff00'); c.save(); c.beginPath(); c.rect(l, y, d, h); c.clip(); c.fillStyle = g; c.fillRect(q, y, 80, h); c.restore(); }
+    c.fillStyle = '#ffffffb0'; c.fillRect(l, y, 3, h); c.fillRect(l + d - 3, y, 3, h);
+  } c.restore();
   if (R.perla) { const px = wx(R.perla.x), py = y + h / 2, u = R.perla.t / PERLA_T; c.strokeStyle = '#e0609f'; c.lineWidth = 3; c.beginPath(); c.arc(px, py, 15, -1.57, -1.57 + 6.283 * u); c.stroke(); owal(c, px, py, 10, 10, '#f3b8d2'); owal(c, px, py, 8.6, 8.6, '#fff4fa'); owal(c, px - 3, py - 3, 2.8, 2.8, '#ffffff'); owal(c, px + 2.5, py + 3, 3, 2, '#f6cfe2'); }
   const cc = cieciaPaska(), ud = cc.length && !spokojnie ? Math.sin(t * 90) * 4 * (1 - Math.min(...cc.map(q => q.u))) : 0;
   const rx = wx(R.ryba) + ud; prost(c, rx - 3, y - 7, 6, h + 14, 3, R.lod ? '#6fd0ff' : '#10333a'); owal(c, rx, y + h / 2, 21, 21, R.lod ? '#4fa8d8' : '#10333a');
   rysujRybe(c, R.f, rx, y + h / 2, 34, t, S.atlas[R.f.id] ? { lustro: R.cel < R.ryba } : { cien: '#fff', lustro: R.cel < R.ryba });
   for (const q of cc) rysujCiecie(rx, y + h / 2, q);
   prost(c, x, y + h + 13, s, 12, 6, '#ffffff2e'); if (R.ps > .01) prost(c, x, y + h + 13, Math.max(12, s * ogr(R.ps, 0, 1)), 12, 6, R.ps < .2 ? '#ff6a4d' : '#ffc83d');
-  c.font = '800 14px Nunito,sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(S.zlowione < 4 ? 'Trzymaj: w prawo. Puść: w lewo.' : S.zlowione < 8 ? 'Najedź polem na perłę: więcej postępu i lepsza cena.' : STYLE[R.boss ? STYLE_WLADCY[R.faza - 1] : R.styl].d, x + s / 2, y + h + 46);
+  if (BLASK.poziom && R.ps > .01) { const px = x + Math.max(12, s * ogr(R.ps, 0, 1)) - 6; BLASK.dodaj(c, () => BLASK.swiec(c, px, y + h + 19, 20 + R.ps * 16 + (spokojnie ? 0 : Math.sin(t * 9) * 3), R.ps < .2 ? '#ff6a4d' : '#ffd86f', .9)); }
+  c.globalAlpha = 1; c.font = '800 14px Nunito,sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(S.zlowione < 4 ? 'Trzymaj: w prawo. Puść: w lewo.' : S.zlowione < 8 ? 'Najedź polem na perłę: więcej postępu i lepsza cena.' : STYLE[R.boss ? STYLE_WLADCY[R.faza - 1] : R.styl].d, x + s / 2, y + h + 46);
   if (R.blyskP) { c.globalAlpha = R.blyskP; prost(c, x, y, s, h, 12, '#ffffff'); c.globalAlpha = 1; }
 }
 
 // ---------- interfejs ----------
 let ostHud = '', ostEf = '';
 function hud() {
-  if (S.zlowione > 25 && S.samouczek < 4) S.samouczek = 4;
+  if (S.zlowione > 25 && S.samouczek < 4) S.samouczek = 4; document.body.classList.toggle('wholu', R.st === 'hol');
   $('hKasa').textContent = kasa(S.kasa); $('hPoz').textContent = 'Poziom ' + S.poz + (S.fala ? ', fala ' + S.fala : ''); $('hXp').style.width = S.xp / xpDo(S.poz) * 100 + '%'; $('hSiatka').textContent = S.siatka.length; $('hZlec').hidden = !(mozeFala() || S.zlecenia.some(q => q.ile >= q.cel) || (krokFab() && stanFab(krokFab()) >= krokFab().cel) || WYPRAWY.some(w => { const q = stanWyp(w); return q && q.k < w.kroki.length && ileWyp(w, q) >= w.kroki[q.k].cel; }));
   { const m = v => Math.floor(Math.ceil(v) / 60) + ':' + String(Math.ceil(v) % 60).padStart(2, '0'), h = N ? '' : wydL.slice(wydL.length > 3 ? -2 : 0).map(wyd => `<i class="wyd"><b>${WYDARZENIA[wyd.id].n}</b> <em>${wyd.lup ? 'złapane: ' + kasa(wyd.lup) : WYDARZENIA[wyd.id].b},</em> ${m(wyd.t)}</i>`).join('') + (wydL.length > 3 ? `<i class="wyd"><b>Wszystkie eventy: ${wydL.length}</b></i>` : '') + (S.danie ? `<i>${DANIA[S.danie.id].n}, ${m(S.danie.t)}</i>` : ''); if (h !== ostEf) $('efekty').innerHTML = ostEf = h; }
   { const n = punkty(); $('hTal').hidden = n < 1; $('hTal').textContent = n; }
