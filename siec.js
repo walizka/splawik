@@ -59,7 +59,9 @@ SIEC.handluj = async (co, d = {}) => {
   catch (e) { if (e.kod !== 425) SIEC.toast(e.kod ? e.message : 'Brak połączenia z serwerem.', 'zle'); return false; }
 };
 // Pyta serwer, czy to my złowiliśmy bestię albo władcę jako pierwsi
-SIEC.upoluj = async nr => { for (let i = 0; i < 6; i++) { try { return await api('upoluj', { nr }); } catch (e) { if (e.kod && e.kod < 500) return { moje: false }; await new Promise(r => setTimeout(r, 1500)); } } return { moje: false, siec: true }; };
+const uparcie = async (a, nr) => { for (let i = 0; i < 6; i++) { try { return await api(a, { nr }); } catch (e) { if (e.kod && e.kod < 500) return { moje: false }; await new Promise(r => setTimeout(r, 1500)); } } return { moje: false, siec: true }; };
+// Serwer zapamiętuje początek holu, więc walkę można dokończyć, gdy ktoś inny był szybszy
+SIEC.zaczep = nr => uparcie('zaczep', nr); SIEC.upoluj = nr => uparcie('upoluj', nr);
 async function petla() {
   if (trwa) return; trwa = true;
   while (dziala) {

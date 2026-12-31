@@ -82,6 +82,7 @@ obsluz(function (array $d): array {
             $pr = array_map(fn($q) => ['id' => (int)$q['id'], 'typ' => $q['typ'], 'dane' => json_decode($q['dane'], true)], pytaj('SELECT id, typ, dane FROM prezenty WHERE gracz = ? ORDER BY id LIMIT 50', [$g['id']])->fetchAll());
             return ['t' => microtime(true), 'gracze' => $inni, 'wiadomosci' => $wiad, 'eventy' => $ev, 'zlapane' => $zl, 'prezenty' => $pr, 'czat' => mozePisac($g), 'handel' => widokHandlu((int)$g['id']), 'wynik' => wynikHandlu($g, $d['hid'] ?? 0)];
 
+        case 'zaczep': $g = gracz(); karta($g, $d); return zaczep((int)$g['id'], (int)liczba($d['nr'] ?? 0, 0, 1e15, 0));
         case 'upoluj': $g = gracz(); karta($g, $d); return upoluj((int)$g['id'], (int)liczba($d['nr'] ?? 0, 0, 1e15, 0));
         case 'handel': $g = gracz(); karta($g, $d); return handel($g, $d);
 
