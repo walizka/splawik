@@ -48,7 +48,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Tropy (`TROPY` w `dane12.js`): trzy zagadki dziennie, u każdego te same. Rybę dnia liczy `tropRyba()` w `gra.js` i w `kontrola.php`, oba muszą dawać to samo.
 - Pływający Targ (`rysujTarg`, miejsce `TARG` w `gra.js`) to barka w Spokojnej Zatoce: pokazuje cztery najnowsze oferty, a E otwiera Rynek.
 - Więcierze (`S.wiec`, `postawWiec`, `wyciagnijWiec` w `gra.js`): kosz z przynętą, ryba co 4 minuty, najwyżej 6. Czas postawienia pamięta serwer (`$k['wiec']`), a ryby idą w dzienniku z rodzajem `wiec`.
-- Gesty wydry (`GESTY` w `rysunki.js`, `zrobGest` w `gra.js`): klawisze 1-4 albo okno Gracze online. Inni widzą je przez pole `gest` w `stan`. Bez ruchu wydra sama ziewa, a po minucie zasypia.
+- Gesty wydry (`GESTY` w `rysunki.js`, `zrobGest` w `gra.js`): klawisze 1-7 albo okno Gracze online. Inni widzą je przez pole `gest` w `stan`. Bez ruchu wydra sama ziewa, a po minucie zasypia.
 - Wspólny połów (`serwer/swiat.php`, tabela `polow`, `oknoPolowu` w `gra.js`): jeden cel dnia dla wszystkich. Serwer liczy ryby z przyjętych zapisów (`$k['sw']`) i wysyła nagrodę jako prezent, raz na dzień i gracza.
 - Turniej Graczy (`serwer/swiat.php`, tabela `turg`, `oknoTurg` i `nowyTurg` w `gra.js`): pierwsze 10 minut każdej godziny. Punkty liczy serwer z przyjętych zapisów (`$k['sw']`), a nagroda idzie jako prezent, raz na turniej i gracza. Podium liczy się od dwóch graczy.
 - Nurkowanie (`zanurz`, `nurkuj`, `rysujNur` w `gra.js`): łup z jednego nurkowania musi się zmieścić w limicie 35 × baza łowiska z `kontrola.php`. Magnes i tarcza nie dają monet, więc go nie zmieniają.

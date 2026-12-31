@@ -105,11 +105,14 @@ function rysujRybe(c, f, x, y, dl, t, o = {}) {
 // Gesty wydry: WYGLAD.gest ustawia ten, kto rysuje. ruch() przesuwa całe ciało, a łapy i dodatki rysuje dodatki().
 const GESTY = {
   macha: { n: 'Machanie', T: 3 }, taniec: { n: 'Taniec', T: 8 }, radosc: { n: 'Radość', T: 2.6 }, siad: { n: 'Siad', T: 600 }, ziewa: { n: '', T: 3 }, spi: { n: '', T: 1e9 }, pianka: { n: '', T: 600 },
+  salto: { n: 'Salto', T: 4.2 }, banki: { n: 'Bańki', T: 30 }, lezak: { n: 'Leżak', T: 600 },
 };
 function ruchGestu(c, g, t) {
   if (g === 'taniec') { const b = Math.sin(t * 6.3); c.translate(b * 6, -Math.abs(Math.cos(t * 6.3)) * 8); c.rotate(b * .16); if (Math.floor(t * 1.003) % 4 === 3) c.scale(-1, 1); }
   else if (g === 'radosc') { const h = Math.abs(Math.sin(t * 7)); c.translate(0, -h * 20); c.scale(1 - h * .05, 1 + h * .08); }
   else if (g === 'siad' || g === 'pianka') { c.translate(0, 5); c.scale(1.08, .86); }
+  else if (g === 'salto') { const u = t % 1.4 / 1.4, l = Math.max(0, Math.min(1, (u - .15) / .6)), h = Math.sin(l * 3.14); if (u < .15 || u > .75) c.scale(1.08, .88); c.translate(0, -h * 62 - 25); c.rotate(-l * 6.283); c.translate(0, 25); }
+  else if (g === 'lezak') { c.translate(-4, -7); c.rotate(-.62); c.scale(1, .97 + Math.sin(t * 1.4) * .015); }
   else if (g === 'spi') { c.translate(0, 6); c.scale(1.1, .8 + Math.sin(t * 1.5) * .02); c.rotate(.07); }
   else if (g === 'ziewa') { const u = Math.sin(Math.min(1, t % 3 / 2.6) * 3.14); c.scale(1 - u * .06, 1 + u * .13); }
 }
@@ -120,13 +123,21 @@ function dodatkiGestu(c, g, t) {
     const u = t % 14 / 14, k = u < .35 ? '#fff8f0' : u < .75 ? '#f0c07a' : '#a8683a', y = -27 + Math.sin(t * 1.8) * 2; c.strokeStyle = '#6a4630'; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(10, -22); c.lineTo(48, y); c.stroke(); owal(c, 11, -22, 4.4, 4.4, '#5b3a26'); prost(c, 44, y - 5, 12, 10, 4, k); prost(c, 46, y - 4, 7, 2.5, 1, '#ffffff');
     for (let i = 0; i < 2; i++) { const v = (t * .5 + i / 2) % 1; c.globalAlpha = Math.sin(v * 3.14) * .5; owal(c, 50 + Math.sin(v * 6 + i) * 3, y - 9 - v * 20, 2.5 + v * 3, 2.5 + v * 3, '#ffffff'); } c.globalAlpha = 1;
   }
+  if (g === 'salto') lapa(-20, -52);
+  if (g === 'banki') { // słomka z kółkiem i bańki, które rosną, lecą i pękają
+    c.strokeStyle = '#ff8fb0'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(13, -26); c.lineTo(25, -38); c.stroke(); c.beginPath(); c.arc(28, -41, 4.4, 0, 7); c.stroke(); owal(c, 13, -26, 4.4, 4.4, '#5b3a26');
+    for (let i = 0; i < 7; i++) { const u = (t * .22 + i / 7) % 1, r = (4 + i * 37 % 6) * Math.min(1, u * 5), x = 30 + u * 74 + Math.sin(u * 9 + i) * 8, y = -42 - u * 78 + Math.sin(t * 2 + i) * 3, p = u > .94 ? (u - .94) / .06 : 0; c.globalAlpha = 1 - p; owal(c, x, y, r * (1 + p * .5), r * (1 + p * .5), ['#8fe8ff55', '#ffb0e055', '#c8ffb055'][i % 3]); c.strokeStyle = ['#c8f6ff', '#ffd8f0', '#e8ffd8'][i % 3]; c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, r * (1 + p * .5), 0, 7); c.stroke(); owal(c, x - r * .35, y - r * .38, r * .22, r * .16, '#ffffff'); } c.globalAlpha = 1;
+  }
+  if (g === 'lezak') { prost(c, 1, -51, 13, 7, 3, '#1b1a2c'); prost(c, 13, -50, 6, 3, 1, '#1b1a2c'); prost(c, 3, -50, 4, 2, 1, '#8fb8e8'); }
   if (g === 'spi') for (let i = 0; i < 3; i++) { const u = (t * .35 + i / 3) % 1, r = 5 + u * 7, x = 16 + u * 20 + Math.sin(u * 7) * 4, y = -62 - u * 34; c.globalAlpha = Math.sin(u * 3.14); c.strokeStyle = '#ffffff'; c.lineWidth = 2.6; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x + r, y + r); c.stroke(); c.globalAlpha = 1; }
   if (g === 'taniec' || g === 'radosc') for (let i = 0; i < 4; i++) { const u = (t * .7 + i / 4) % 1, x = Math.sin(i * 2.4) * 34, y = -48 - u * 34, k = ['#ffd24f', '#ff8fb0', '#8fe8ff', '#b8f08f'][i]; c.globalAlpha = Math.sin(u * 3.14); owal(c, x, y, 3.4, 2.7, k, -.3); prost(c, x + 2, y - 11, 1.7, 11, 1, k); c.globalAlpha = 1; }
 }
 function rysujWydre(c, x, y, kier, t, idzie, wedka) {
   const gest = idzie ? '' : WYGLAD.gest || '';
   const k = idzie ? Math.sin(t * 12) : 0, odd = Math.sin(t * 2) * .7;
-  c.save(); c.translate(x, y); c.scale(kier, 1); if (gest) ruchGestu(c, gest, t);
+  c.save(); c.translate(x, y); c.scale(kier, 1);
+  if (gest === 'lezak') { lamana(c, [[-34, 0], [-6, -13]], '#a8703c', 4); lamana(c, [[-22, -22], [10, 0]], '#8a5a30', 4); lamana(c, [[-46, -42], [-10, -7], [24, -9]], '#fff4d8', 9); lamana(c, [[-46, -42], [-10, -7], [24, -9]], '#ff7f6f', 4); }
+  if (gest) ruchGestu(c, gest, t);
   c.fillStyle = '#5b3a26'; c.beginPath(); c.moveTo(-8, -10); c.quadraticCurveTo(-24, -4, -35, -12 + k * 3); c.quadraticCurveTo(-25, 4, -6, -1); c.fill();
   owal(c, -6 + k * 5, -2, 7, 4, '#4a2e1e'); owal(c, 6 - k * 5, -2, 7, 4, '#5b3a26');
   c.save(); c.translate(0, -Math.abs(k) * 2);
