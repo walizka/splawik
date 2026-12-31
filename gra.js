@@ -89,6 +89,7 @@ function tloPogody() {
   if (!A || !gra || t < nastTlo) return; const g = glosnosc('szum'); if (!g) return;
   if (pogoda === 'przyplyw') { nastTlo = t + los(.9, 2.4); const f = [523, 587, 698, 784, 880, 1047][Math.floor(los(0, 6))]; ton(f, 1.6, .035 * g, 'sine', 0, f, A.destination); ton(f * 2, 1.1, .012 * g, 'sine', .06, f * 2, A.destination); }
   else if (pogoda === 'banki') { nastTlo = t + los(.7, 2); const f = los(420, 760); ton(f, .09, .03 * g, 'sine', 0, f * 1.9, A.destination); }
+  else if (pogoda === 'upal') { nastTlo = t + los(1.6, 3.4); for (let i = 0; i < 7; i++) ton(3900 + los(-90, 90), .035, .01 * g, 'triangle', i * .06, 3700, A.destination); }
   else if (pogoda === 'zacmienie') { nastTlo = t + los(3.5, 6); ton(73, 4.2, .07 * g, 'sine', 0, 69, A.destination); ton(110, 3.6, .03 * g, 'triangle', .3, 104, A.destination); }
 }
 function ustawGlos() { if (!A) return; ustawSzum(); const T = A.currentTime; for (const [w, k] of [[szyna, 'muzyka'], [wyEf, 'dzwiek'], [wyTik, 'tik']]) w.gain.setTargetAtTime(glosnosc(k), T, .02); }
@@ -530,7 +531,7 @@ function nowyTurg(p) {
 }
 const turgLista = l => l.map(([n, p, ja], i) => `<div class="wiersz${ja ? ' fab' : ''}"><div class="pasek"><b>${i + 1}. ${n}</b><span>${p} pkt</span></div></div>`).join('');
 // Prognoza: kolejkę pogód trzyma serwer, więc u każdego jest taka sama
-const ZNAK_POG = { slonce: '#ffd24f', chmury: '#c8d4dc', deszcz: '#6fa8dc', mgla: '#dfe8e8', burza: '#5a5fa8', snieg: '#f4fbff', tecza: '#ff8fc0', meteory: '#ff9f5f', zlota: '#ffb52f', wiatr: '#9fd0a8', zacmienie: '#2a2038', przyplyw: '#4fc8ff', banki: '#e0b8ff' };
+const ZNAK_POG = { slonce: '#ffd24f', chmury: '#c8d4dc', deszcz: '#6fa8dc', mgla: '#dfe8e8', burza: '#5a5fa8', snieg: '#f4fbff', tecza: '#ff8fc0', meteory: '#ff9f5f', zlota: '#ffb52f', wiatr: '#9fd0a8', zacmienie: '#2a2038', przyplyw: '#4fc8ff', banki: '#e0b8ff', upal: '#ff9a4f' };
 function oknoPrognozy() {
   const q = SIEC.prognoza; if (!SIEC.nick || !q || !q[1].length) return ''; const min = (performance.now() - q[0]) / 1000, bon = p => [p.szcz && 'Szczęście +' + kasa(Math.round(p.szcz * 100)), p.tempo > 1 && 'Tempo brań ×' + String(p.tempo).replace('.', ','), p.cena > 1 && 'Ceny ryb ×' + String(p.cena).replace('.', ',')].filter(Boolean);
   return '<h3>Prognoza pogody</h3><div class="prognoza">' + q[1].filter(([k]) => ma(POGODY, k)).map(([k, za]) => `<div><i style="background:${ZNAK_POG[k] || '#c8d4dc'}"></i><b>${POGODY[k].n}</b><small>${'Za ' + minSek(Math.max(0, Math.round(za - min)))}</small>${bon(POGODY[k]).map(x => `<small>${x}</small>`).join('')}</div>`).join('') + '</div>';
@@ -958,6 +959,7 @@ function rysuj() {
   // chmury i góry w tle
   const ck = mieszaj(mieszaj('#ffffff', g2, .25), '#465061', Math.min(1, ciemno * 1.7 + n * .55));
   if (bl) BLASK.chmury(e, ck, mieszaj(mieszaj(g1, '#4a5563', ciemno), ck, .35)); else for (let i = 0; i < 7; i++) { const x = ((i * 311 + t * (5 + i) - kam * .05) % (szer + 340) + szer + 340) % (szer + 340) - 170, y = 34 + (i * 47) % (sy * .42), q = .7 + (i % 3) * .3; c.globalAlpha = .8; owal(c, x, y, 62 * q, 15 * q, ck); owal(c, x - 18 * q, y - 11 * q, 26 * q, 19 * q, ck); owal(c, x + 18 * q, y - 8 * q, 21 * q, 15 * q, ck); } c.globalAlpha = 1;
+  if (bl && pogoda === 'upal') BLASK.miraze(e, spokojnie);
   if (pogoda === 'zacmienie' && slX >= 0) { if (bl) BLASK.zacmienie(e, slX, e.slY); else { owal(c, slX, e.slY, 46, 46, '#ffd9a0'); owal(c, slX, e.slY, 40, 40, '#0b0a16'); } }
   if (bl && blysk > .05) BLASK.piorun(e, blysk, ostGrzmot % 9973);
   const gk = mix(s.gory, s2.gory); if (bl) BLASK.daleki(e, cn(gk));
@@ -1016,6 +1018,7 @@ function rysuj() {
   if (bl && (pogoda === 'deszcz' || pogoda === 'burza')) BLASK.deszcz(e, pogoda === 'burza', spokojnie); else if (pogoda === 'deszcz' || pogoda === 'burza') { c.strokeStyle = '#d9f1ff'; c.globalAlpha = .4; c.lineWidth = 1.4; c.beginPath(); for (let i = 0; i < (spokojnie ? 30 : 110); i++) { const y = (i * 71 + t * 720) % (sy + 30) - 20, x = ((i * 97 - y * .25 - kam * .5) % szer + szer) % szer; c.moveTo(x, y); c.lineTo(x - 5, y + 17); } c.stroke(); c.globalAlpha = 1; }
   if (pogoda === 'snieg' && bl) BLASK.sniezyca(e, Math.min(1, .35 + biel), spokojnie); else if (pogoda === 'snieg') { c.globalAlpha = .85; for (let i = 0; i < (spokojnie ? 25 : 90); i++) { const y = (i * 71 + t * (45 + i % 5 * 12)) % (sy + 10), x = ((i * 97 + Math.sin(t + i) * 18 - kam * .5) % szer + szer) % szer; owal(c, x, y, 1.5 + i % 3, 1.5 + i % 3, '#fff'); } c.globalAlpha = 1; }
   if (bl && pogoda === 'wiatr') BLASK.wiatr(e, spokojnie); if (bl && pogoda === 'przyplyw') BLASK.przyplyw(e, wys, spokojnie); else if (pogoda === 'przyplyw') { c.globalAlpha = .22; c.fillStyle = '#2fc0ff'; c.fillRect(0, sy, szer, wys - sy); c.globalAlpha = 1; }
+  if (bl && pogoda === 'upal') BLASK.upal(e, spokojnie); else if (pogoda === 'upal') { c.globalAlpha = .14; c.fillStyle = '#ff9a4f'; c.fillRect(0, 0, szer, wys); c.globalAlpha = 1; }
   if (bl && pogoda === 'banki') BLASK.banki(e, spokojnie); else if (pogoda === 'banki') { c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; c.globalAlpha = .5; for (let i = 0; i < 12; i++) { const u = (t * .05 + i * .37) % 1, x = ((i * 173 - kam * .5) % (szer + 80) + szer + 80) % (szer + 80) - 40; c.beginPath(); c.arc(x, sy - u * sy, 8 + i % 4 * 6, 0, 6.29); c.stroke(); } c.globalAlpha = 1; }
   if (pogoda === 'zlota') { c.globalAlpha = .16; c.fillStyle = '#ffb52f'; c.fillRect(0, 0, szer, wys); c.globalAlpha = 1; }
   if (mgla > .02 && bl) { if (mgla < .4) BLASK.mgla(e, mgla * Math.min(1, (.4 - mgla) * 8)); if (mgla > .22) BLASK.opar(e, (mgla - .22) * 2.2); } else if (mgla > .02) for (let i = 0; i < 6; i++) { c.globalAlpha = mgla * .5; const x = ((i * 260 + t * 14 - kam * .3) % (szer + 700) + szer + 700) % (szer + 700) - 350; owal(c, x, sy - 60 + (i % 3) * 32, 340, 46, '#e3ecea'); } c.globalAlpha = 1;

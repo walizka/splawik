@@ -400,6 +400,30 @@ const BLASK = (() => {
     }
     c.restore();
   };
+  // Miraże w upale: wysepka z palmami narysowana raz, a potem kładziona paskami do góry nogami, każdy pasek faluje osobno; leży za wyspami
+  let wzorM = null;
+  const miraze = (e, malo) => {
+    const { c, szer, sy, t, n, kam } = e, S = szer + 900, m = 1 - n * .8;
+    if (!wzorM) {
+      wzorM = document.createElement('canvas'); wzorM.width = 320; wzorM.height = 130; const q = wzorM.getContext('2d'); q.lineCap = 'round';
+      q.fillStyle = '#b07f86'; q.beginPath(); q.moveTo(0, 130); q.bezierCurveTo(50, 100, 80, 78, 130, 84); q.bezierCurveTo(170, 60, 210, 88, 236, 96); q.bezierCurveTo(270, 102, 296, 118, 320, 130); q.fill();
+      q.fillStyle = '#ffe2b0'; q.beginPath(); q.moveTo(0, 130); q.quadraticCurveTo(160, 108, 320, 130); q.fill();
+      for (const [X, Y, h, k] of [[104, 86, 54, -10], [132, 84, 72, 12], [222, 94, 48, 9]]) { q.strokeStyle = '#8f6070'; q.lineWidth = 5; q.beginPath(); q.moveTo(X, Y); q.quadraticCurveTo(X, Y - h * .6, X + k, Y - h); q.stroke(); q.strokeStyle = '#7f8a6f'; q.lineWidth = 5; for (const [dx, dy] of [[-26, 8], [-20, -7], [0, -13], [20, -7], [26, 8]]) { q.beginPath(); q.moveTo(X + k, Y - h); q.quadraticCurveTo(X + k + dx * .6, Y - h + dy - 7, X + k + dx, Y - h + dy + 5); q.stroke(); } }
+    }
+    c.save();
+    for (let i = 0; i < 3; i++) {
+      const sk = .8 + los(i, 572) * .5, w = 320 * sk, h = 130 * sk, x = mod(los(i, 571) * S + t * 3 - kam * .12, S) - 450, y = sy - 178 - los(i, 573) * 40, a = m * (.42 + .2 * Math.sin(t * .35 + i * 2.1)), kr = malo ? 5 : 2; if (x < -w - 20 || x > szer + 20) continue;
+      for (let j = 0; j < 130; j += kr) { c.globalAlpha = a * (1 - j / 130 * .55); c.drawImage(wzorM, 0, 130 - j - kr, 320, kr, x + Math.sin(t * 2.6 + j * .17 + i) * (1.5 + j * .045), y + j * sk, w, kr * sk + .6); }
+    }
+    c.restore();
+  };
+  // Upał: gorący blask nad taflą, unoszące się smugi ciepła i migotanie na wodzie
+  const upal = (e, malo) => {
+    const { c, szer, sy, t, n, kam } = e, m = 1 - n * .75; c.save();
+    const g = c.createLinearGradient(0, sy - 260, 0, sy); g.addColorStop(0, '#ffb04f00'); g.addColorStop(1, '#ff9a4f'); c.globalAlpha = .3 * m; c.fillStyle = g; c.fillRect(0, sy - 260, szer, 260);
+    dodaj(c, () => { for (let i = 0; i < (malo ? 7 : 18); i++) { const s = szer + 300, u = (t * (.1 + los(i, 581) * .08) + los(i, 582)) % 1, x = mod(los(i, 583) * s - kam * .7, s) - 150 + Math.sin(t * 1.5 + u * 7 + i) * 12; swiec(c, x, sy - u * 150, 46, '#ffb86f', Math.sin(u * 3.14) * .3 * m, 14); } for (let i = 0; i < (malo ? 8 : 22); i++) { const s = szer + 60, x = mod(los(i, 584) * s - kam, s) - 30; swiec(c, x, sy + 5 + los(i, 585) * 26, 30, '#fff0b8', (.35 + .35 * Math.sin(t * 3 + i * 1.9)) * m, 5); } });
+    c.restore();
+  };
   // Świecący przypływ: jasna tafla, chmury planktonu w wodzie i iskry unoszące się nad nią
   const przyplyw = (e, wys, malo) => {
     const { c, szer, sy, t, n, kam } = e, m = .5 + n * .5; dodaj(c, () => {
@@ -433,6 +457,6 @@ const BLASK = (() => {
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
-    wiatr, zacmienie, przyplyw, banki, bankiPod, planktonPod, gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, fajerwerki, opar, deszcz, tecza, teczaWoda, piorun, toniePod, blaskPod, koniec, wyskok, karta,
+    wiatr, zacmienie, przyplyw, upal, miraze, banki, bankiPod, planktonPod, gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, fajerwerki, opar, deszcz, tecza, teczaWoda, piorun, toniePod, blaskPod, koniec, wyskok, karta,
   };
 })();

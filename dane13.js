@@ -502,3 +502,13 @@ const NR_DOMINO = WEDKI.length;
 wyj('Ostatnia Kostka', 32e9, [32], [6.996, 3.796, .2199, .7797, 99999], '#ffe0a0', [['domino', 12], ['ekspres', 7], ['zorza', 3], ['turbo', 119], ['m_kropkowana', 20]], 'gwiazdy', 'Stoi prosto. Na wszelki wypadek nie kichaj.');
 OZDOBY.domino22 = (c, r, k, t) => { for (let i = 0; i < 3; i++) { const f = Math.max(0, Math.sin(t * 1.6 - i * .5)); kostka22(c, -r * 1.1 + i * r * .95, r * .7, r * (1.3 + i * .35), f * f * .5, 2 + i, 6 - i, i === 2 ? '#ffe9b0' : ''); } };
 WYGLADY[NR_DOMINO] = ['zloto', 'domino22', 19, 4];
+
+// ---------- pogoda Upał: ryby i mutacja, które biorą tylko wtedy ----------
+POGODY.upal = { n: 'Upał', waga: 6, szcz: .35, tempo: 1.1, cena: 1.2 };
+WARUNKI.upal = 'w upale';
+[
+  ['w13', 1, 2, 'Wachlarzyk', 'plaszczka', 21, ['#ffb06f', '#fff0c8', '#e8604f'], 'pasy', 'upal', 'Wachluje się sam i nikomu nie pożycza.'],
+  ['w14', 4, 3, 'Lodożerca', 'kula', 24, ['#ffd0e0', '#fff8ea', '#8fd8ff'], 'kropki', 'upal', 'Zjada lody, zanim zdążą się rozpuścić.'],
+  ['w15', 8, 4, 'Fatamorgan', 'zolwryba', 28, ['#ffc86f', '#ffe9b0', '#c87fe0'], 'pas1', 'upal', 'Widać go z daleka. Z bliska już niekoniecznie.'],
+].forEach(q => nowaRyba(...q));
+MUTACJE.rozgrzana = { n: 'Rozgrzana', x: 10, waga: 24, c: ['#ff8f3f', '#ffe08f', '#ff5f4f'], w: 'upal' };
