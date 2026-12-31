@@ -713,9 +713,10 @@ function pilnujPlynnosci(ms) {
   if (ms > 250 || document.hidden || stala || obraz !== 'auto') { wolnych = szybkich = 0; return; }
   const min = Math.min(1, 1 / gestosc()); sredni += (ms - sredni) * .05; odPodn += ms / 1000;
   wolnych = sredni > 24 ? wolnych + 1 : 0; szybkich = sredni < 19 ? szybkich + ms / 1000 : 0;
-  if (wolnych > 90 && BLASK.zwolnij()) { wolnych = 0; sredni = 16; odPodn = 0; return; }
+  if (wolnych > 90 && BLASK.zwolnij()) { if (odPodn < 20) czekaj = Math.min(240, czekaj * 2); wolnych = szybkich = 0; sredni = 16; odPodn = 0; return; }
   if (wolnych > 90 && jakosc > min) { if (odPodn < 20) czekaj = Math.min(240, czekaj * 2); jakosc = Math.max(min, jakosc * .8); wolnych = 0; sredni = 16; rozmiar(); }
   else if (szybkich > czekaj && jakosc < 1) { jakosc = Math.min(1, jakosc / .8); szybkich = odPodn = 0; rozmiar(); }
+  else if (szybkich > czekaj && BLASK.przyspiesz()) szybkich = odPodn = 0; // po chwilowym przycięciu efekty wracają
 }
 function rozmiar() { W = innerWidth; H = innerHeight; D = gestosc() * jakosc; cv.width = Math.round(W * D); cv.height = Math.round(H * D); Z = Math.max(H / 700, .62); if (W / Z < 560) Z = Math.max(.6, W / 560); if (W <= 760 && H > W) Z = Math.max(.6, W / 460); else if (H <= 560) Z = Math.max(Z, .74); } // na telefonie bliżej wydry
 function rysuj() {
