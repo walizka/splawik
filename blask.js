@@ -217,6 +217,20 @@ const BLASK = (() => {
     const K = KLIMAT[zi][1]; dodaj(c, () => { for (let i = 0; i < 12; i++) swiec(c, los(i + zi, 337) * w, los(i + zi, 338) * h, 6 + los(i, 339) * 6, K[i % K.length], .6); });
   }
 
+  // ---------- tęcza ----------
+  // Miękki łuk z gradientu, słabszy drugi łuk z odwróconymi kolorami i odbicie w wodzie
+  const TECZA_K = ['#7f6fff', '#4fa8ff', '#4fe0a0', '#fff06f', '#ffa04f', '#ff5f7f'];
+  const lukR = ({ szer, sy }) => Math.min(Math.max(sy * .95, szer * .3), szer * .52), lukX = ({ szer }) => szer * (szer < 700 ? .5 : .62);
+  function tecza(e, sila) {
+    const { c, szer, sy, t } = e, x = lukX(e), y = sy + (szer < 700 ? 0 : 40), R = lukR(e); if (sila < .01) return;
+    const luk = (r, gr, moc, odwr) => { const g = c.createRadialGradient(x, y, r - gr, x, y, r); const K = odwr ? [...TECZA_K].reverse() : TECZA_K; g.addColorStop(0, K[0] + '00'); K.forEach((k, i) => g.addColorStop(.14 + i * .144, k)); g.addColorStop(1, K[5] + '00'); c.globalAlpha = moc; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.arc(x, y, r - gr, 0, 7, true); c.fill(); };
+    c.save(); c.beginPath(); c.rect(0, 0, szer, sy); c.clip(); luk(R, 78, sila * (.62 + .05 * Math.sin(t * .8)), false); luk(R * 1.24, 58, sila * .24, true); c.restore();
+  }
+  function teczaWoda(e, sila) {
+    const { c, szer, sy, t } = e, R = lukR(e); if (sila < .01) return;
+    c.save(); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const X = lukX(e) + s * (R - 12 - (5 - i) * 11); for (let j = 0; j < 6; j++) { c.globalAlpha = sila * .4 * (1 - j / 6); c.fillStyle = TECZA_K[i]; c.beginPath(); c.ellipse(X + Math.sin(t * 1.7 + j * 1.3) * (3 + j), sy + 8 + j * 11, 9, 2.4, 0, 0, 7); c.fill(); } } c.restore();
+  }
+
   // ---------- deszcz i burza ----------
   function deszcz(e, burza, malo) {
     const { c, szer, sy, t, kam, w2, fala } = e, N = (malo ? .3 : 1) * (poziom() > 1 ? 1 : .6), w = burza ? .42 : .2; c.save(); c.lineCap = 'round'; c.strokeStyle = '#d9f1ff';
@@ -350,6 +364,6 @@ const BLASK = (() => {
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
-    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, fajerwerki, opar, deszcz, piorun, toniePod, blaskPod, koniec, wyskok, karta,
+    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, fajerwerki, opar, deszcz, tecza, teczaWoda, piorun, toniePod, blaskPod, koniec, wyskok, karta,
   };
 })();
