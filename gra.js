@@ -461,11 +461,11 @@ const ileWyp = (w, q) => { const k = w.kroki[q.k]; return Math.min(k.cel, k.t ==
 // Kolejność na liście: gotowy krok, potem im bliżej końca kroku, tym wyżej, na dole zablokowane i ukończone
 const kolejWyp = w => { const q = stanWyp(w); if (!q) return -1; if (q.k >= w.kroki.length) return -2; const u = ileWyp(w, q) / w.kroki[q.k].cel; return u >= 1 ? 2 : u; };
 const otwarte = i => S.mapy.includes(i) || WYPRAWY.some(w => S.wyp[w.id] && w.kroki.some((k, j) => k.otw === i && S.wyp[w.id].k > j));
-const opisKroku = k => ({ noc: 'Złów ryby nocą', mokro: 'Złów ryby w deszczu lub burzy', czysto: 'Zrób czyste hole (ryba cały czas w polu)', szybko: 'Zatnij błyskawicznie i złów', olb: 'Złów olbrzymy', daj: 'Zapłać monety', styl: 'Złów ryby o stylu ' + (STYLE[k.s] || STYLE.spokojna).n })[k.t] || opisFab(k);
+const opisKroku = k => ({ noc: 'Złów ryby nocą', mokro: 'Złów ryby w deszczu lub burzy', czysto: 'Zrób czyste hole (ryba cały czas w polu)', szybko: 'Zatnij błyskawicznie i złów', olb: 'Złów olbrzymy', daj: 'Zapłać monety', styl: 'Złów ryby o stylu ' + (STYLE[k.s] || STYLE.spokojna).n, pog: 'Złów ryby ' + (WARUNKI[k.p] || '') })[k.t] || opisFab(k);
 function wyprawy(o) {
   const mokro = pogoda === 'deszcz' || pogoda === 'burza';
   for (const w of WYPRAWY) { const q = stanWyp(w); if (!q || q.k >= w.kroki.length) continue; const k = w.kroki[q.k], przed = ileWyp(w, q);
-    if ({ noc: noc() > .5, mokro, czysto: o.czysto, szybko: o.szybko, olb: o.olb, mut: !!o.mut, strefa: o.f.z === k.z, rzad: o.f.r >= k.r, styl: stylRyby(o.f) === k.s }[k.t]) q.ile++;
+    if ({ noc: noc() > .5, mokro, czysto: o.czysto, szybko: o.szybko, olb: o.olb, mut: !!o.mut, strefa: o.f.z === k.z, rzad: o.f.r >= k.r, styl: stylRyby(o.f) === k.s, pog: pogoda === k.p }[k.t]) q.ile++;
     if (k.t !== 'daj' && przed < k.cel && ileWyp(w, q) >= k.cel) toast('Krok wyprawy gotowy: ' + w.n, 'dobrze'); }
 }
 // Tropy: trzy zagadki dziennie (doba liczona czasem serwera). Poszlaki odkrywają się z kolejnymi połowami.

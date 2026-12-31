@@ -234,3 +234,52 @@ Object.assign(MUTACJE, {
   zacmieniowa: { n: 'Zaćmieniowa',  x: 12, waga: 24, c: ['#15121f', '#ffa04f', '#fff0d0'], w: 'zacmienie' },
   planktonowa: { n: 'Planktonowa', x: 8, waga: 26, c: ['#1f8fff', '#c8ffff', '#4fffd0'], w: 'przyplyw' },
 });
+
+// ---------- wędki 193–195 i wyprawy pogodowe (krok „pog”, p: klucz z POGODY) ----------
+const POKAZY15 = {
+  wichura: { n: 'Liściasta wichura', o: v => `co 5 s wir liści okręca rybę: 5 podmuchów po +${v}% postępu i hol 2× szybszy przez 2 s`, co: 5, T: 2.6, kiedy: [.5, .9, 1.3, 1.7, 2.1], ps: v => v, turbo: () => [2, 2], wstrzas: .12, tx: 'FIUUU!', k: '#e0a04f', nuty: [294, 349, 392, 466, 523] },
+  plankton: { n: 'Błękitna fala', o: v => `co 6 s świecąca fala zalewa rybę: 3 uderzenia po +${v}% postępu, a ryba zwalnia na 2 s`, co: 6, T: 2.8, kiedy: [.8, 1.3, 1.8], ps: v => v, lod: 2, wstrzas: .2, tx: 'CHLUP!', k: '#4fc8ff', nuty: [262, 392, 523] },
+  zacma: { n: 'Czarne słońce', o: v => `co 7 s czarne słońce wschodzi nad rybą i wybucha koroną: +${v}% postępu, ryba zastyga na 2 s`, co: 7, T: 3, kiedy: [1.7], ps: v => v, lod: 2, wstrzas: .5, tx: 'ZAĆMIENIE!', k: '#ffb870', nuty: [147, 220, 440, 659] },
+};
+for (const k in POKAZY15) { POKAZY[k] = POKAZY15[k]; PASYWY[k] = [POKAZY[k].n, POKAZY[k].o]; }
+Object.assign(RYSUJ_POKAZ, {
+  wichura(c, u, t, e) {
+    const q = u * 2.6, a = wjazd(u, .1, .86), K = ['#e0903f', '#c9b03f', '#7fae4f', '#d8643f'], s = Math.min(1, q * 2); c.lineCap = 'round';
+    for (let i = 0; i < 7; i++) { const y = 20 - i * 34, r = (26 + i * 15) * s; c.globalAlpha = a * .34; c.strokeStyle = '#f0fbff'; c.lineWidth = 7 - i * .6; c.beginPath(); c.ellipse(e.x + Math.sin(t * 3 + i * .5) * 9, y, r, r * .24, 0, t * 9 + i, t * 9 + i + 4.2); c.stroke(); }
+    for (let i = 0; i < 46; i++) { const h = losZ(e.s, i), A = t * (7 - h * 3) + i * 2.4, y = 26 - ((h * 240 + q * 130) % 240), r = (24 + (26 - y) * .46) * s, z = Math.sin(A); c.save(); c.globalAlpha = a * (.55 + z * .45); c.translate(e.x + Math.cos(A) * r + Math.sin(t * 3 - y * .015) * 9, y + z * r * .22); c.rotate(A * 1.7); c.scale(1, .4 + .6 * Math.abs(Math.sin(t * 5 + i))); c.fillStyle = K[i % 4]; c.beginPath(); c.moveTo(-10, 0); c.quadraticCurveTo(0, -8, 10, 0); c.quadraticCurveTo(0, 8, -10, 0); c.fill(); c.restore(); }
+    for (const h of POKAZY.wichura.kiedy) { const w = q - h; if (w < 0 || w > .35) continue; const v = 1 - w / .35; c.globalAlpha = a * v; c.strokeStyle = '#fff4d8'; c.lineWidth = 7 * v; c.beginPath(); c.ellipse(e.x, 0, 30 + w * 400, 10 + w * 120, 0, 0, 7); c.stroke(); }
+  },
+  plankton(c, u, t, e) {
+    const q = u * 2.8, a = wjazd(u, .08, .88), h = POKAZY.plankton.kiedy;
+    for (let i = 2; i >= 0; i--) { const w = q - h[i] + .8, p = Math.max(0, Math.min(1, w / .8)), g = w > .8 ? Math.max(0, 1 - (w - .8) / .7) : 1; if (w < 0 || !g) continue; const X = e.x - 330 * (1 - p * p), H = (92 + i * 26) * Math.sin(Math.min(1, p * 1.2) * 1.57) * (.35 + g * .65);
+      const F = c.createLinearGradient(0, -H, 0, 46); F.addColorStop(0, ['#3fb0ff', '#3f8ff0', '#4fd0f0'][i]); F.addColorStop(1, ['#1f8fe000', '#1f6fd000', '#2fb0d800'][i]); c.globalAlpha = a * g * .9; c.fillStyle = F; c.beginPath(); c.moveTo(X - 210, 46); c.quadraticCurveTo(X - 90, 30, X - 34, -H * .8); c.quadraticCurveTo(X + 10, -H * 1.5, X + 62, -H * .72); c.quadraticCurveTo(X + 14, -H * .8, X + 26, -H * .2); c.quadraticCurveTo(X + 40, 26, X + 96, 46); c.closePath(); c.fill(); c.strokeStyle = '#c8ffff'; c.lineWidth = 5; c.beginPath(); c.moveTo(X - 34, -H * .8); c.quadraticCurveTo(X + 10, -H * 1.5, X + 62, -H * .72); c.stroke();
+      for (let j = 0; j < 12; j++) { const L = losZ(e.s, j + i * 20), M = losZ(e.s, j + 60 + i * 20); c.globalAlpha = a * g * (.5 + .5 * Math.sin(t * 6 + j)); owal(c, X - 90 + L * 130, 30 - M * H * .9, 4, 4, j % 3 ? '#8fe8ff' : '#6fffd8'); }
+      if (w > .8) for (let j = 0; j < 14; j++) { const v = w - .8, A = -3.14 * losZ(e.s, j + 90 + i * 9), d = 40 + v * 260; c.globalAlpha = a * g; owal(c, e.x + Math.cos(A) * d, Math.sin(A) * d * .8 + v * v * 180, 6 * g, 6 * g, j % 2 ? '#e0ffff' : '#4fc8ff'); } }
+  },
+  zacma(c, u, t, e) {
+    const q = u * 3, a = wjazd(u, .08, .88), p = Math.min(1, q / 1.1), y = -40 - 120 * Math.sin(p * 1.57), w = q - 1.7, R = 46 * Math.min(1, q * 1.6), zas = Math.min(1, Math.max(0, (q - .7) / .8));
+    for (let i = 0; i < 5; i++) { c.globalAlpha = a * .11; owal(c, e.x, y, R * (1.3 + i * .32), R * (1.3 + i * .32), '#ff9f4f'); } c.globalAlpha = a; for (let i = 0; i < 18; i++) { const A = i * .349 + t * .25, d = R * (1.25 + .5 * Math.sin(t * 3 + i * 2) ** 2 + (w > 0 ? Math.max(0, 1 - w) * 3.4 : 0)); wielokat(c, [[e.x + Math.cos(A - .09) * R, y + Math.sin(A - .09) * R], [e.x + Math.cos(A) * d, y + Math.sin(A) * d], [e.x + Math.cos(A + .09) * R, y + Math.sin(A + .09) * R]], i % 2 ? '#ffd08f' : '#fff0d0'); }
+    owal(c, e.x, y, R, R, '#ffe08f'); c.save(); c.beginPath(); c.arc(e.x, y, R, 0, 7); c.clip(); owal(c, e.x + (1 - zas) * R * 2.2, y - (1 - zas) * R * .5, R * .97, R * .97, '#14101f'); c.restore();
+    if (w > -.3 && w < .5) { const v = 1 - Math.abs(w - .1) / .4; gwiazda(c, e.x + R * .7, y - R * .7, 34 * Math.max(0, v), '#ffffff', t, 4, .16); }
+    if (w > 0) { const v = Math.max(0, 1 - w / 1.2); for (let i = 0; i < 2; i++) { c.globalAlpha = a * v; c.strokeStyle = i ? '#ffb870' : '#fff4d8'; c.lineWidth = 11 * v; c.beginPath(); c.ellipse(e.x, y + (0 - y) * Math.min(1, w * 3), 40 + w * (330 - i * 110), 22 + w * (190 - i * 60), 0, 0, 7); c.stroke(); } for (let i = 0; i < 26; i++) { const A = losZ(e.s, i) * 6.28, d = w * (120 + losZ(e.s, i + 40) * 260); c.globalAlpha = a * v; owal(c, e.x + Math.cos(A) * d, y * (1 - Math.min(1, w * 2)) + Math.sin(A) * d * .7, 6 * v, 6 * v, i % 3 ? '#ffb870' : '#fff4d8'); } }
+  },
+});
+Object.assign(OZDOBY, {
+  wiatrak15(c, r, k, t) { const K = ['#e0903f', '#c9b03f', '#7fae4f', '#d8643f']; c.save(); c.translate(0, -r * .7); c.rotate(t * 2.6); for (let i = 0; i < 4; i++) { c.rotate(1.5708); wielokat(c, [[0, 0], [r * .5, -r * 1.35], [r * 1.05, -r * .6]], K[i]); wielokat(c, [[0, 0], [r * .5, -r * 1.35], [r * .34, -r * .5]], '#fff4e0'); } c.restore(); owal(c, 0, -r * .7, r * .24, r * .24, k); },
+  kropla15(c, r, k, t) { const m = c.globalAlpha, y = -r * .7; c.globalAlpha = m * .28; owal(c, 0, y, r * 1.9, r * 1.9, k); c.globalAlpha = m; c.fillStyle = '#1f7fd8'; c.beginPath(); c.moveTo(0, y - r * 1.6); c.quadraticCurveTo(r * 1.35, y, 0, y + r * .95); c.quadraticCurveTo(-r * 1.35, y, 0, y - r * 1.6); c.fill(); for (let i = 0; i < 5; i++) { const u = (t * .4 + i / 5) % 1; c.globalAlpha = m * Math.sin(u * 3.14); owal(c, Math.sin(i * 2.6 + t) * r * .42, y + r * .6 - u * r * 1.3, r * .13, r * .13, i % 2 ? '#c8ffff' : '#6fffd8'); } c.globalAlpha = m; },
+  zacma15(c, r, k, t) { const m = c.globalAlpha, y = -r * .75; c.globalAlpha = m * .3; owal(c, 0, y, r * 2, r * 2, '#ff9f4f'); c.globalAlpha = m; for (let i = 0; i < 12; i++) { const A = i * .5236 + t * .5, d = r * (1.45 + .3 * Math.sin(t * 2 + i * 2)); wielokat(c, [[Math.cos(A - .14) * r * .9, y + Math.sin(A - .14) * r * .9], [Math.cos(A) * d, y + Math.sin(A) * d], [Math.cos(A + .14) * r * .9, y + Math.sin(A + .14) * r * .9]], i % 2 ? k : '#fff0d0'); } owal(c, 0, y, r, r, '#fff0d0'); owal(c, 0, y, r * .9, r * .9, '#14101f'); owal(c, r * .62, y - r * .62, r * .2, r * .2, '#ffffff'); },
+});
+for (const k of ['planktonowa', 'zacmieniowa']) PASYWY['m_' + k] = ['Własna mutacja: ' + MUTACJE[k].n, v => `${v}% szans na mutację ${MUTACJE[k].n} ×${MUTACJE[k].x} w każdą pogodę`];
+const NR15 = WEDKI.length;
+wyj('Kołowrót Czterech Wiatrów', null, [], [5.6, 3.35, .186, .675, 99999], '#e0a04f', [['wichura', 5], ['turbo', 70]], '', 'Kręci się sam, a ty tylko udajesz, że pomagasz. Nagroda za wyprawę „Skąd dziś wieje”.');
+wyj('Latarnia Przypływu', null, [], [6.1, 3.45, .196, .71, 99999], '#4fc8ff', [['plankton', 11], ['turbo', 85], ['m_planktonowa', 12]], 'gwiazdy', 'Morze samo ją zapala. Nagroda za wyprawę „Kiedy woda świeci”.');
+wyj('Cień Południa', null, [], [6.8, 3.65, .209, .755, 99999], '#ffb870', [['zacma', 36], ['turbo', 110], ['m_zacmieniowa', 13]], 'ogien', 'Rzuca cień nawet na słońce. Nagroda za wyprawę „Kto zgasił słońce”.');
+[['bambus', 'wiatrak15', 18, 3], ['lod', 'kropla15', 18, 4], ['zar', 'zacma15', 19, 4]].forEach((w, i) => { WYGLADY[NR15 + i] = w; });
+WYPRAWY.push(
+  { id: 'wiatry', n: 'Skąd dziś wieje', kto: 'Czapla', po: 7, w: NR15, kroki: [
+    { tx: 'Porwało mi kapelusz. Ryby na pewno widziały, w którą stronę.', t: 'pog', p: 'wiatr', cel: 15 }, { tx: 'Wiatr goni ryby. Bądź szybszy od wiatru.', t: 'styl', s: 'sprinter', cel: 40 }, { tx: 'Jeszcze jeden wietrzny dzień i kapelusz się znajdzie.', t: 'pog', p: 'wiatr', cel: 30 }] },
+  { id: 'swiatlo', n: 'Kiedy woda świeci', kto: 'Żółw', po: 8, po2: 'wiatry', w: NR15 + 1, kroki: [
+    { tx: 'Widziałem to raz, sto lat temu. Woda świeciła jak lampa.', t: 'pog', p: 'przyplyw', cel: 12 }, { tx: 'Światło lubi spokojne ręce.', t: 'czysto', cel: 40 }, { tx: 'Złap trochę tego blasku na zapas.', t: 'pog', p: 'przyplyw', cel: 20 }] },
+  { id: 'slonce', n: 'Kto zgasił słońce', kto: 'Bóbr', po: 8, po2: 'swiatlo', w: NR15 + 2, kroki: [
+    { tx: 'Ja nic nie ruszałem. Słońce zgasło samo.', t: 'pog', p: 'zacmienie', cel: 8 }, { tx: 'Coś dużego musiało je połknąć. Szukaj największych.', t: 'olb', cel: 30 }, { tx: 'Następnym razem będziemy gotowi.', t: 'pog', p: 'zacmienie', cel: 12 }] },
+);

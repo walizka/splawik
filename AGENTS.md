@@ -57,6 +57,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Pogody są w `POGODY` (`dane.js`, `dane2.js`, `dane12.js`), a rysunki w `blask.js` (`wiatr`, `zacmienie`, `przyplyw`...). Nowa pogoda sama trafia do losowania na serwerze i do panelu; potrzebuje jeszcze wpisu w `EN`.
 - Zwierzaki na wyspach (`ZYCIE`, `zycieWyspy` w `gra.js`): rodzaj zależy od typu wyspy, trasa idzie ze wspólnego zegara. To tylko ozdoba.
 - Krok wyprawy `styl` (`s`: klucz ze `STYLE`) liczy ryby o danym zachowaniu; styl każdej ryby trafia do `gra.json` jako `st`.
+- Krok wyprawy `pog` (`p`: klucz z `POGODY`) liczy ryby złowione podczas danej pogody.
 - Łodzi z `lim: 1` nie ma w sprzedaży (decyzja właściciela): można je dostać tylko z panelu, z handlu albo z rynku. Pilnuje tego też `kontrola.php`.
 - `serwer/aktualizacja.php`: przycisk w panelu admina pobiera pliki z `main` na GitHubie (repo musi być publiczne). Nowy rodzaj pliku dopisz do `plikGry()`. Wszystko, co trafi na `main`, trafi do graczy po kliknięciu, więc `main` musi zawsze działać.
 - `./paczka.sh` dopisuje też w `index.html` skróty plików (`?v=...`), żeby po aktualizacji przeglądarka nie mieszała starych plików z nowymi.
@@ -80,5 +81,5 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Gdy pracujesz dla kogoś innego, zrób osobną gałąź i otwórz pull request do `main`. Zatwierdza go właściciel.
 
 ## Stan
-- Gotowe: 193 wędki (4 tylko dla admina, najdroższa za 10 mld), 209 ryb, 28 łowisk (19 tajnych), 68 mutacji, 28 władców, 13 bestii, 26 kompanów, 28 strojów, 25 łodzi, 16 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
+- Gotowe: 196 wędek (4 tylko dla admina, najdroższa za 10 mld), 209 ryb, 28 łowisk (19 tajnych), 68 mutacji, 28 władców, 13 bestii, 26 kompanów, 28 strojów, 25 łodzi, 16 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
 - Do sprawdzenia: prawdziwy telefon, dźwięk na słuch, tempo zarabiania przy zwykłej grze.
