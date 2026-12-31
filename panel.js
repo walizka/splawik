@@ -39,6 +39,7 @@ const P = {
   akwarium: [() => pole('p1', 'Ile miejsc w akwarium', 8, 1, 8), () => ({ n: lz('p1') }), () => lz('p1') + ' miejsc w akwarium'], fala: [() => pole('p1', 'Ile fal (bonusy bez resetu gry)', 1, 1, 100), () => ({ n: lz('p1') }), () => 'fale +' + lz('p1')],
   atlas: zListy('Ryba, która ma być odkryta', 'Cały Atlas', () => RYBY.map(r => [r.id, r.n])), muty: zListy('Mutacja, która ma być odkryta', 'Wszystkie mutacje', () => Object.entries(MUTACJE).map(([k, m]) => [k, m.n])),
   fabula: [() => wybor('p1', 'Ile ukończyć (z nagrodami)', [['1', 'Obecny rozdział'], ['*', 'Całą fabułę']]), () => $('p1').value === '*' ? { wsz: true } : { n: 1 }, () => $('p1').value === '*' ? 'cała fabuła' : 'rozdział fabuły'],
+  listy: zListy('List z butelki', 'Wszystkie listy', () => LISTY.map((q, i) => [i, (i + 1) + '. ' + q[0]])),
   skarb: [() => '<p>Gracz dostanie mapę do skrzyni na swoim najlepszym odkrytym łowisku. Zastąpi ona mapę, którą już ma.</p>', () => ({}), () => 'mapa skarbu'],
   zlecenia: [() => '<p>Obecne zlecenia gracza będą gotowe. Nagrody odbierze sam w Zadaniach.</p>', () => ({}), () => 'gotowe zlecenia'],
   komplet: [() => '<p>Cała fabuła, cały Atlas i Kolekcja, wszystkie wędki +10, mapy, wyprawy, kompani, stroje, łodzie, perki, relikty, puchary, sprzęt i przynęty. Tego nie da się cofnąć.</p>', () => ({}), () => 'WSZYSTKO'],

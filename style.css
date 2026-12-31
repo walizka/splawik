@@ -272,3 +272,10 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 #hPogoda{cursor:pointer;pointer-events:auto}
 .prognoza{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.prognoza div{background:#ffe0a8;border-radius:12px;padding:10px;display:grid;gap:2px;align-content:start}.prognoza i{width:26px;height:26px;border-radius:50%;border:3px solid #fff8e8;margin-bottom:3px}
 @media(max-width:760px){.prognoza{grid-template-columns:repeat(2,1fr)}}
+
+/* listy z butelek */
+.listy { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.list { background: #fffaf0; color: #3a2c1c; border-radius: 4px 14px 4px 14px; padding: 14px 16px; box-shadow: 0 3px 0 #d8c09a; transform: rotate(-.6deg); }
+.list:nth-child(even) { transform: rotate(.7deg); }
+.list p { margin: 6px 0 0; line-height: 1.45; }
+.list.brak { background: transparent; box-shadow: none; border: 2px dashed #c9a878; opacity: .7; transform: none; }

@@ -145,3 +145,19 @@ OZDOBY.klucz17 = (c, r, k, t) => { const y = Math.sin(t * 2) * r * .1; c.save();
 WYGLADY[NR17] = ['zloto', 'klucz17', 17, 3];
 WYPRAWY.push({ id: 'skarby', n: 'Kapitan bez mapy', kto: 'Kapitan', po: 6, w: NR17, kroki: [
   { tx: 'Miałem mapę. Zjadła ją ryba. Potem druga. Wyłów mi trzy skrzynie.', t: 'skarb', cel: 3 }, { tx: 'Świetnie! Teraz łopata, lina i drugie śniadanie.', t: 'daj', cel: 60000000 }, { tx: 'Zostało tylko dwanaście. Tak mi się zdaje, mapy nie mam.', t: 'skarb', cel: 12 }] });
+
+// ---------- listy w butelkach: jedna historia po kolei ----------
+const LISTY = [
+  ['Do znalazcy', 'Jeśli to czytasz, butelka dopłynęła. Ja jeszcze nie. Mam na imię Rdest i szukam wyspy, której nie ma na mapie.'],
+  ['Dzień trzeci', 'Skończyły się suchary. Mewa mówi, że to nie ona. Mewa ma okruszki na dziobie.'],
+  ['Dzień dziewiąty', 'Widziałem latarnię, która świeciła do środka. Zapukałem. Ktoś zgasił światło i udawał, że go nie ma.'],
+  ['Dzień dwudziesty', 'Złowiłem rybę, która miała w brzuchu mój poprzedni list. Odpisała na nim: „Nudne, dodaj smoka”.'],
+  ['Dzień dwudziesty pierwszy', 'Smok. Naprawdę był smok. Mały, przeziębiony, pożyczył szalik.'],
+  ['Dzień czterdziesty', 'Kompas pokazuje już tylko kolację. Płynę więc za kompasem.'],
+  ['Dzień pięćdziesiąty', 'Śniło mi się, że wyspa też mnie szuka. Rano na piasku pokładu były ślady. Nie wożę piasku.'],
+  ['Dzień siedemdziesiąty', 'Spotkałem Czaplę. Powiedziała, że wyspy nie znajduje się oczami, tylko cierpliwością. I że wiszę jej za herbatę.'],
+  ['Dzień setny', 'Przestałem szukać. Zarzuciłem wędkę i po prostu siedziałem. Woda zrobiła się cicha, jakby słuchała.'],
+  ['Dzień sto pierwszy', 'Jest! Wynurzyła się sama, z trawą, pomostem i jednym drzewem. Chyba była nieśmiała.'],
+  ['Dzień dwusetny', 'Zbudowałem chatkę i postawiłem lampę. Przypływają inni. Nazwali to miejsce od mojego imienia, choć prosiłem o coś krótszego.'],
+  ['Ostatni list', 'Jeśli stoisz teraz na Przystani Rdest, to już wiesz, jak się skończyło. Usiądź przy ognisku. Drugi kubek jest dla ciebie.'],
+];

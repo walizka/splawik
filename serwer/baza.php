@@ -9,7 +9,7 @@ require_once __DIR__ . '/rynek.php';
 
 const ONLINE_S = 8;            // po tylu sekundach ciszy gracz znika z mapy
 const ZAPIS_MAX = 1500000;     // największy zapis gry w bajtach
-const TYPY_PREZENTOW = ['kasa', 'xp', 'poziom', 'perki', 'wedka', 'ryba', 'nastepna', 'kompan', 'stroj', 'lodz', 'przyneta', 'mapa', 'runa', 'ulepszenie', 'perk', 'relikt', 'puchar', 'danie', 'nurkowanie', 'akwarium', 'wyprawa', 'fala', 'komplet', 'fabula', 'zlecenia', 'atlas', 'muty', 'skarb'];
+const TYPY_PREZENTOW = ['kasa', 'xp', 'poziom', 'perki', 'wedka', 'ryba', 'nastepna', 'kompan', 'stroj', 'lodz', 'przyneta', 'mapa', 'runa', 'ulepszenie', 'perk', 'relikt', 'puchar', 'danie', 'nurkowanie', 'akwarium', 'wyprawa', 'fala', 'komplet', 'fabula', 'zlecenia', 'atlas', 'muty', 'skarb', 'listy'];
 const TYTULY = ['ceo', 'admin', 'dev', 'mod', 'media', 'minimedia', 'tester', 'vip']; // nazwy i kolory są w dane10.js
 const TYPY_EVENTOW = ['wydarzenie', 'mutacja', 'mnoznik', 'pogoda', 'lowy', 'wladca'];
 
