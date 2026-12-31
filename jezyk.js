@@ -1988,6 +1988,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Pływająca Komoda": "Floating Dresser",
+"Trzy szuflady ładowni. W środkowej ktoś mieszka.": "Three drawers of cargo space. Someone lives in the middle one.",
 "Myszka Naparstka": "Thimble the Mouse",
 "Pilnuje zgubionych guzików i pamięta, od czego który był.": "Guards lost buttons and remembers what each one came from.",
 "Pogłaszcz kraba": "Pet the crab",

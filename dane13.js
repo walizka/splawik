@@ -275,3 +275,12 @@ KOMPANI.naparstka = { n: 'Myszka Naparstka', cena: 9000000000, p: ['podwoj', 28]
   c.save(); c.translate(13, h + 3); c.rotate(.5 + Math.sin(t * 2.2) * .12); prost(c, -.9, -25, 1.8, 29, .9, '#dfe6f0'); owal(c, 0, 4, 2.2, 3.4, '#d8a040'); c.restore(); owal(c, 12, h + 3, 3.4, 3, a);
   owal(c, 9, h - 13, 2.6, t % 3.7 < .12 ? .4 : 2.9, '#1a1412'); owal(c, 9.9, h - 14, .9, .9, '#fff'); c.restore();
 }; }
+
+// ---------- łódź ze Strychu Świata ----------
+LODZIE.push({ n: 'Pływająca Komoda', cena: 14000000000, v: 2125, k: '#a8744c', k2: '#ffd890', typ: 0, oz5: 'komoda', fx: '#ffd890', d: 'Trzy szuflady ładowni. W środkowej ktoś mieszka.' });
+{ const stara = rysujLodz, O = {
+  komoda(c, w, t) {
+    for (let i = 0; i < 3; i++) { const x = -w * .74 + i * w * .5, o = 2 + 3 * Math.max(0, Math.sin(t * 1.5 + i * 2.1)); prost(c, x - 1, -13, w * .44 + 2, 17, 2, '#4a2f34'); if (i === 1) { c.save(); c.translate(x + w * .3, -12); c.rotate(.2 + Math.sin(t * 2.2) * .12); prost(c, -3.5, -9, 7, 12, 3, '#d86a6a'); prost(c, -3.5, -6, 7, 2.4, 0, '#fff0d8'); c.restore(); } prost(c, x, -12 + o, w * .44, 15, 2, '#c08a5a'); prost(c, x + 3, -9 + o, w * .44 - 6, 9, 1.5, '#a8744c'); owal(c, x + w * .22, -4.5 + o, 2.4, 2.4, '#ffd24f'); }
+    const X = -w * .84, m = c.globalAlpha; prost(c, X - 1.5, -46, 3, 34, 1, '#6a4634'); c.globalAlpha = m * (.2 + .05 * Math.sin(t * 3)); owal(c, X, -48, 30, 27, '#ffe08f'); c.globalAlpha = m; wielokat(c, [[X - 7, -62], [X + 7, -62], [X + 14, -43], [X - 14, -43]], '#ffd890'); prost(c, X - 14, -45, 28, 2.6, 1, '#d86a6a');
+  } };
+  rysujLodz = (c, nr, x, y, kier, t, przod) => { stara(c, nr, x, y, kier, t, przod); const l = LODZIE[nr]; if (przod && l.oz5) { c.save(); c.translate(x, y); c.scale(kier, 1); O[l.oz5](c, 64, t); c.restore(); } }; }
