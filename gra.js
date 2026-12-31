@@ -915,7 +915,18 @@ const gest = () => gestW ? gestW.id : bezRuchu > 60 ? 'spi' : bezRuchu > 25 && b
 function zrobGest(id) { if (R.st !== 'spokoj') return; gestW = gestW && gestW.id === id ? null : { id, do: t + GESTY[id].T }; bezRuchu = 0; }
 function ruchGestow(dt) { const rusza = klaw.l || klaw.p || (R.st !== 'spokoj' && R.st !== 'pokaz'); bezRuchu = rusza || panel ? 0 : bezRuchu + dt; if (gestW && (t > gestW.do || rusza)) gestW = null; }
 function wydra() { WYGLAD.gest = gest(); rysujSiebie(); WYGLAD.gest = ''; }
-function rysujSiebie() { const p = pozGracza(); if (S.kompan && !gosc) { const l = S.tryb === 'lodz', x = l ? S.x - S.kier * 30 : ogr(komX, ...zakres(S.wyspa)); rysujKompana(c, S.kompan, x, l ? p.y : grunt(x), S.kier, t, !l && Math.abs(vx) > 5); } rysujWydre(c, p.x, p.y, S.kier, t, S.tryb === 'lad' && Math.abs(vx) > 5, katWedki()); }
+// Kompan reaguje na to, co się dzieje: cieszy się, boi bestii, wypatruje ryby w holu i śpi razem z wydrą
+const nastrojKompana = (st, g, boss) => st === 'hol' ? boss ? 'strach' : 'czuwa' : st === 'pokaz' || g === 'radosc' || g === 'taniec' ? 'radosc' : g === 'spi' ? 'spi' : '';
+function kompanZyje(id, x, y, kier, idzie, m) {
+  if (idzie || !m) { rysujKompana(c, id, x, y, kier, t, idzie); return; } const h = Math.abs(Math.sin(t * 8 + 1)); c.save(); c.translate(x, y);
+  if (m === 'radosc') { c.translate(0, -h * 17); c.rotate(Math.sin(t * 8) * .16); c.scale(1 - h * .05, 1 + h * .08); } else if (m === 'strach') { c.translate(Math.sin(t * 47) * 1.4, 0); c.scale(1.08, .84); } else if (m === 'spi') c.scale(1.12, .8 + Math.sin(t * 1.5 + 1) * .025); else c.rotate(kier * (.09 + Math.sin(t * 5) * .035));
+  rysujKompana(c, id, 0, 0, kier, m === 'spi' ? 3.7 : t, false); c.restore(); c.save(); c.translate(x, y);
+  if (m === 'radosc') for (let i = 0; i < 3; i++) { const u = (t * .8 + i / 3) % 1, X = Math.sin(i * 2.6 + t) * 15, Y = -34 - u * 28, r = 4.5 * Math.sin(u * 3.14); owal(c, X - r * .45, Y, r * .62, r * .62, '#ff7f9f'); owal(c, X + r * .45, Y, r * .62, r * .62, '#ff7f9f'); wielokat(c, [[X - r * 1.02, Y + r * .22], [X + r * 1.02, Y + r * .22], [X, Y + r * 1.35]], '#ff7f9f'); }
+  else if (m === 'strach') { for (let i = 0; i < 2; i++) { const u = (t * 1.6 + i / 2) % 1; c.globalAlpha = 1 - u; owal(c, (i ? 1 : -1) * (13 + u * 9), -27 + u * 9, 2, 3.2, '#9fe4ff'); } }
+  else if (m === 'spi') { c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.lineJoin = 'round'; for (let i = 0; i < 2; i++) { const u = (t * .3 + i / 2) % 1, r = 3 + u * 4, X = 9 + u * 11, Y = -28 - u * 20; c.globalAlpha = Math.sin(u * 3.14); c.beginPath(); c.moveTo(X, Y); c.lineTo(X + r, Y); c.lineTo(X, Y + r); c.lineTo(X + r, Y + r); c.stroke(); } }
+  c.restore();
+}
+function rysujSiebie() { const p = pozGracza(); if (S.kompan && !gosc) { const l = S.tryb === 'lodz', x = l ? S.x - S.kier * 30 : ogr(komX, ...zakres(S.wyspa)); kompanZyje(S.kompan, x, l ? p.y : grunt(x), S.kier, !l && Math.abs(vx) > 5, nastrojKompana(R.st, gest(), R.boss)); } rysujWydre(c, p.x, p.y, S.kier, t, S.tryb === 'lad' && Math.abs(vx) > 5, katWedki()); }
 // Inni gracze: łódź, kompan, wydra w swoim stroju, żyłka, nick i dymek czatu
 function rysujInnych(L, P) {
   const teraz = performance.now(), l = [...SIEC.inni.values()].filter(q => q.px > L - 160 && q.px < P + 160).sort((a, b) => Math.abs(b.px - S.x) - Math.abs(a.px - S.x)).slice(-30);
@@ -923,7 +934,7 @@ function rysujInnych(L, P) {
     if (q.pas && (q.pas === SIEC.ja || SIEC.inni.has(q.pas))) continue; // siedzi w łodzi kapitana
     const lodz = q.tryb === 'lodz', wys = WYSPY[q.wyspa] || WYSPY[0], x = q.px, y = lodz ? fala(x) - 9 : grunt(x, wys), idzie = q.idzie, nurek = q.st === 'nurek';
     c.globalAlpha = 1; if (lodz) rysujLodz(c, q.lodz, x, y + 9, q.kier, t, false);
-    if (q.kompan) rysujKompana(c, q.kompan, x - q.kier * (lodz ? 30 : 46), y, q.kier, t, !lodz && idzie);
+    if (q.kompan) kompanZyje(q.kompan, x - q.kier * (lodz ? 30 : 46), y, q.kier, !lodz && idzie, idzie ? '' : nastrojKompana(q.st, q.gest, false));
     if (!nurek) osoba(q, x, y, !lodz && idzie); if (lodz) rysujPasazerow(q.id, y);
     if (lodz) { rysujLodz(c, q.lodz, x, y + 9, q.kier, t, true); if (idzie) kilwater(x, q.kier, .7); latarenka(x, y + 9, q.kier); }
     podpis(q, x, y, teraz);

@@ -51,6 +51,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Gesty wydry (`GESTY` w `rysunki.js`, `zrobGest` w `gra.js`): klawisze 1-4 albo okno Gracze online. Inni widzą je przez pole `gest` w `stan`. Bez ruchu wydra sama ziewa, a po minucie zasypia.
 - Wspólny połów (`serwer/swiat.php`, tabela `polow`, `oknoPolowu` w `gra.js`): jeden cel dnia dla wszystkich. Serwer liczy ryby z przyjętych zapisów (`$k['sw']`) i wysyła nagrodę jako prezent, raz na dzień i gracza.
 - Nurkowanie (`zanurz`, `nurkuj`, `rysujNur` w `gra.js`): łup z jednego nurkowania musi się zmieścić w limicie 35 × baza łowiska z `kontrola.php`. Magnes i tarcza nie dają monet, więc go nie zmieniają.
+- Kompani w świecie: rysuj ich przez `kompanZyje` w `gra.js`, bo dodaje reakcje (radość, strach, sen, wypatrywanie) wspólne dla wszystkich.
 - Łodzi z `lim: 1` nie ma w sprzedaży (decyzja właściciela): można je dostać tylko z panelu, z handlu albo z rynku. Pilnuje tego też `kontrola.php`.
 - `serwer/aktualizacja.php`: przycisk w panelu admina pobiera pliki z `main` na GitHubie (repo musi być publiczne). Nowy rodzaj pliku dopisz do `plikGry()`. Wszystko, co trafi na `main`, trafi do graczy po kliknięciu, więc `main` musi zawsze działać.
 - `./paczka.sh` dopisuje też w `index.html` skróty plików (`?v=...`), żeby po aktualizacji przeglądarka nie mieszała starych plików z nowymi.
