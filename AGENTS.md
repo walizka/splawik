@@ -24,7 +24,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - `pokazy.js`: `POKAZY` (działanie) i `RYSUJ_POKAZ` (rysunek) pasywów z efektami. Silnik jest w `gra.js`: `odpal`, `trafienie`, `pokazy`, `rysujPokazy`.
 - `wyglad.js`: `WYGLADY[numer wędki] = [trzon, ozdoba, rozmiar, poziom]`. Każda nowa wędka potrzebuje wpisu.
 - `jezyk.js`: angielski. Gra pisze po polsku, a `tl()` podmienia napis tuż przed pokazaniem (strona i canvas). Każdy nowy tekst dopisz w `EN`; `{}` to miejsce na liczbę albo nazwę. Nicków i czatu nie tłumaczymy, panel admina jest tylko po polsku.
-- `blask.js`: światło i klimat (niebo, chmury, odbicia, poświata, pokaz przy złowieniu), tylko obraz. Każda mapa ma krajobraz w `DAL`/`KRAJ` i drobinki w `KLIMAT`, w kolejności łowisk: nowa mapa potrzebuje obu wpisów. Cały ekran (`cv`) wolno kopiować najwyżej dwa razy na klatkę, bo to najdroższa rzecz w rysowaniu.
+- `blask.js`: światło i klimat (kolory wydarzeń w `NASTROJ`: nowe wydarzenie potrzebuje tam wpisu; niebo, chmury, odbicia, poświata, pokaz przy złowieniu), tylko obraz. Każda mapa ma krajobraz w `DAL`/`KRAJ` i drobinki w `KLIMAT`, w kolejności łowisk: nowa mapa potrzebuje obu wpisów. Cały ekran (`cv`) wolno kopiować najwyżej dwa razy na klatkę, bo to najdroższa rzecz w rysowaniu.
 - `rysunki.js`: postacie, ryby, budynki, łodzie. Późniejsze pliki rozszerzają te funkcje przez podmianę.
 - `gra.js`: zapis, dźwięk, łowienie, świat, obraz, panele i akcje.
 

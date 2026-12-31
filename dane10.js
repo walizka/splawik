@@ -159,7 +159,7 @@ const TYTULY = { ceo: ['CEO', '#ffcf3f'], admin: ['ADMIN', '#ff5f5f'], dev: ['DE
 const NIEBO10 = {
   // spada: (co rysować, ile sztuk, prędkość), tlo: kolor całego nieba
   pada: (rys, ile, v, tlo) => (c, w, h, t, f) => { if (tlo) { c.globalAlpha = f * .45; c.fillStyle = tlo; c.fillRect(0, 0, w, h + 6); } for (let i = 0; i < ile; i++) { const q = (t * v * (.7 + i % 4 * .2) + i * .173) % 1; c.globalAlpha = f * Math.min(1, (1 - q) * 5); c.save(); c.translate((i * 167 + Math.sin(t + i) * 26) % w, q * h * 1.05 - 14); rys(c, i, t); c.restore(); } },
-  promienie: (k, x0 = .5) => (c, w, h, t, f) => { for (let i = 0; i < 14; i++) { const a = i * .4488 + t * .16, l = w; c.globalAlpha = f * .22; wielokat(c, [[w * x0, h * .35], [w * x0 + Math.cos(a) * l, h * .35 + Math.sin(a) * l], [w * x0 + Math.cos(a + .2) * l, h * .35 + Math.sin(a + .2) * l]], k[i % k.length]); } },
+  promienie: (k, x0 = .5) => (c, w, h, t, f) => { if (BLASK.poziom) { BLASK.dodaj(c, () => { for (let i = 0; i < 14; i++) { c.save(); c.translate(w * x0, h * .35); c.rotate(i * .4488 + t * .16); c.globalAlpha = f * .5; BLASK.smuga(c, 0, w * .6, 0, 190, k[i % k.length]); c.restore(); } }); return; } for (let i = 0; i < 14; i++) { const a = i * .4488 + t * .16, l = w; c.globalAlpha = f * .22; wielokat(c, [[w * x0, h * .35], [w * x0 + Math.cos(a) * l, h * .35 + Math.sin(a) * l], [w * x0 + Math.cos(a + .2) * l, h * .35 + Math.sin(a + .2) * l]], k[i % k.length]); } },
 };
 const gw10 = (...k) => (c, i, t) => gwiazda(c, 0, 0, 9 + i % 3 * 4, k[i % k.length], t * 2 + i), oz10 = (o, r, ...k) => (c, i, t) => OZDOBY[o](c, r + i % 3 * 3, k[i % k.length], t + i);
 const ADMIN_EVENTY = [

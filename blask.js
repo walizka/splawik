@@ -167,6 +167,29 @@ const BLASK = (() => {
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .11 + n * .22; c.drawImage(maly, 0, 0, szer, wys); c.restore();
   }
 
+  // ---------- światło wydarzeń: [kolor wody, kolor drobinek, ruch drobinek: 1 w górę, -1 w dół, 0 dryf] ----------
+  const NASTROJ = {
+    goraczka: ['#ffb52f', '#ffe08a', 1], zorza: ['#4fe0b3', '#c89bf5', 0], karnawal: ['#ff8fd0', '#ffc83d', 1], ksiezyc: ['#d8203a', '#ff7a5f', 1], monety: ['#ffc83d', '#fff0a0', -1], turbo: ['#4fc8ff', '#ffffff', 0], balony: ['#ff9f7f', '#8fe8ff', 1],
+    olbrzymy: ['#2f7fb8', '#8fd8ff', 1], spadajace: ['#6f7fff', '#ffffff', -1], cisza: ['#a8a0ff', '#e0d8ff', 0], banki: ['#6fe8e0', '#ffb8f0', 1], zacmienie: ['#5f3fa8', '#ffcf6f', 0], prezenty: ['#ff8fb8', '#8fd8ff', -1],
+    a_koniczyna: ['#4fd86f', '#b8ff9f', 1], a_jackpot: ['#ffb03f', '#ffe88a', 1], a_zloty: ['#ffc02f', '#fff0a0', 1], a_alchemia: ['#6fff5f', '#d88fff', 1], a_pospiech: ['#ff8f5f', '#ffffff', 0], a_szkola: ['#7fb8ff', '#fff0b8', 0], a_giganci: ['#3f7fb0', '#a8e0ff', 1],
+    a_turbo: ['#ff5f4f', '#ffd86f', 0], a_relaks: ['#ffb8a0', '#fff0c8', 0], a_kosmos: ['#7f4fff', '#8fe8ff', 0], a_dyskoteka: ['#ff4fc8', '#4fe8ff', 1], a_urodziny: ['#ff9fd0', '#ffe07a', 1], a_lawa: ['#ff4f1f', '#ffb04f', 1], a_mroz: ['#a8e8ff', '#ffffff', -1],
+    a_koncert: ['#d88fff', '#8fd8ff', 0], a_piraci: ['#5fbf9f', '#d8ffe8', 0], a_milosc: ['#ff6f9f', '#ffc8d8', 1], a_burza: ['#5f8fff', '#ffe04f', -1], a_perly: ['#ffd0e8', '#ffffff', 1], a_final: ['#ff8f4f', '#ffffff', 1],
+  };
+  // Zabarwia wodę i dno, kładzie pas światła na tafli i puszcza drobinki; lista: [numer wydarzenia, siła 0–1]
+  function nastroj(e, lista) {
+    const { c, szer, wys, sy, t, kam } = e, l = lista.filter(q => NASTROJ[q[0]] && q[1] > .02).slice(-3); if (!l.length) return;
+    const kolor = (id, nr) => id === 'a_dyskoteka' || id === 'a_final' ? TECZA[Math.floor(t * 1.5 + nr) % 7] : NASTROJ[id][0], sila = Math.max(...l.map(q => q[1])), k0 = l.map((q, i) => kolor(q[0], i)).reduce((a, k, i) => mieszaj(a, k, 1 / (i + 1))), H = wys - sy;
+    dodaj(c, () => {
+      // jedna warstwa koloru na wszystkie wydarzenia, bo zamalowanie całej wody jest tu najdroższe
+      const g = c.createLinearGradient(0, sy, 0, wys); g.addColorStop(0, k0 + '70'); g.addColorStop(.3, k0 + '34'); g.addColorStop(.75, k0 + '1c'); g.addColorStop(1, k0 + '48'); c.globalAlpha = sila * (spok ? .8 : .7 + .1 * Math.sin(t * 1.3)); c.fillStyle = g; c.fillRect(0, sy, szer, H); c.globalAlpha = 1;
+      const ile = Math.ceil((spok ? 8 : poziom() > 1 ? 34 : 12) / l.length);
+      l.forEach(([id, f], nr) => {
+        const [, d, ruch] = NASTROJ[id], k = kolor(id, nr), szybko = id.includes('turbo') || id === 'a_pospiech' ? 3 : 1; if (poziom() > 1) swiec(c, szer * (.5 + (nr - (l.length - 1) / 2) * .4 + .1 * Math.sin(t * .15 + nr * 2)), sy + 26, szer * .62 / Math.sqrt(l.length), k, f * .34, 46);
+        for (let i = 0; i < ile; i++) { const m = .5 + los(i, 351) * .8, v = (.018 + los(i, 352) * .03) * szybko, u = mod(los(i, 353 + nr) + (ruch ? -ruch * t * v : Math.sin(t * .3 + i) * .03), 1), x = mod(los(i, 356 + nr) * (szer + 80) - kam * m + Math.sin(t * .7 + i * 2) * 16 + (ruch ? 0 : t * v * 420), szer + 80) - 40, r = 5 + los(i, 355) * 11; swiec(c, x, sy + 8 + u * (H - 8), r, i % 3 ? d : k, f * Math.sin(u * 3.14) * (.55 + .45 * Math.sin(t * 2.4 + i * 1.7))); }
+      });
+    }); c.globalAlpha = 1;
+  }
+
   // ---------- pocztówka łowiska na mapie ----------
   function pocztowka(c, zi, w, h, t) {
     const s = STREFY[zi], g0 = s.godz ?? 13, n = g0 < 5 || g0 > 21 ? 1 : 0, zm = !n && (g0 < 7.5 || g0 > 18), sy = h * .62, a = mieszaj(n ? '#101a48' : zm ? '#6f5fa8' : '#5fb4e8', s.nieb || (n ? '#101a48' : '#5fb4e8'), .3), b = mieszaj(n ? '#33407f' : zm ? '#ffa888' : '#d8f0e8', s.nieb || '#d8f0e8', .3);
@@ -273,6 +296,6 @@ const BLASK = (() => {
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
-    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, slonca, deszcz, piorun, toniePod, blaskPod, koniec, wyskok, karta,
+    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, deszcz, piorun, toniePod, blaskPod, koniec, wyskok, karta,
   };
 })();
