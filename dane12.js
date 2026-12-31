@@ -312,3 +312,16 @@ OSIAGNIECIA.push(
   ['tropy', 'Rozwiązane tropy', [1, 5, 15, 30, 60], s => s.trop.n],
   ['pogodowe', 'Ryby z nowych pogód', [1, 3, 6, 9], s => RYBY.filter(r => ['wiatr', 'zacmienie', 'przyplyw'].includes(r.w) && s.atlas[r.id]).length],
 );
+
+// Dania z dwoma bonusami naraz
+Object.assign(DANIA, {
+  podmuch:  { n: 'Naleśnik na Wietrze',  skl: [[4, 0], [1, 1]], czas: 300, e: { tempo: .5, hol: .2 },  b: 'brania o 50% i hol o 20% szybsze', d: 'Podrzucony wczoraj. Wciąż leci.',            k: ['#f0c878', '#fff0c8', '#d8643f'] },
+  galareta: { n: 'Świecąca Galareta',    skl: [[2, 1], [1, 2]], czas: 300, e: { mut: .8, szcz: .4 },   b: 'mutacje 1,8 raza częściej i +0,4 szczęścia',      d: 'Nie trzeba lampki, żeby trafić łyżką.',      k: ['#2f9fe8', '#8ff0ff', '#5fffd8'] },
+  polmisek: { n: 'Półmisek Zaćmienia',   skl: [[2, 2], [1, 3]], czas: 360, e: { cena: .25, spok: .1 }, b: 'ryby warte 25% więcej i spokojniejsze',           d: 'Połowa talerza znika, zanim ktoś spróbuje.', k: ['#1f1a30', '#ffb05f', '#fff0d0'] },
+});
+{ const stare = rysujDanie, D = {
+  podmuch(c, a, b, d, t) { const h = Math.sin(t * 2) * 5; c.lineCap = 'round'; c.strokeStyle = '#d8f4f0'; c.lineWidth = 3; for (let i = 0; i < 3; i++) { const u = (t * .5 + i / 3) % 1; c.globalAlpha = Math.sin(u * 3.14) * .8; c.beginPath(); c.moveTo(-44 + i * 30, 12 - u * 16); c.quadraticCurveTo(-32 + i * 30, 4 - u * 16, -20 + i * 30, 12 - u * 16); c.stroke(); } c.globalAlpha = 1; c.save(); c.translate(0, -26 + h); c.rotate(Math.sin(t * 1.6) * .22); owal(c, 0, 4, 42, 13, '#b87a34'); owal(c, 0, 0, 42, 13, a); owal(c, -4, -2, 30, 8, b); for (const [x, y] of [[-14, -3], [4, 0], [16, -4]]) owal(c, x, y, 4.5, 2.6, d); c.restore(); },
+  galareta(c, a, b, d, t) { const q = Math.sin(t * 5) * 3; c.save(); c.globalAlpha = .28; owal(c, 0, -6, 50, 40, d); c.globalAlpha = .92; c.fillStyle = a; c.beginPath(); c.moveTo(-36, 22); c.quadraticCurveTo(-34 + q, -36, q, -38); c.quadraticCurveTo(34 + q, -36, 36, 22); c.closePath(); c.fill(); c.globalAlpha = .6; owal(c, -13 + q * .7, -16, 6, 14, b, .3); for (let i = 0; i < 6; i++) { c.globalAlpha = .55 + .45 * Math.sin(t * 3 + i * 2); owal(c, -20 + i * 8 + q * .4, 10 - (i * 17) % 32, 3, 3, i % 2 ? d : '#ffffff'); } c.restore(); },
+  polmisek(c, a, b, d, t) { owal(c, 0, 10, 48, 15, d); owal(c, 0, 8, 41, 12, b); c.save(); c.beginPath(); c.ellipse(0, 8, 41, 12, 0, 0, 7); c.clip(); owal(c, 22 + Math.sin(t * .8) * 10, 8, 40, 14, a); c.restore(); for (let i = 0; i < 9; i++) { const A = 3.14 + i * .3927, r = 27 + Math.sin(t * 3 + i * 2) * 3; wielokat(c, [[Math.cos(A - .13) * 16, -10 + Math.sin(A - .13) * 16], [Math.cos(A) * r, -10 + Math.sin(A) * r], [Math.cos(A + .13) * 16, -10 + Math.sin(A + .13) * 16]], i % 2 ? b : d); } owal(c, 0, -10, 17, 17, d); owal(c, 0, -10, 15, 15, a); owal(c, 10, -21, 3, 3, '#ffffff'); },
+  };
+  rysujDanie = (c, id, t) => { if (!D[id]) return stare(c, id, t); owal(c, 0, 34, 64, 9, '#00000030'); owal(c, 0, 26, 62, 14, '#cfdde2'); owal(c, 0, 23, 62, 14, '#ffffff'); D[id](c, ...DANIA[id].k, t); }; }
