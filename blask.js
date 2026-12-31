@@ -295,11 +295,39 @@ const BLASK = (() => {
     }); c.globalAlpha = 1;
   }
 
+  // Śnieżyca: trzy warstwy płatków, z przodu duże i rozmyte
+  const sniezyca = (e, m, malo) => {
+    const { c, szer, sy, t, kam } = e; c.save();
+    for (const [ile, r, v, wiatr, p, al, ks] of [[110, 2.6, 34, 22, .2, .8, 1], [70, 4.4, 58, 40, .5, .95, 2], [16, 12, 96, 74, .9, .35, 3]]) for (let i = 0; i < (malo ? ile / 3 : ile); i++) {
+      const y = mod(los(i, ks * 7) * 900 + t * v * (.8 + los(i, ks) * .4), sy + 40) - 20, x = mod(los(i, ks * 11) * 2400 + t * wiatr + Math.sin(t * .9 + i) * 16 - kam * p, szer + 60) - 30; swiec(c, x, y, r * (1.5 + los(i, ks * 3)), '#ffffff', al * m * Math.min(1, (sy + 20 - y) / 30));
+    }
+    c.restore();
+  };
+  // Czapa śniegu: wierzch między dwoma punktami, z falowanym spodem i soplami
+  const czapa = (c, x0, x1, y, h, m) => {
+    if (m < .03) return; const d = x1 - x0, H = h * m; c.fillStyle = '#f6fbff'; c.beginPath(); c.moveTo(x0 - 3, y + 2); c.quadraticCurveTo(x0 + d * .1, y - H, x0 + d * .3, y - H * .9); c.quadraticCurveTo(x0 + d * .55, y - H * 1.25, x0 + d * .75, y - H * .85); c.quadraticCurveTo(x1 - 2, y - H * .8, x1 + 3, y + 2);
+    const n = Math.max(2, Math.round(d / 15)); for (let i = n; i > 0; i--) { const a = x0 - 3 + (d + 6) * i / n, q = x0 - 3 + (d + 6) * (i - 1) / n; c.quadraticCurveTo((a + q) / 2, y + 2 + (3 + (i * 7 % 5)) * m, q, y + 2); } c.fill(); c.fillStyle = '#c4dcf0'; c.fillRect(x0, y, d, 1.6);
+  };
+  // Gęsta mgła: szeroka zasłona i trzy pasma pełznące z różną prędkością
+  const opar = (e, m) => {
+    const { c, szer, sy, t, n, kam } = e, k = n > .5 ? '#8fa0b8' : '#e6eeee', g = c.createLinearGradient(0, sy * .2, 0, sy + 30); c.save();
+    g.addColorStop(0, k + '00'); g.addColorStop(.72, k + '8c'); g.addColorStop(1, k + '00'); c.globalAlpha = Math.min(1, m * 1.5); c.fillStyle = g; c.fillRect(0, sy * .2, szer, sy * .8 + 30); c.globalAlpha = 1;
+    for (const [ile, r, v, p, y0, al] of [[5, 330, 9, .15, .62, .5], [5, 270, 17, .4, .82, .6], [4, 230, 30, .8, .98, .5]]) for (let i = 0; i < ile; i++) { const s = szer + r * 2, x = mod(i * s / ile + los(i, r) * 140 + t * v - kam * p, s) - r; swiec(c, x, sy * y0 + Math.sin(t * .3 + i * 2) * 9, r, k, al * m * 1.6, r * .24); }
+    c.restore();
+  };
+  // Meteory: ognisty ogon, jasna głowa i błysk tam, gdzie znika
+  const meteory = e => {
+    const { c, szer, sy, t } = e; dodaj(c, () => { for (let i = 0; i < 8; i++) {
+      const q = t * (.22 + i % 3 * .05) + i * .37, nr = Math.floor(q), u = q - nr, x = los(nr, i + 90) * (szer + 200) - 200 + u * 320, y = -40 + u * sy * (.62 + los(nr, i + 91) * .3), m = Math.min(1, u * 6, (1 - u) * 5), duzy = i % 4 === 0 ? 1.7 : 1, kat = Math.atan2(sy * .75, 320), kol = ['#ffb06f', '#8fd0ff', '#ffe08f', '#ff8fa8'][i % 4];
+      c.save(); c.translate(x, y); c.rotate(kat + Math.PI); c.globalAlpha = m * .85; smuga(c, 0, 170 * duzy, 0, 20 * duzy, kol); smuga(c, 0, 80 * duzy, 0, 9 * duzy, '#ffffff'); c.restore(); swiec(c, x, y, 26 * duzy, kol, m * .8); swiec(c, x, y, 9 * duzy, '#ffffff', m);
+      if (u > .9) swiec(c, x, y, 90 * duzy * (u - .9) * 10, kol, (1 - u) * 6);
+    } });
+  };
   return {
     get poziom() { return poziom(); }, get tryb() { return tryb; }, TRYBY, DAL, KRAJ, KLIMAT, swiec, dodaj,
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
-    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, deszcz, piorun, toniePod, blaskPod, koniec, wyskok, karta,
+    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, opar, deszcz, piorun, toniePod, blaskPod, koniec, wyskok, karta,
   };
 })();
