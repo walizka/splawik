@@ -153,7 +153,7 @@ LODZIE.push(
   rysujLodz = (c, nr, x, y, kier, t, przod) => { stara(c, nr, x, y, kier, t, przod); const l = LODZIE[nr]; if (przod && l.oz2) { c.save(); c.translate(x, y); c.scale(kier, 1); O[l.oz2](c, l.typ > 1 ? 80 : 64, t); c.restore(); } }; }
 
 // ---------- tytuły graczy: nadaje je admin, widać je nad głową, na czacie i w rankingu ----------
-const TYTULY = { ceo: ['CEO', '#ffcf3f'], admin: ['ADMIN', '#ff5f5f'], mod: ['MOD', '#5fb8ff'], media: ['MEDIA', '#ff6fd8'], minimedia: ['MINI MEDIA', '#d8a0ff'], tester: ['TESTER', '#7fe89f'], vip: ['VIP', '#ffa04f'] };
+const TYTULY = { ceo: ['CEO', '#ffcf3f'], admin: ['ADMIN', '#ff5f5f'], dev: ['DEV', '#4dd8ff'], mod: ['MOD', '#5fb8ff'], media: ['MEDIA', '#ff6fd8'], minimedia: ['MINI MEDIA', '#d8a0ff'], tester: ['TESTER', '#7fe89f'], vip: ['VIP', '#ffa04f'] };
 
 // ---------- eventy admina: nie losują się same ----------
 const NIEBO10 = {
