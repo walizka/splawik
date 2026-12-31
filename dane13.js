@@ -443,3 +443,11 @@ KOMPANI.polecony = { n: 'Ślimak Polecony', cena: 12000000000, p: ['podwoj', 30]
   if (idzie) for (let i = 0; i < 3; i++) { c.globalAlpha *= .6; owal(c, -26 - i * 7, -1, 3 - i * .6, 1.2, '#ffffff'); }
   c.restore();
 }; }
+
+// ---------- wyprawa Poczty Wydry ----------
+const NR24 = WEDKI.length;
+wyj('Torba Doręczyciela', null, [], [4.7, 2.9, .17, .63, 99999], '#5f8fb8', [['turbo', 45], ['podwoj', 12]], '', 'Zawsze jest w niej jeszcze jedna paczka.');
+OZDOBY.torba24 = (c, r, k, t) => { c.save(); c.rotate(Math.sin(t * 1.6) * .14); c.strokeStyle = '#6a4a40'; c.lineWidth = r * .18; c.beginPath(); c.arc(0, -r * .35, r * .72, 3.3, 6.12); c.stroke(); koperta21(c, r * .1, -r * .42 + Math.sin(t * 2.3) * r * .08, r * 1.1, .16); prost(c, -r, -r * .3, r * 2, r * 1.3, r * .22, k); prost(c, -r, -r * .3, r * 2, r * .62, r * .2, '#3f6a90'); prost(c, -r * .16, r * .14, r * .32, r * .34, r * .06, '#ffd24f'); c.restore(); };
+WYGLADY[NR24] = ['bambus', 'torba24', 18, 3];
+WYPRAWY.push({ id: 'doreczyciel', n: 'Zastępstwo na poczcie', kto: 'Żółw', po: 3, w: NR24, kroki: [
+  { tx: 'Listonosz ma urlop. Od czerwca. Zeszłego roku. Rozwieziesz kilka paczek?', t: 'dostawa', cel: 5 }, { tx: 'Dorzuć się do znaczków. Te stare ktoś polizał.', t: 'daj', cel: 2000000 }, { tx: 'Świetnie ci idzie! Zostały już tylko te z piwnicy.', t: 'dostawa', cel: 20 }] });

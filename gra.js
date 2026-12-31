@@ -492,7 +492,7 @@ const ileWyp = (w, q) => { const k = w.kroki[q.k]; return Math.min(k.cel, k.t ==
 // Kolejność na liście: gotowy krok, potem im bliżej końca kroku, tym wyżej, na dole zablokowane i ukończone
 const kolejWyp = w => { const q = stanWyp(w); if (!q) return -1; if (q.k >= w.kroki.length) return -2; const u = ileWyp(w, q) / w.kroki[q.k].cel; return u >= 1 ? 2 : u; };
 const otwarte = i => S.mapy.includes(i) || WYPRAWY.some(w => S.wyp[w.id] && w.kroki.some((k, j) => k.otw === i && S.wyp[w.id].k > j));
-const opisKroku = k => ({ noc: 'Złów ryby nocą', mokro: 'Złów ryby w deszczu lub burzy', czysto: 'Zrób czyste hole (ryba cały czas w polu)', szybko: 'Zatnij błyskawicznie i złów', olb: 'Złów olbrzymy', daj: 'Zapłać monety', skarb: 'Wyłów skarby z map', gatunki: 'Odkryj na tajnych mapach gatunki zależne od pory lub pogody', styl: 'Złów ryby o stylu ' + (STYLE[k.s] || STYLE.spokojna).n, pog: 'Złów ryby ' + (WARUNKI[k.p] || '') })[k.t] || opisFab(k);
+const opisKroku = k => ({ noc: 'Złów ryby nocą', mokro: 'Złów ryby w deszczu lub burzy', czysto: 'Zrób czyste hole (ryba cały czas w polu)', szybko: 'Zatnij błyskawicznie i złów', olb: 'Złów olbrzymy', daj: 'Zapłać monety', skarb: 'Wyłów skarby z map', dostawa: 'Doręcz paczki Poczty Wydry', gatunki: 'Odkryj na tajnych mapach gatunki zależne od pory lub pogody', styl: 'Złów ryby o stylu ' + (STYLE[k.s] || STYLE.spokojna).n, pog: 'Złów ryby ' + (WARUNKI[k.p] || '') })[k.t] || opisFab(k);
 function wyprawy(o) {
   const mokro = pogoda === 'deszcz' || pogoda === 'burza';
   for (const w of WYPRAWY) { const q = stanWyp(w); if (!q || q.k >= w.kroki.length) continue; const k = w.kroki[q.k], przed = ileWyp(w, q);
@@ -815,7 +815,7 @@ function pocztaTu() {
 function pocztaZrob(b) {
   const p = S.poczta;
   if (b.t === 'nadaj') { if (p.d !== b.d) { p.d = b.d; p.m = 0; } p.m |= 1 << b.i; p.p = { d: b.d, i: b.i, c: b.c, t: zegar() }; zap('nadaj', 0, b.d, b.i, b.m); toast('Paczka na wyspę ' + WYSPY[b.c].n + '. W półtorej minuty dostaniesz premię!', 'dobrze', 5000); zapisz(); return; }
-  const q = p.p, szybko = zegar() - q.t <= POCZTA.ekspres, v = Math.round(pocztaNag(q.i, q.c) * (szybko ? 1.5 : 1)); p.p = null; p.n++; S.kasa += v; zap('dorecz', v, q.d, q.i); dz('kasa'); bryzg(S.x, -70, 16, '#ffd86f');
+  const q = p.p, szybko = zegar() - q.t <= POCZTA.ekspres, v = Math.round(pocztaNag(q.i, q.c) * (szybko ? 1.5 : 1)); p.p = null; p.n++; S.kasa += v; zap('dorecz', v, q.d, q.i); dz('kasa'); for (const w of WYPRAWY) { const st = stanWyp(w), k = st && w.kroki[st.k]; if (k && k.t === 'dostawa' && st.ile < k.cel && ++st.ile >= k.cel) toast('Wyprawa: ' + w.n + '. Krok gotowy!', 'dobrze'); } bryzg(S.x, -70, 16, '#ffd86f');
   toast((szybko ? 'Ekspres! Paczka doręczona: +' : 'Paczka doręczona: +') + kasa(v) + ' monet.', 'dobrze', 5000); zapisz();
 }
 function rysujSkrzynke(c, i, t, cn) {

@@ -67,7 +67,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Krok wyprawy `styl` (`s`: klucz ze `STYLE`) liczy ryby o danym zachowaniu; styl każdej ryby trafia do `gra.json` jako `st`.
 - Styl `lustrzana` (`LUSTRZANE` w `dane13.js`, ruch w `nowyRuch`): ryba robi odwrotnie niż pole. Nie wzmacniaj odbicia (`.45`) bez próby botem: przy `.65` gracz, który tylko goni rybę, przegrywa zawsze.
 - Wędrowna Żółwica (`zolwica`, `rysujZolwice` w `gra.js`): co 10 minut wynurza się na innym zwykłym łowisku, miejsce idzie ze wspólnego zegara. E ją woła. Bez nagród i bez zapisu.
-- Poczta Wydry (`POCZTA`, `pocztaZrob`, `rysujSkrzynke` w `gra.js`, `S.poczta`): na zwykłych wyspach stoi skrzynka i co 10 minut daje jedną paczkę. Adres liczą `pocztaCel()` i `kontrola.php` (`nadaj`, `dorecz`), oba muszą dawać to samo. Dostawa do 90 s to premia 1,5 raza.
+- Poczta Wydry (`POCZTA`, `pocztaZrob`, `rysujSkrzynke` w `gra.js`, `S.poczta`): na zwykłych wyspach stoi skrzynka i co 10 minut daje jedną paczkę. Adres liczą `pocztaCel()` i `kontrola.php` (`nadaj`, `dorecz`), oba muszą dawać to samo. Dostawa do 90 s to premia 1,5 raza. Krok wyprawy `dostawa` liczy doręczone paczki, a serwer liczy je z wpisów `dorecz`.
 - Krok wyprawy `skarb` liczy skarby wyłowione z map (`wylowSkarb`), a serwer liczy je z wpisów `wykop`.
 - Krok wyprawy `gatunki` liczy z Atlasu ryby z tajnych map, które mają warunek (`pogodoweTajne` w `dane13.js` i `$krok` w `kontrola.php`).
 - Krok wyprawy `pog` (`p`: klucz z `POGODY`) liczy ryby złowione podczas danej pogody.
@@ -94,5 +94,5 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Gdy pracujesz dla kogoś innego, zrób osobną gałąź i otwórz pull request do `main`. Zatwierdza go właściciel.
 
 ## Stan
-- Gotowe: 211 wędek (4 tylko dla admina, najdroższa za 25 mld), 266 ryb, 33 łowiska (24 tajne), 74 mutacje, 33 władców, 17 bestii, 35 kompanów, 33 stroje, 28 łodzi, 19 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
+- Gotowe: 212 wędek (4 tylko dla admina, najdroższa za 25 mld), 266 ryb, 33 łowiska (24 tajne), 74 mutacje, 33 władców, 17 bestii, 35 kompanów, 33 stroje, 28 łodzi, 19 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
 - Do sprawdzenia: prawdziwy telefon, dźwięk na słuch, tempo zarabiania przy zwykłej grze.
