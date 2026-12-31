@@ -1988,6 +1988,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Jeż Aeronauta": "Hedgehog Aeronaut",
+"Lata balonem i stara się nie myśleć o swoich kolcach.": "Flies a balloon and tries not to think about its own spikes.",
 "piłka": "bouncer",
 "Odbija się od krawędzi i przyspiesza. Po piątym odbiciu łapie oddech.": "Bounces off the edges and speeds up. After the fifth bounce it catches its breath.",
 "Wielkie lody": "Giant ice cream",

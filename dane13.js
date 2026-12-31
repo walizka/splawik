@@ -539,3 +539,15 @@ WYPRAWY.push({ id: 'lody', n: 'Kto zjadł ostatnie lody', kto: 'Bóbr', po: 7, w
 STYLE.pilka = { n: 'piłka', d: 'Odbija się od krawędzi i przyspiesza. Po piątym odbiciu łapie oddech.' };
 const PILKI = new Set(RYBY.filter(r => r.z === 20 && !LUSTRZANE.has(r.id) && !KURIERZY.has(r.id)).slice(1, 5).map(r => r.id));
 { const stara = stylRyby; stylRyby = f => PILKI.has(f.id) ? 'pilka' : stara(f); }
+
+// ---------- kompan Jeż Aeronauta: leci pod balonem i bardzo uważa na kolce ----------
+KOMPANI.aeronauta = { n: 'Jeż Aeronauta', cena: 15000000000, p: ['turbo', 110], k: ['#7a5a40', '#ff7f6f', '#ffe08f'], d: 'Lata balonem i stara się nie myśleć o swoich kolcach.' };
+{ const stary = rysujKompana; rysujKompana = function (c, id, x, y, kier, t, idzie) {
+  if (id !== 'aeronauta') return stary(c, id, x, y, kier, t, idzie);
+  const [a, b, d] = KOMPANI.aeronauta.k, buja = Math.sin(t * 1.7) * 3, prze = idzie ? -.16 : Math.sin(t * 1.1) * .05, mruga = t % 3.7 < .12; c.save(); c.translate(x, y - 10 + buja); c.scale(kier, 1); c.lineCap = 'round';
+  c.save(); c.translate(0, -16); c.rotate(prze); c.strokeStyle = '#6a4a34'; c.lineWidth = 1.1; c.beginPath(); for (const q of [-1, 1]) { c.moveTo(q * 9, 6); c.lineTo(q * 6, -14); } c.stroke();
+  c.fillStyle = b; c.beginPath(); c.moveTo(-6, -13); c.bezierCurveTo(-10, -20, -17, -24, -17, -33); c.arc(0, -33, 17, Math.PI, 0); c.bezierCurveTo(17, -24, 10, -20, 6, -13); c.closePath(); c.fill(); c.save(); c.clip(); for (const q of [-10, 0, 10]) owal(c, q, -31, 2.8, 21, d); c.restore(); owal(c, -7, -41, 3.4, 5, 'rgba(255,255,255,.55)', .5); prost(c, 5, -30, 8, 6, 1, '#fff6e0'); prost(c, 8.4, -29, 1.2, 4, 0, '#d8483f'); prost(c, 7, -27.6, 4, 1.2, 0, '#d8483f'); c.restore();
+  for (let q = 3; q < 6.2; q += .32) wielokat(c, [[Math.cos(q - .17) * 8, -10 + Math.sin(q - .17) * 7], [Math.cos(q) * 13, -10 + Math.sin(q) * 11], [Math.cos(q + .17) * 8, -10 + Math.sin(q + .17) * 7]], a);
+  owal(c, 0, -9, 9, 7.5, a); owal(c, 5, -8, 5.6, 4.8, '#e8c8a0'); owal(c, 10.6, -8, 1.6, 1.5, '#1a1412'); if (mruga) prost(c, 5, -10, 3, 1, 0, '#1a1412'); else owal(c, 6.4, -10, 1.2, 1.4, '#1a1412'); prost(c, -3, -17, 11, 2.4, 1, '#5a3a26'); owal(c, 5, -15.8, 2.6, 2.2, '#9fe0f0');
+  prost(c, -11, -5, 22, 12, 3, '#a8743f'); prost(c, -12, -6.5, 24, 3.4, 1.5, '#7a4f2c'); for (let i = -1; i < 2; i++) prost(c, i * 6 - .6, -2, 1.2, 8, 0, '#8a5c30'); c.restore();
+}; }
