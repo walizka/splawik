@@ -130,7 +130,7 @@ const BESTIE = [
 ].map(([id, n, od, w, s, h, c, p, d]) => ({ id: 'b-' + id, n, od, w, s, h, c, p, d, r: 5, wedka: w, z: 0, kg: [20000, 90000], bestia: true }));
 BESTIE.forEach(b => { RYBA[b.id] = b; });
 // Bestia jest warta tyle samo na każdym łowisku; premia jest za pierwszą wygraną
-const BESTIA_CENA = 5000000, BESTIA_PREMIA = 2500000;
+const BESTIA_CENA = 50000000, BESTIA_PREMIA = 25000000, BESTIA_AKW = 5000000, BESTIA_MUT = 35, BESTIA_OLB = 10; // BESTIA_AKW: najwyżej tyle liczy się bestia w akwarium; BESTIA_MUT i BESTIA_OLB: szansa w % na mutację i olbrzyma, losuje serwer
 WLADCY.forEach(w => { RYBA[w.id] = w; });
 OSIAGNIECIA.push(['bestie', 'Różne bestie z Wielkich Łowów', [1, 3, 6], s => Object.keys(s.bestie).length]);
 

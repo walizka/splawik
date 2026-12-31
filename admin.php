@@ -70,8 +70,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
         case 'event':
             $typ = $d['typ'] ?? ''; if (!in_array($typ, TYPY_EVENTOW, true)) blad('Nie ma takiego eventu.');
             $min = liczba($d['minuty'] ?? 5, .5, 1440, 5); $dane = czyste($d['dane'] ?? []); $opis = tekst($d['opis'] ?? $typ, 120);
-            // Wydarzenie, pogoda i bestia mogą być tylko jedne naraz; mutacje i mnożniki się sumują
-            if (in_array($typ, ['wydarzenie', 'pogoda', 'lowy'], true)) pytaj('UPDATE eventy SET koniec = ? WHERE typ = ? AND koniec > ?', [microtime(true), $typ, microtime(true)]); pytaj('DELETE FROM eventy WHERE koniec < ?', [microtime(true) - 86400]);
+            // Eventów może być dowolnie dużo naraz. Nowy zastępuje tylko taki sam (i pogodę, bo ta jest jedna)
+            $t = microtime(true); foreach (pytaj('SELECT id, typ, dane FROM eventy WHERE typ = ? AND koniec > ?', [$typ, $t])->fetchAll() as $e) { $q = json_decode($e['dane'], true) ?: []; $ten = fn(string $k) => ($q[$k] ?? null) == ($dane[$k] ?? null); if (match ($typ) { 'pogoda' => true, 'wydarzenie' => $ten('id'), 'mutacja' => $ten('m'), 'wladca' => $ten('z'), 'lowy' => $ten('id') && $ten('z'), default => false }) pytaj('UPDATE eventy SET koniec = ? WHERE id = ?', [$t, (int)$e['id']]); }
+            pytaj('DELETE FROM eventy WHERE koniec < ?', [microtime(true) - 86400]);
             pytaj('INSERT INTO eventy (typ, dane, koniec) VALUES (?, ?, ?)', [$typ, json_encode($dane, JSON_UNESCAPED_UNICODE), microtime(true) + $min * 60]); dziennik("Event: $opis, $min min"); return [];
         case 'stopEvent': pytaj('UPDATE eventy SET koniec = ? WHERE id = ? AND koniec > ?', [microtime(true), (int)liczba($d['id'] ?? 0, 0, 1e15, 0), microtime(true)]); dziennik('Zatrzymano event'); return [];
         case 'stopWszystko': pytaj('UPDATE eventy SET koniec = ? WHERE koniec > ?', [microtime(true), microtime(true)]); dziennik('Zatrzymano wszystkie eventy'); return [];
@@ -146,6 +147,7 @@ button{font:inherit;font-weight:800;min-height:42px;padding:8px 14px;border:0;bo
 :focus-visible{outline:3px solid var(--zolty);outline-offset:2px}
 .tab{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:7px 8px;border-top:1px solid #e3c88f;white-space:nowrap}td button{min-height:34px;padding:4px 10px;font-size:14px;margin-right:4px}
 .on{display:inline-block;width:10px;height:10px;border-radius:9px;background:#b9a77f;margin-right:6px}.on.t{background:#2f9d57}
+.kafle{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.kafle button{background:var(--jasny);color:var(--ink);text-align:left;display:grid;align-content:start;gap:2px;line-height:1.25}.kafle small{font-weight:600}.kafle button[aria-pressed=true]{background:#2f9e5b;color:#fff;box-shadow:inset 0 0 0 3px #14532d}
 .ev{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--jasny);border-radius:10px;padding:8px 10px;margin-bottom:8px}
 ul{margin:0;padding:0;list-style:none;font-size:14px;max-height:260px;overflow:auto}li{padding:4px 0;border-top:1px solid #ecd6a6;overflow-wrap:anywhere}
 #info{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#10333a;color:#fff;border-radius:11px;padding:10px 18px;max-width:92vw}#info.zle{background:#a8241c}
@@ -162,8 +164,11 @@ const f = document.getElementById('log'); if (f) f.onsubmit = async e => { e.pre
 <?php else: ?>
 <header><h1>Spławik: panel admina</h1><b id="ile"></b><button class="c" id="wyloguj">Wyloguj</button></header>
 <main>
-<section><h2>Eventy</h2>
-  <label>Rodzaj<select id="eTyp"><option value="wydarzenie">Wydarzenie świata</option><option value="mutacja">Mutacja dla wszystkich</option><option value="szczescie">Szczęście (własna liczba)</option><option value="mnoznik">Mnożniki</option><option value="lowy">Wielkie Łowy (bestia)</option><option value="wladca">Władca łowiska</option><option value="pogoda">Pogoda</option></select></label>
+<section class="szer"><h2>Wydarzenia</h2><p>Kliknij, żeby włączyć. Kliknij jeszcze raz, żeby wyłączyć. Możesz włączyć ile chcesz naraz, bonusy się sumują.</p>
+  <div class="rzad"><label>Na ile minut<input id="wMin" type="number" min="0.5" max="1440" step="0.5" value="5"></label><label>Szukaj<input id="wSzukaj" type="search"></label></div>
+  <h2>Eventy admina</h2><div class="kafle" id="wAdmin"></div><h2 style="margin-top:14px">Zwykłe wydarzenia</h2><div class="kafle" id="wZwykle"></div></section>
+<section><h2>Inne eventy</h2>
+  <label>Rodzaj<select id="eTyp"><option value="mutacja">Mutacja dla wszystkich</option><option value="szczescie">Szczęście (własna liczba)</option><option value="mnoznik">Mnożniki</option><option value="lowy">Wielkie Łowy (bestia)</option><option value="wladca">Władca łowiska</option><option value="pogoda">Pogoda</option></select></label>
   <div id="ePola"></div><label>Ile minut<input id="eMin" type="number" min="0.5" max="1440" step="0.5" value="5"></label><button id="eStart">Odpal event</button>
   <h2 style="margin-top:18px">Teraz działa</h2><div id="eLista"></div><button class="c" id="eStop">Zatrzymaj wszystkie</button></section>
 <section><h2>Rozdaj</h2>

@@ -14,18 +14,24 @@ function zaczep(int $gracz, int $nr): array {
         pytaj('UPDATE gracze SET kontrola = ? WHERE id = ?', [json_encode($k), $gracz]); return ['moze' => true];
     });
 }
+/** Mutacja i rozmiar bestii. Losuje serwer, a wynik czeka w kontroli gracza razem ze zgodą. */
+function losBestii(float $t): array {
+    $G = gra(); $m = random_int(1, 100) <= $G['bestiaMut'] ? losWag(array_filter(array_map(fn($q) => $q['w'] === null ? $q['waga'] : 0, $G['mutacje']))) : null;
+    foreach (pytaj("SELECT dane FROM eventy WHERE typ = 'mutacja' AND koniec > ?", [$t])->fetchAll(PDO::FETCH_COLUMN) as $d) { $q = json_decode($d, true) ?: []; if (isset($G['mutacje'][$q['m'] ?? '']) && random_int(1, 100) <= (float)($q['szansa'] ?? 0)) $m = $q['m']; }
+    return [$m, random_int(1, 100) <= $G['bestiaOlb']];
+}
 /** Wygrana walka: dostaje ją pierwszy i każdy, kto już wtedy holował (zaczep). Zgoda czeka w kontroli gracza na zapis. */
 function upoluj(int $gracz, int $nr): array {
     return razem(function () use ($gracz, $nr) {
         $fu = mysql() ? ' FOR UPDATE' : ''; $t = microtime(true); $e = wiersz("SELECT * FROM eventy WHERE id = ?$fu", [$nr]); if (!$e || !in_array($e['typ'], ['lowy', 'wladca'], true)) return ['moje' => false];
-        $q = json_decode($e['dane'], true) ?: []; $kto = $q['kto'] ?? 0; if ($kto === $gracz) return ['moje' => true];
+        $q = json_decode($e['dane'], true) ?: []; $kto = $q['kto'] ?? 0; if ($kto === $gracz) { $u = (json_decode((string)wartosc('SELECT kontrola FROM gracze WHERE id = ?', [$gracz]), true) ?: [])['upol'][$nr] ?? []; return ['moje' => true, 'm' => $u[3] ?? null, 'o' => $u[4] ?? false]; }
         $g = wiersz("SELECT nick, kontrola FROM gracze WHERE id = ?$fu", [$gracz]); $k = json_decode((string)$g['kontrola'], true) ?: [];
-        if (isset($k['upol'][$nr])) return ['moje' => true]; $holuje = ($k['zaczep'][$nr] ?? 0) > $t - HOL_T; if ($kto && !$holuje) return ['moje' => false, 'kto' => $q['nick'] ?? ''];
+        if (isset($k['upol'][$nr])) return ['moje' => true, 'm' => $k['upol'][$nr][3] ?? null, 'o' => $k['upol'][$nr][4] ?? false]; $holuje = ($k['zaczep'][$nr] ?? 0) > $t - HOL_T; if ($kto && !$holuje) return ['moje' => false, 'kto' => $q['nick'] ?? ''];
         if (!$holuje && $e['koniec'] < $t - 240) return ['moje' => false]; // walka mogła się przeciągnąć po czasie
         $z = (int)($q['z'] ?? 0); $f = $e['typ'] === 'lowy' ? (string)($q['id'] ?? '') : (string)array_key_first(array_filter(gra()['wladcy'], fn($w) => $w['z'] === $z));
-        unset($k['zaczep'][$nr]); $k['upol'] = array_slice(($k['upol'] ?? []) + [$nr => [$f, $z, 0]], -20, null, true);
+        unset($k['zaczep'][$nr]); $k['upol'] = array_slice(($k['upol'] ?? []) + [$nr => [$f, $z, 0, ...($los = $e['typ'] === 'lowy' ? losBestii($t) : [null, false])]], -20, null, true);
         if (!$kto) pytaj('UPDATE eventy SET dane = ?, koniec = ? WHERE id = ?', [json_encode($q + ['kto' => $gracz, 'nick' => $g['nick']], JSON_UNESCAPED_UNICODE), min((float)$e['koniec'], $t), $nr]);
-        pytaj('UPDATE gracze SET kontrola = ? WHERE id = ?', [json_encode($k), $gracz]); return ['moje' => true];
+        pytaj('UPDATE gracze SET kontrola = ? WHERE id = ?', [json_encode($k), $gracz]); return ['moje' => true, 'm' => $los[0], 'o' => $los[1]];
     });
 }
 /** Zabiera wycofane wędki ze wszystkich kont, raz. Zwrot (z ulepszeniami) i dodatek idą jako prezenty. */

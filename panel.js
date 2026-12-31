@@ -16,7 +16,6 @@ const lz = id => +$(id).value, nazwa = id => $(id).selectedOptions[0]?.textConte
 
 // Rodzaje eventów: [pola, dane, opis]
 const E = {
-  wydarzenie: [() => wybor('e1', 'Które', Object.entries(WYDARZENIA).sort((a, b) => !!b[1].admin - !!a[1].admin).map(([k, w]) => [k, (w.admin ? 'Admin: ' : '') + w.n + ': ' + w.b])), () => ({ id: $('e1').value }), () => WYDARZENIA[$('e1').value].n],
   mutacja: [() => wybor('e1', 'Mutacja', MUT) + pole('e2', 'Szansa w %', 50, 1, 100), () => ({ m: $('e1').value, szansa: lz('e2') }), () => nazwa('e1') + ' na ' + lz('e2') + '%'],
   mnoznik: [() => `<div class="rzad">${pole('e1', 'Ceny ryb ×', 2, 1, 100, .5)}${pole('e2', 'Doświadczenie ×', 2, 1, 100, .5)}</div><div class="rzad">${pole('e3', 'Szczęście +', 0, 0, 100000, 10)}${pole('e4', 'Szybkość brań ×', 1, 1, 10, .5)}</div>`, () => ({ cena: lz('e1'), xp: lz('e2'), szcz: lz('e3') / 100, tempo: lz('e4') }), () => `ceny ×${lz('e1')}, doświadczenie ×${lz('e2')}, szczęście +${lz('e3')}, brania ×${lz('e4')}`],
   szczescie: [() => pole('e1', 'Szczęście + (od 1 do 100 000)', 500, 1, 100000), () => ({ cena: 1, xp: 1, tempo: 1, szcz: Math.max(1, Math.min(100000, lz('e1') || 1)) / 100 }), () => 'szczęście +' + li(lz('e1')), 'mnoznik'],
@@ -49,6 +48,13 @@ const pokazE = () => { $('ePola').innerHTML = E[$('eTyp').value][0](); }, pokazP
 $('eTyp').onchange = pokazE; $('pTyp').onchange = pokazP; pokazE(); pokazP();
 $('pKto').onchange = () => { $('pIluL').hidden = $('pKto').value !== 'losowi'; $('pGraczL').hidden = $('pKto').value !== 'jeden'; }; $('wKto').onchange = () => { $('wGraczL').hidden = $('wKto').value !== 'jeden'; };
 $('eStart').onclick = () => { const e = E[$('eTyp').value]; wyslij('event', { typ: e[3] || $('eTyp').value, dane: e[1](), minuty: lz('eMin'), opis: e[2]() }); };
+// Kafelki wydarzeń: stoją w miejscu, a odświeża się tylko ich stan, żeby klik nigdy nie przepadł
+const trwa = id => dane.eventy.find(e => e.typ === 'wydarzenie' && e.dane.id === id), mmss = v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0');
+for (const [gdzie, adm] of [['wAdmin', true], ['wZwykle', false]]) $(gdzie).innerHTML = Object.entries(WYDARZENIA).filter(q => !!q[1].admin === adm).map(([k, w]) => `<button type="button" data-w="${k}" aria-pressed="false"><b>${esc(w.n)}</b><small>${esc(w.b)}</small><small data-stan></small></button>`).join('');
+const kafle = [...document.querySelectorAll('[data-w]')];
+function rysujKafle() { for (const b of kafle) { const e = trwa(b.dataset.w); b.setAttribute('aria-pressed', !!e); b.querySelector('[data-stan]').textContent = e ? 'Działa jeszcze ' + mmss(e.zostalo) : ''; } }
+for (const b of kafle) b.onclick = async () => { const id = b.dataset.w, e = trwa(id); b.disabled = true; try { await (e ? wyslij('stopEvent', { id: e.id }, true) : wyslij('event', { typ: 'wydarzenie', dane: { id }, minuty: lz('wMin'), opis: WYDARZENIA[id].n }, true)); await odswiez(); } finally { b.disabled = false; } };
+$('wSzukaj').oninput = () => { const q = $('wSzukaj').value.trim().toLowerCase(); for (const b of kafle) b.hidden = !b.textContent.toLowerCase().includes(q); };
 $('eStop').onclick = () => wyslij('stopWszystko');
 $('eLista').onclick = e => { const b = e.target.closest('button'); if (b) wyslij('stopEvent', { id: +b.dataset.id }); };
 $('pDaj').onclick = () => { const p = P[$('pTyp').value]; wyslij('prezent', { typ: $('pTyp').value, dane: p[1](), opis: p[2](), kto: $('pKto').value, ilu: lz('pIlu'), gracz: $('pGracz').value }); };
@@ -90,7 +96,7 @@ let pierwszy = true;
 async function odswiez() {
   const o = await wyslij('stan', {}, true); if (!o) return; dane = o; $('ile').textContent = 'Online: ' + o.gracze.filter(g => g.online).length + ' z ' + o.gracze.length;
   if (!$('gracze').contains(document.activeElement)) rysujGraczy();
-  $('eLista').innerHTML = o.eventy.map(e => `<div class="ev"><span>${esc(opisE(e))}<br><small>jeszcze ${Math.floor(e.zostalo / 60)}:${String(e.zostalo % 60).padStart(2, '0')}</small></span><button class="c" data-id="${e.id}">Zatrzymaj</button></div>`).join('') || '<p>Nic teraz nie działa.</p>';
+  rysujKafle(); $('eLista').innerHTML = o.eventy.map(e => `<div class="ev"><span>${esc(opisE(e))}<br><small>jeszcze ${Math.floor(e.zostalo / 60)}:${String(e.zostalo % 60).padStart(2, '0')}</small></span><button class="c" data-id="${e.id}">Zatrzymaj</button></div>`).join('') || '<p>Nic teraz nie działa.</p>';
   if (!$('bLista').contains(document.activeElement)) $('bLista').innerHTML = o.bany.map(q => `<div class="ev"><span>${esc(q.ip)}<br><small>${kiedy(q.czas)}</small></span><button class="c" data-ip="${esc(q.ip)}">Odbanuj</button></div>`).join('') || '<p>Żaden adres nie jest zbanowany.</p>';
   $('dziennik').innerHTML = o.dziennik.map(d => `<li>${new Date(d.czas * 1000).toLocaleString('pl-PL')}: ${esc(d.opis)}</li>`).join('');
   if (pierwszy) { pierwszy = false; $('wOd').value = o.ust.nadawca; $('wSek').value = o.ust.admin_s; $('cKto').value = o.ust.czat; $('cSek').value = o.ust.czat_s; }

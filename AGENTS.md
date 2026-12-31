@@ -7,7 +7,8 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Teksty w grze i odpowiedzi dla właściciela: po polsku, krótko i prosto.
 - Właściciel woli widowiskowe pasywy z efektami niż suche bonusy do statystyk, chce szybkich zmian i krótkich raportów.
 - Lepsza ryba osłabia Spokój wędki, nigdy Kontroli (szerokości pola).
-- Bestie i władcy mają być trudni i brać rzadko (w 10% rzutów, w pozostałych biorą obok nich zwykłe ryby): ustawienia są w `BESTIA` i `WLADCA` w `gra.js`. Każda bestia jest warta tyle samo na każdym łowisku (`BESTIA_CENA`).
+- Bestie i władcy mają być trudni i brać rzadko (w 10% rzutów, w pozostałych biorą obok nich zwykłe ryby): ustawienia są w `BESTIA` i `WLADCA` w `gra.js`. Każda bestia jest warta tyle samo na każdym łowisku (`BESTIA_CENA`, 50 mln), ale w akwarium liczy się najwyżej jako `BESTIA_AKW`. Mutację i olbrzyma bestii losuje serwer w `losBestii()` przy `upoluj()`.
+- Eventów może trwać dowolnie dużo naraz (`wydL` w `gra.js`), a bonusy się sumują, także w `kontrola.php`. Pogoda jest zawsze jedna.
 - Bestię albo władcę dostaje pierwsza osoba i każdy, kto już wtedy ją holował: początek holu zgłasza `zaczep()`, a `wygrana()` pyta serwer (`upoluj()`, oba w `serwer/swiat.php`). Zgoda czeka w `kontrola.upol`, a u reszty sztuka znika (`zlapane` w odpowiedzi `stan`).
 - Królowa Brylantów (133) ma być najlepszą wędką w grze: żadna inna nie może mieć lepszych statystyk.
 - Wędkę usuwa się przez `WYCOFANE` w `dane8.js`, nigdy przez skasowanie wpisu. Zwrot robi `wycofaj()` w `serwer/swiat.php`, raz na konto.
