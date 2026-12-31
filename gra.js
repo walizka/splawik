@@ -830,7 +830,7 @@ let skrzynia = null, pamS = {}; // skrzynia: wyłowiony skarb wynurza się na ch
 const skarbX = () => { if (!S.skarb) return 0; if (pamS.nr !== S.skarb.nr) pamS = { nr: S.skarb.nr, x: miejsceW(S.skarb.z, S.skarb.nr, 80) }; return pamS.x; };
 function wylowSkarb() {
   const q = S.skarb; if (!q) return; const x = skarbX(), v = Math.round(STREFY[q.z].baza * lerp(SKARB.min, SKARB.max, ziarno(q.nr, 772, 5)));
-  S.skarb = null; S.kasa += v; zap('wykop', v, q.nr); skrzynia = { x, od: t }; bryzg(x, 0, 40, '#ffd86f', 1.8); wstrzas(.4); dz('zdobycz', 3); toast('Skarb wyłowiony: ' + kasa(v) + ' monet!', 'dobrze', 5000); zapisz();
+  S.skarb = null; S.kasa += v; zap('wykop', v, q.nr, q.z); skrzynia = { x, od: t }; bryzg(x, 0, 40, '#ffd86f', 1.8); wstrzas(.4); dz('zdobycz', 3); toast('Skarb wyłowiony: ' + kasa(v) + ' monet!', 'dobrze', 5000); zapisz();
 }
 function rysujSkarb(L, P) {
   if (skrzynia) { const u = (t - skrzynia.od) / 2.6; if (u >= 1 || u < 0) skrzynia = null; else { const x = skrzynia.x, y = fala(x) + 40 - Math.min(1, u * 2.5) * 92 + Math.sin(t * 3) * 3, o = Math.min(1, Math.max(0, (u - .3) * 5)); c.save(); c.globalAlpha = Math.min(1, (1 - u) * 5); c.save(); c.globalAlpha *= .5 * o; owal(c, x, y - 8, 84, 74, '#ffe08f'); c.restore(); for (let i = 0; i < 9; i++) { const a = -2.8 + i * .31, d = o * (40 + (t * 90 + i * 37) % 70); owal(c, x + Math.cos(a) * d, y - 12 + Math.sin(a) * d, 5, 5, i % 2 ? '#ffd24f' : '#fff4c0'); } prost(c, x - 30, y - 8, 60, 32, 5, '#9c5f34'); prost(c, x - 30, y + 4, 60, 5, 0, '#e8b03a'); c.save(); c.translate(x - 30, y - 8); c.rotate(-o * .9); prost(c, 0, -17, 60, 17, 7, '#b8763f'); prost(c, 25, -17, 10, 17, 2, '#e8b03a'); c.restore(); prost(c, x - 6, y - 6, 12, 13, 3, '#ffd24f'); c.restore(); } }
@@ -1859,6 +1859,7 @@ function dar(p) {
     case 'akwarium': S.akwM = Math.min(12, S.akwM + calk(d.n, 8)); co = 'miejsca w akwarium: ' + S.akwM; break;
     case 'fala': S.fala = Math.min(999, S.fala + calk(d.n, 100)); for (const k in FALA_WEDKI) if (S.fala >= +k && !S.wedki.includes(FALA_WEDKI[k])) S.wedki.push(FALA_WEDKI[k]); co = 'bonusy fali: ' + S.fala; break;
     case 'fabula': { const n = skonczFabule(d.wsz ? 999 : calk(d.n, 99)); co = n ? (krokFab() ? 'ukończone rozdziały fabuły: ' + n : 'cała fabuła ukończona') : 'fabuła była już ukończona'; break; }
+    case 'skarb': { const l = STREFY.map((q, i) => i).filter(i => i < TAJNE ? i <= S.dalej : S.mapy.includes(i)); S.skarb = { nr: 2e9 + p.id, z: l.reduce((a, i) => STREFY[i].baza > STREFY[a].baza ? i : a, 0) }; co = 'mapę skarbu. Płyń do złotej boi: ' + STREFY[S.skarb.z].n; break; }
     case 'zlecenia': for (const q of S.zlecenia) q.ile = q.cel; co = 'wszystkie zlecenia gotowe. Odbierz nagrody w Zadaniach!'; break;
     case 'komplet': skonczFabule(999); for (const k of ['atlas', 'muty', 'wyprawa', 'mapa', 'wedka', 'lodz', 'kompan', 'stroj', 'relikt', 'puchar', 'nurkowanie']) rozdaj(k, '*'); rozdaj('perk', '*', 15); rozdaj('przyneta', '*', 100); S.akwM = 12; for (const i of S.wedki) S.ulep[i] = 10; co = 'WSZYSTKO, co jest w grze!'; break;
     default: if (ma(RODZAJE, p.typ)) co = rozdaj(p.typ, d.id ?? d.i ?? d.f, p.typ === 'przyneta' ? calk(d.n, 1e4) : Math.max(1, calk(d.n, 15)), d);

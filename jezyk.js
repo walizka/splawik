@@ -1987,6 +1987,7 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"mapę skarbu. Płyń do złotej boi: {}": "a treasure map. Sail to the golden buoy: {}",
 "Ryba miała przy sobie mapę skarbu! Płyń do złotej boi.": "The fish was carrying a treasure map! Sail to the golden buoy.",
 "Skarb wyłowiony: {} monet!": "Treasure hauled up: {} coins!",
 "Wyłów skarb": "Haul up the treasure",

@@ -53,7 +53,7 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
     foreach ($wiadra as $n => [$r, $max, $start]) $k['w'][$n] = min($max, ($k['w'][$n] ?? $start) + $r * $ile);
     $wez = function (string $n, float $ile = 1) use (&$k, $nie) { if ($ile > $k['w'][$n] + 1e-6) $nie('za często: ' . $n); $k['w'][$n] -= $ile; };
     // Prezenty od admina odebrane w tym zapisie
-    $kom = false; $dar = []; foreach ($prez as $p) { if ($p['typ'] === 'komplet') $kom = true; $dar[$p['typ']][] = $p['dane']; }
+    $kom = false; $dar = []; $mapyDar = []; foreach ($prez as $p) { if ($p['typ'] === 'skarb') $mapyDar[2000000000 + ($p['id'] ?? 0)] = 1; if ($p['typ'] === 'komplet') $kom = true; $dar[$p['typ']][] = $p['dane']; }
     $darNr = fn($q) => $q['id'] ?? $q['i'] ?? $q['f'] ?? null; $dal = function (string $typ, $co) use (&$dar, $kom, $darNr) { if ($kom) return true; foreach ($dar[$typ] ?? [] as $q) if ($darNr($q) === $co || $darNr($q) === '*') return true; return false; };
     $darN = fn(string $typ) => array_sum(array_map(fn($q) => max(0, (int)($q['n'] ?? 0)), $dar[$typ] ?? []));
     // Eventy admina z tego czasu
@@ -67,9 +67,9 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
     $xpM = (1 + ($xpPas + $tal('nauka') * 8) / 100) * (1 + $xpEf) * (1 + $fala * $G['fala']['bonus']['xp']);
 
     $dochod = 0.0; $xp = 0.0; $pula = []; foreach ([...$A['siatka'], ...$A['akw']] as $r) $pula[] = $r; $dzis = ['gat' => [], 'mut' => [], 'boss' => [], 'bestia' => []]; $polow = []; $uzyte = []; $przyn = []; $tury = []; $nurki = 0; $relOk = []; $akw = 0.0; $paczki = []; $zlec = 0; $tropy = 0; $wiec = []; $nast = [...$A['nast']]; foreach ($dar['nastepna'] ?? [] as $q) $nast[] = ($q['f'] ?? '') . '|' . ($q['m'] ?? ''); $sumaV = 0.0;
+    $strefa = function ($i) use ($G, $A, $B, $nie) { if (!is_int($i) || !isset($G['strefy'][$i])) $nie('łowisko'); if ($i < $G['TAJNE'] ? $i > max($A['dalej'], $B['dalej']) : !otwarte($B, $i) && !otwarte($A, $i)) $nie('łowisko ' . $i); return $G['strefy'][$i]['baza']; };
     foreach ($dz as $z) {
         if (!is_array($z) || !is_string($z[0] ?? null)) $nie('dziennik'); $n1 = is_int($z[1] ?? null) || is_float($z[1] ?? null) ? (float)$z[1] : 0.0; if ($n1 < 0 || !is_finite($n1)) $nie('dziennik');
-        $strefa = function ($i) use ($G, $A, $B, $nie) { if (!is_int($i) || !isset($G['strefy'][$i])) $nie('łowisko'); if ($i < $G['TAJNE'] ? $i > max($A['dalej'], $B['dalej']) : !otwarte($B, $i) && !otwarte($A, $i)) $nie('łowisko ' . $i); return $G['strefy'][$i]['baza']; };
         switch ($z[0]) {
             case 'r': // [r, los, ryba, waga, wartość, mutacja, olbrzym, rodzaj, okoliczności]
                 [, $los, $f, $w, $v, $m, $o, $rodz, $c] = $z + array_fill(0, 9, null); if (!is_string($f) || !is_numeric($w) || !is_numeric($v) || !is_array($c)) $nie('dziennik'); $w = (float)$w; $v = (float)$v; if (!($w > 0) || !($v >= 0)) $nie('dziennik');
@@ -118,7 +118,7 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
             case 'skarb': $l = $z[2] ?? null; if (!is_int($l) || $n1 > ($polow[$l]['skarb'] ?? 0)) $nie('skarb'); $polow[$l]['skarb'] = 0; $dochod += $n1; break;
             // Mapa skarbu wypada z ryby złowionej w tym zapisie, a skarb z mapy można wyłowić raz (te same liczby są w SKARB w gra.js)
             case 'mapa': $l = $z[2] ?? null; if (!is_int($l) || empty($polow[$l]['f']) || !empty($polow[$l]['nast']) || ziarno($l, 771, 5) >= .06) $nie('mapa skarbu'); $k['mapa'] = [$l, $G['ryby'][$polow[$l]['f']]['z']]; break;
-            case 'wykop': $l = $z[2] ?? null; if (!is_int($l) || ($k['mapa'][0] ?? null) !== $l) $nie('skarb bez mapy'); if ($n1 > round($strefa($k['mapa'][1]) * (8 + 12 * ziarno($l, 772, 5))) + 1) $nie('skarb'); $k['mapa'] = null; $dochod += $n1; break;
+            case 'wykop': $l = $z[2] ?? null; if (is_int($l) && isset($mapyDar[$l])) { unset($mapyDar[$l]); $k['mapa'] = [$l, $z[3] ?? null]; } if (!is_int($l) || ($k['mapa'][0] ?? null) !== $l) $nie('skarb bez mapy'); if ($n1 > round($strefa($k['mapa'][1]) * (8 + 12 * ziarno($l, 772, 5))) + 1) $nie('skarb'); $k['mapa'] = null; $dochod += $n1; break;
             case 'moneta': $wez('monety', $n1 / $baza); $dochod += $n1; break;
             case 'paczka': if (!is_string($z[2] ?? null) || !isset($G['przynety'][$z[2]])) $nie('paczka'); $wez('paczka'); $paczki[$z[2]] = ($paczki[$z[2]] ?? 0) + 2; break;
             // Na każdym łowisku butelka pojawia się raz na 100 s, a szybka łódź zbiera je z wielu łowisk naraz
@@ -137,6 +137,8 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
     [$hl, $hp, $hi, $hk] = $hol + array_fill(0, 4, null); $hl = is_int($hl) && isset($k['losy'][$hl]) ? $hl : 0;
     if ($hl && $hl !== ($k['hol'] ?? 0) && is_string($hp) && isset($G['przynety'][$hp]) && in_array($hi, $wedki, true) && ($hk === null || in_array($hk, $kompani, true)) && !$pasW($hi, $hk, 'oszcz')) $przyn[$hp] = ($przyn[$hp] ?? 0) + 1;
     $k['hol'] = $hl;
+    // Mapa skarbu z panelu: zostaje w grze, dopóki gracz jej nie wyłowi
+    $ms = $nowy['skarb'] ?? null; if (is_array($ms) && is_int($ms['nr'] ?? null) && isset($mapyDar[$ms['nr']])) { $strefa($ms['z'] ?? null); $k['mapa'] = [$ms['nr'], $ms['z']]; }
     if ($zlec > 3 + 3 * count($polow)) $nie('zlecenia');
     $k['sw'] = []; foreach ($polow as $q) if (empty($q['nast'])) $k['sw'][] = [$q['q']['r'], (bool)$q['m'], $q['o']]; // świeże ryby do Wspólnego połowu
     // Więcierze: nowy kosz zjada przynętę i dostaje czas serwera, zabrany znika z pamięci
