@@ -13,7 +13,7 @@ function przerwij(tekst) { dziala = false; SIEC.stop(); $('przTxt').textContent 
 $('przOk').onclick = () => location.reload();
 
 function zaloguj(o, zapis) {
-  karta = o.karta; hid = o.hid || 0; SIEC.tytuly = o.tytuly || {}; SIEC.losDo = 0; noweLosy(o.losy); ja = SIEC.ja = o.id; od = o.od; $('wiesci').replaceChildren(); for (const w of o.czat || []) doCzatu(w); SIEC.konto(o.nick, zapis); $('kForm').hidden = true; $('kInfo').textContent = 'Grasz jako ' + o.nick + '.'; $('kWyloguj').hidden = false; $('online').hidden = false;
+  karta = o.karta; hid = o.hid || 0; SIEC.tytuly = o.tytuly || {}; SIEC.losDo = 0; noweLosy(o.losy); ja = SIEC.ja = o.id; od = o.od; $('wiesci').replaceChildren(); for (const w of o.czat || []) doCzatu(w); SIEC.konto(o.nick, zapis); $('kForm').hidden = true; try { localStorage.setItem('splawik-konto', '1'); } catch { /* bez pamięci przeglądarki */ } $('kInfo').textContent = 'Grasz jako ' + o.nick + '.'; $('kWyloguj').hidden = false; $('online').hidden = false;
   SIEC.poZapisie = () => { brudne = true; }; brudne = true; dziala = true; petla(); $('start').focus();
 }
 $('kForm').onsubmit = async e => {
@@ -31,8 +31,16 @@ async function zapiszNaSerwer(naKoniec) {
   wToku = api('zapisz', { zapis: SIEC.S, odebrane: l, dziennik: SIEC.log, losDo: SIEC.losGotowe, hol: SIEC.hol }, naKoniec);
   try { const o = await wToku; SIEC.log.splice(0, n); znane = znane.filter(i => !l.includes(i)); noweLosy(o.losy); } catch (e) { brudne = true; throw e; } finally { wToku = null; }
 }
-SIEC.wyloguj = async () => { try { SIEC.zapisz(); await zapiszNaSerwer(); await api('wyloguj'); } catch (e) { if (e.kod === 422) { przerwij(e.message); return; } SIEC.toast('Nie udało się połączyć z serwerem.', 'zle'); return; } dziala = false; SIEC.stop(); location.reload(); };
+SIEC.wyloguj = async () => { try { SIEC.zapisz(); await zapiszNaSerwer(); await api('wyloguj'); } catch (e) { if (e.kod === 422) { przerwij(e.message); return; } SIEC.toast('Nie udało się połączyć z serwerem.', 'zle'); return; } dziala = false; SIEC.stop(); try { localStorage.removeItem('splawik-konto'); } catch { /* jak wyżej */ } location.reload(); };
 $('kWyloguj').onclick = SIEC.wyloguj;
+// Przed przeładowaniem strony czekamy, aż serwer przyjmie zapis. Bez tego nowa strona wczytuje stare konto.
+let wychodzi = false;
+SIEC.przedOdswiezeniem = async () => {
+  if (!dziala) return true; if (wychodzi) return false; wychodzi = true;
+  try { SIEC.zapisz(); await zapiszNaSerwer(); dziala = false; SIEC.stop(); return true; }
+  catch (e) { if ([401, 403, 409, 422].includes(e.kod)) przerwij(e.message); else SIEC.toast('Nie udało się zapisać gry. Spróbuj za chwilę.', 'zle'); return false; }
+  finally { wychodzi = false; }
+};
 
 // Wiadomość admina to ogłoszenie na środku; wiadomości graczy są w oknie czatu i w dymku nad głową
 function doCzatu(w) {
@@ -80,7 +88,8 @@ async function petla() {
   }
   trwa = false;
 }
-addEventListener('pagehide', () => { if (dziala && SIEC.gra) { SIEC.zapisz(); zapiszNaSerwer(true).catch(() => {}); } });
+// Gdy zapis właśnie trwa, nie wysyłamy drugiego: te same zarobki doszłyby dwa razy i serwer odrzuciłby zapis
+addEventListener('pagehide', () => { if (dziala && SIEC.gra) { SIEC.zapisz(); if (!wToku) zapiszNaSerwer(true).catch(() => {}); try { sessionStorage.setItem('splawik-wyszedl', Date.now()); } catch { /* bez pamięci karty */ } } });
 
 // Okno czatu można schować pod przycisk (na telefonie na początku jest schowane). T otwiera je i włącza pisanie.
 let serwer = false, nowe = 0, czatOtw = !matchMedia('(max-width:760px),(max-height:560px)').matches;
@@ -101,5 +110,19 @@ $('czat').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 
 addEventListener('pointerdown', e => { if (!e.target.closest?.('#czat') && $('czat').contains(document.activeElement)) document.activeElement.blur(); }, true);
 addEventListener('keydown', e => { if ((e.code === 'KeyT' || e.key === 'Enter') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && serwer && SIEC.gra && $('przerwa').hidden && $('panel').hidden && (e.code === 'KeyT' || $('zdobycz').hidden) && !e.target.closest?.(e.code === 'KeyT' ? 'input,textarea' : 'input,button,textarea')) { e.preventDefault(); otworzCzat(); } });
 
-(async () => { try { const o = await api('ja'); serwer = true; $('konto').hidden = false; if (o.zalogowany) zaloguj(o, o.zapis); } catch (e) { if (e.kod) { $('konto').hidden = false; $('kInfo').textContent = e.message + (e.kod >= 500 ? ' Odśwież stronę za chwilę.' : ''); } /* bez kodu nie ma serwera: gra dla jednej osoby */ } })();
+// Konto wczytujemy do skutku. Dopóki serwer nie odpowie, nie wolno zacząć gry, bo ruszyłaby bez konta, od zera.
+(async () => {
+  const st = $('start'), napis = st.textContent, bylo = () => { try { return localStorage.getItem('splawik-konto') === '1'; } catch { return false; } }; st.disabled = true; $('jezyk').disabled = true;
+  try { const w = +sessionStorage.getItem('splawik-wyszedl'); sessionStorage.removeItem('splawik-wyszedl'); if (w && Date.now() - w < 5000) await new Promise(r => setTimeout(r, 1500)); } catch { /* bez pamięci karty */ }
+  for (let i = 0; ; i++) {
+    try { const o = await api('ja'); serwer = true; $('konto').hidden = false; st.textContent = napis; st.disabled = false; $('kForm').hidden = false; if (o.zalogowany) zaloguj(o, o.zapis); else $('kInfo').textContent = ''; break; }
+    catch (e) {
+      if (e.kod && e.kod < 500) { $('konto').hidden = false; $('kInfo').textContent = e.message; break; }
+      if (!e.kod && !bylo()) { st.textContent = napis; st.disabled = false; break; } // nie ma serwera: gra dla jednej osoby
+      $('konto').hidden = false; $('kForm').hidden = true; st.textContent = 'Łączę z kontem...'; $('kInfo').textContent = 'Serwer nie odpowiada. Próbuję dalej, twoje konto jest bezpieczne.';
+      await new Promise(r => setTimeout(r, Math.min(8000, 1500 + i * 1000)));
+    }
+  }
+  $('jezyk').disabled = false;
+})();
 }

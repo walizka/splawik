@@ -1988,6 +1988,9 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Nie udało się zapisać gry. Spróbuj za chwilę.": "Could not save the game. Try again in a moment.",
+"Łączę z kontem...": "Connecting to your account...",
+"Serwer nie odpowiada. Próbuję dalej, twoje konto jest bezpieczne.": "The server is not responding. Still trying, your account is safe.",
 "Pilot Balonu": "Balloon Pilot",
 "Kierunek wybiera wiatr, a pilot udaje, że tak miało być.": "The wind picks the direction and the pilot pretends it was the plan.",
 "TRZASK!": "CRACK!",
@@ -3224,7 +3227,8 @@ const EN = {
 // Gra pisze po polsku, a ten plik podmienia gotowy napis tuż przed pokazaniem: na stronie i na canvasie.
 // Nicków, czatu i pól do pisania nie rusza. Nowy tekst w grze dopisz wyżej; {} to miejsce na liczbę albo nazwę.
 const JEZYK = (() => { try { return localStorage.getItem('splawik-jezyk') === 'en' ? 'en' : 'pl'; } catch { return 'pl'; } })();
-const zmienJezyk = () => { try { localStorage.setItem('splawik-jezyk', JEZYK === 'en' ? 'pl' : 'en'); } catch { /* bez zapisu wyboru */ } location.reload(); };
+// Najpierw serwer musi przyjąć zapis, dopiero potem wolno przeładować stronę
+const zmienJezyk = async () => { if (window.SIEC?.przedOdswiezeniem && !await SIEC.przedOdswiezeniem()) return; try { localStorage.setItem('splawik-jezyk', JEZYK === 'en' ? 'pl' : 'en'); } catch { /* bez zapisu wyboru */ } location.reload(); };
 const nickGracza = s => { if (typeof SIEC === 'undefined') return false; if (s === SIEC.nick) return true; for (const q of SIEC.inni.values()) if (q.nick === s) return true; return false; };
 const tl = (() => {
   if (JEZYK !== 'en') return s => s;
