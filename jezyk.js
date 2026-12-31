@@ -1988,6 +1988,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Mydełek": "Soapy",
+"Z każdą kąpielą trochę mniejszy, ale charakter ma wielki.": "A little smaller after every bath, but big on character.",
 "lustrzana": "mirror",
 "Robi wszystko odwrotnie niż ty. Spotkacie się w połowie drogi.": "Does the opposite of whatever you do. You will meet halfway.",
 "Bańka na rybę": "Fish in a bubble",

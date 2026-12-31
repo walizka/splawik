@@ -357,3 +357,19 @@ WYPRAWY.push({ id: 'mydlo', n: 'Kto dmucha te bańki', kto: 'Bóbr', po: 7, w: N
 STYLE.lustrzana = { n: 'lustrzana', d: 'Robi wszystko odwrotnie niż ty. Spotkacie się w połowie drogi.' };
 const LUSTRZANE = new Set(['w11', 'm153', 'm162', 'm182', 'q294', 'q303', 'q313', 't28', 't30']);
 { const stara = stylRyby; stylRyby = f => LUSTRZANE.has(f.id) ? 'lustrzana' : stara(f); }
+
+// ---------- kompan do Bańkowej bryzy ----------
+KOMPANI.mydelek = { n: 'Mydełek', cena: 2500000000, p: ['turbo', 85], k: ['#f0b8d8', '#ffe4f2', '#9fe8ff'], d: 'Z każdą kąpielą trochę mniejszy, ale charakter ma wielki.' };
+{ const stary = rysujKompana; rysujKompana = (c, id, x, y, kier, t, idzie) => {
+  if (id !== 'mydelek') return stary(c, id, x, y, kier, t, idzie);
+  const [a, b, d] = KOMPANI.mydelek.k, m = c.globalAlpha, s = idzie ? Math.abs(Math.sin(t * 10)) : .5 + Math.sin(t * 2.4) * .08, K = [d, '#ffb8ec', '#fff0a8'];
+  c.save(); c.translate(x, y); c.scale(kier, 1); c.lineCap = 'round';
+  c.globalAlpha = m * .35; owal(c, 0, 0, 20 + s * 3, 3.4, '#ffffff'); c.globalAlpha = m;
+  c.save(); c.translate(0, idzie ? -s * 5 : 0); c.rotate(idzie ? Math.sin(t * 10) * .07 : 0); c.scale(1, .94 + s * .1);
+  prost(c, -17, -21, 34, 20, 8, a); prost(c, -13, -18.5, 26, 11, 5, b); owal(c, -9, -5, 3.6, 1.8, '#ffffff', -.2);
+  for (const [X, Y, r] of [[-11, -22, 5], [-4, -25, 6.4], [4, -24, 5.6], [10, -21.5, 4.2], [0, -30, 4.4]]) owal(c, X, Y + Math.sin(t * 2 + X) * .7, r, r, '#ffffff');
+  const mruga = t % 3.9 < .12; for (const X of [2, 11]) { owal(c, X, -13, 2.3, mruga ? .4 : 2.7, '#1a1412'); if (!mruga) owal(c, X + .8, -14, .8, .8, '#ffffff'); }
+  c.strokeStyle = '#8a4a68'; c.lineWidth = 1.4; c.beginPath(); c.arc(6.5, -9.5, 2.4, .3, 2.84); c.stroke(); for (const X of [-2, 15]) owal(c, X, -9.5, 2, 1.3, '#ff8fb8'); c.restore();
+  for (let i = 0; i < 4; i++) { const u = (t * .32 + i / 4) % 1, r = 2.4 + (i % 3) * 1.3 + u * 2.4, X = -6 + i * 5 + Math.sin(t * 1.7 + i * 2) * 6, Y = -32 - u * 34; c.globalAlpha = m * Math.sin(u * 3.14); c.strokeStyle = K[i % 3]; c.lineWidth = 1.4; c.beginPath(); c.arc(X, Y, r, 0, 6.29); c.stroke(); owal(c, X - r * .35, Y - r * .4, r * .24, r * .18, '#ffffff'); }
+  c.restore();
+}; }
