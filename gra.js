@@ -929,7 +929,7 @@ function rysujOgnisko(x, y, m, cn) {
 const GESTY_G = ['macha', 'taniec', 'radosc', 'siad']; let gestW = null, bezRuchu = 0;
 const gest = () => gestW ? gestW.id : bezRuchu > 60 ? 'spi' : bezRuchu > 25 && bezRuchu < 28 ? 'ziewa' : '';
 function zrobGest(id) { if (R.st !== 'spokoj') return; gestW = gestW && gestW.id === id ? null : { id, do: t + GESTY[id].T }; bezRuchu = 0; }
-function ruchGestow(dt) { const rusza = klaw.l || klaw.p || (R.st !== 'spokoj' && R.st !== 'pokaz'); bezRuchu = rusza || panel ? 0 : bezRuchu + dt; if (gestW && (t > gestW.do || rusza)) gestW = null; }
+function ruchGestow(dt) { const rusza = klaw.l || klaw.p || (R.st !== 'spokoj' && R.st !== 'pokaz'); bezRuchu = rusza || panel ? 0 : bezRuchu + dt; if (gestW && (t > gestW.do || rusza || (gestW.id === 'pianka' && ogien() < .1))) gestW = null; }
 function wydra() { WYGLAD.gest = gest(); rysujSiebie(); WYGLAD.gest = ''; }
 // Kompan reaguje na to, co się dzieje: cieszy się, boi bestii, wypatruje ryby w holu i śpi razem z wydrą
 const nastrojKompana = (st, g, boss) => st === 'hol' ? boss ? 'strach' : 'czuwa' : st === 'pokaz' || g === 'radosc' || g === 'taniec' ? 'radosc' : g === 'spi' ? 'spi' : '';
