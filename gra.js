@@ -690,7 +690,7 @@ function swiat(dt) {
 const LAW_T = 120, BUT_T = 100, pamW = {};
 function wspolne() {
   const T = zegar(), z = strefa(S.x), pora = (co, okres, trwa, m) => { const q = T + z * 37 + co * 11, k = Math.floor(q / okres), u = q - k * okres; if (u >= trwa) return null; const nr = (k * 19 + z) * 2 + co; if (!pamW[co] || pamW[co].nr !== nr) pamW[co] = { nr, x: miejsceW(z, nr, m) }; return pamW[co].x ? { ...pamW[co], t: trwa - u } : null; };
-  lawica = pora(0, LAW_T, 75, 130); if (lawica && gra && ostLaw !== lawica.nr) { ostLaw = lawica.nr; toast('Na łowisku kotłuje się ławica! Płyń w ' + (lawica.x < S.x ? 'lewo.' : 'prawo.'), 'dobrze'); }
+  lawica = pora(0, LAW_T, 75, 130); if (lawica && gra && !N && ostLaw !== lawica.nr) { ostLaw = lawica.nr; toast('Na łowisku kotłuje się ławica! Płyń w ' + (lawica.x < S.x ? 'lewo.' : 'prawo.'), 'dobrze'); }
   butelka = pora(1, BUT_T, 85, 60); if (butelka && S.but.includes(butelka.nr)) butelka = null;
   // Cienie ryb pływają w tę i z powrotem wokół stałych miejsc
   cienie.length = 0; for (let i = Math.floor((kam - 1100) / 137); i <= (kam + 1100) / 137; i++) { const f = cienR(i); if (!f) continue; const a = T * f.w + f.o; f.x = f.x0 + Math.sin(a) * f.a; f.v = Math.cos(a); cienie.push(f); }
