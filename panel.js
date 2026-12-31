@@ -19,7 +19,7 @@ const E = {
   wydarzenie: [() => wybor('e1', 'Które', Object.entries(WYDARZENIA).map(([k, w]) => [k, w.n + ': ' + w.b])), () => ({ id: $('e1').value }), () => WYDARZENIA[$('e1').value].n],
   mutacja: [() => wybor('e1', 'Mutacja', MUT) + pole('e2', 'Szansa w %', 50, 1, 100), () => ({ m: $('e1').value, szansa: lz('e2') }), () => nazwa('e1') + ' na ' + lz('e2') + '%'],
   mnoznik: [() => `<div class="rzad">${pole('e1', 'Ceny ryb ×', 2, 1, 100, .5)}${pole('e2', 'Doświadczenie ×', 2, 1, 100, .5)}</div><div class="rzad">${pole('e3', 'Szczęście +', 0, 0, 1000, 10)}${pole('e4', 'Szybkość brań ×', 1, 1, 10, .5)}</div>`, () => ({ cena: lz('e1'), xp: lz('e2'), szcz: lz('e3') / 100, tempo: lz('e4') }), () => `ceny ×${lz('e1')}, doświadczenie ×${lz('e2')}, szczęście +${lz('e3')}, brania ×${lz('e4')}`],
-  lowy: [() => wybor('e1', 'Bestia', BESTIE.map(b => [b.id, b.n])) + wybor('e2', 'Łowisko', STREFY.slice(0, TAJNE).map((s, i) => [i, s.n])), () => ({ id: $('e1').value, z: lz('e2') }), () => nazwa('e1') + ', ' + nazwa('e2')],
+  lowy: [() => wybor('e1', 'Bestia', BESTIE.map(b => [b.id, b.n])) + wybor('e2', 'Łowisko', STREFY.map((s, i) => [i, s.n + (i < TAJNE ? '' : ' (tajne)')])), () => ({ id: $('e1').value, z: lz('e2') }), () => nazwa('e1') + ', ' + nazwa('e2')],
   wladca: [() => wybor('e2', 'Łowisko', STREFY.map((s, i) => [i, s.n + ': ' + WLADCY[i].n])), () => ({ z: lz('e2') }), () => 'władca ' + nazwa('e2')],
   pogoda: [() => wybor('e1', 'Pogoda', Object.entries(POGODY).map(([k, p]) => [k, p.n || k])), () => ({ id: $('e1').value }), () => 'pogoda ' + nazwa('e1')],
 };
