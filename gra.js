@@ -173,7 +173,7 @@ function wcisnij() {
   else if (R.st === 'spokoj') { if (R.blok > t) return; R = { st: 'laduj', sila: 0, f: 0 }; if (!przyneta()) S.przyneta = null; }
   else if (R.st === 'czeka') { if (R.skub > 0) toast('Za wcześnie! To było tylko skubnięcie.', 'zle'); zwin(); }
   else if (R.st === 'branie') zatnij();
-  else if (R.st === 'hol') R.trzyma = true;
+  else if (R.st === 'hol') { R.trzyma = true; kontra(); }
 }
 function pusc() {
   if (R.st === 'laduj') {
@@ -348,25 +348,49 @@ function rysujPokazy() {
   const g = pozGracza(), h = R.st === 'hol', x = h ? R.x + (R.ryba - .5) * 90 : 0;
   if (h && R.przysp > 1.05) rysujSzal(c, t, x, Math.min(1, (R.przysp - 1) / 1.2), R.szal > 0);
   if (h) for (const [id, v] of WEDKI[S.wedka].pas || []) if (STALE_POKAZY[id] && (id !== 'turbo' || !spokojnie)) { c.save(); STALE_POKAZY[id](c, t, v, { x, gx: S.x, gy: g.y, kier: S.kier, kat: katWedki().kat, poziom: Math.floor(R.disco || 0), perly: (R.perly || 0) % (pas('gwiazdozbior') || 1) }); c.restore(); }
+  if (h) rysujWyskok();
   for (const e of efekty) { c.save(); RYSUJ_POKAZ[e.id](c, e.t / e.T, t, { x: h ? x : e.x, gx: S.x, gy: g.y - 24, s: e.s, los: e.los }); c.restore(); }
   c.textAlign = 'center'; c.lineJoin = 'round'; for (const n of napisy) { const q = Math.min(1, n.t * 7), y = -214 - n.t * 22; c.save(); c.translate(n.x, y); c.scale(.5 + q * .5, .5 + q * .5); c.globalAlpha = Math.min(1, (1.2 - n.t) * 3); c.font = '800 54px "Baloo 2","Arial Black",sans-serif'; c.strokeStyle = '#10131f'; c.lineWidth = 11; c.strokeText(n.s, 0, 0); c.fillStyle = n.k; c.fillText(n.s, 0, 0); c.restore(); } c.globalAlpha = 1;
+}
+// Wyskok: w trakcie holu ryba wyskakuje z wody. Kliknięcie, gdy pierścień dojdzie do złotego koła, daje skok postępu.
+let skokow = 0; // trafione wyskoki od wejścia do gry: po pierwszym podpowiedź znika
+const SKOK = { T: 1.25, cel: .72, dobrze: .13, idealnie: .05, progi: [.5, .74] };
+function wyskoki(dt) {
+  if (R.skok) { if ((R.skok.t += dt) >= SKOK.T) { R.skok = null; bryzg(R.x, 0, 26, '#e9fbf6', 1.3); dz('plusk'); } return; }
+  const n = R.skokow || 0, ile = R.boss ? 1 : R.f.r < 1 ? 0 : R.f.r < 3 ? 1 : 2; if (n >= ile || R.ps < SKOK.progi[n] || R.ps > .93 || R.czas < 1.2) return;
+  R.skokow = n + 1; R.skok = { t: 0, wynik: 0, s: Math.random() }; bryzg(R.x, 0, 34, '#e9fbf6', 1.7); wstrzas(.25); dz('plusk'); if (S.dzwiek) ton(330, .35, .08, 'triangle', 0, 880); 
+}
+function kontra() {
+  const q = R.skok; if (!q || q.wynik) return; const d = Math.abs(q.t / SKOK.T - SKOK.cel); q.kiedy = q.t;
+  if (d > SKOK.dobrze) { q.wynik = -1; napisy.push({ x: R.x, s: 'PUDŁO', k: '#b8c8d4', t: 0 }); return; }
+  const id = d <= SKOK.idealnie; q.wynik = id ? 2 : 1; skokow++; R.ps += id ? .18 : .1; napisy.push({ x: R.x, s: id ? 'IDEALNIE!' : 'DOBRZE!', k: id ? '#ffd24f' : '#8fffd0', t: 0 });
+  wstrzas(id ? .5 : .25); for (const k of id ? ['#ffd24f', '#ffffff', '#ff9fd0'] : ['#8fffd0', '#ffffff']) bryzg(R.x, -70, 12, k, 1.6); if (S.dzwiek) (id ? [784, 1047, 1568] : [659, 988]).forEach((f, i) => ton(f, .22, .09, 'triangle', i * .06));
+}
+const wLocie = (q, u = q.t / SKOK.T) => ({ x: R.x + (u - .5) * 130 * (q.s < .5 ? 1 : -1), y: -Math.sin(u * Math.PI) * 150 + 8 });
+// Ryba w locie: łuk nad wodą, krople za ogonem i błysk po trafieniu
+function rysujWyskok() {
+  const q = R.skok; if (!q) return; const u = q.t / SKOK.T, kier = q.s < .5 ? 1 : -1, { x, y } = wLocie(q), kat = -Math.cos(u * Math.PI) * .95, r = R.boss ? 150 : 40 + R.f.r * 6;
+  if (BLASK.poziom) BLASK.dodaj(c, () => BLASK.swiec(c, x, y, r * 2.4, q.wynik > 0 ? '#ffd24f' : RZADKOSCI[R.f.r].k, .5));
+  if (!spokojnie) for (let i = 0; i < 14; i++) { const v = u - i * .022 - .02; if (v < 0) break; const X = R.x + (v - .5) * 130 * kier, Y = -Math.sin(v * Math.PI) * 150 + 8 + i * i * .5; c.globalAlpha = (1 - i / 14) * .8; owal(c, X + Math.sin(i * 7) * 9, Y + Math.cos(i * 5) * 7, 4.5 - i * .25, 4.5 - i * .25, i % 3 ? '#dff8ff' : '#ffffff'); }
+  c.globalAlpha = 1; c.save(); c.translate(x, y); c.scale(kier, 1); c.rotate(kat); rysujRybe(c, R.f, 0, 0, r, t * 2.2, {}); c.restore();
+  if (q.wynik > 0) { const v = (q.t - q.kiedy) / .35; if (v < 1) { c.globalAlpha = 1 - v; c.strokeStyle = q.wynik > 1 ? '#ffd24f' : '#8fffd0'; c.lineWidth = 10 * (1 - v); c.beginPath(); c.arc(x, y, r + v * 120, 0, 7); c.stroke(); if (q.wynik > 1) gwiazda(c, x, y, 70 * (1 - v), '#ffffff', t * 2, 4, .16); c.globalAlpha = 1; } }
 }
 function hol(dt) {
   if (R.czekaS) return;
   R.czas += dt; R.v += (R.trzyma ? 2.7 : -2.4) * dt; R.v *= Math.exp(-1.5 * dt); R.pole += R.v * dt;
   const a = R.szer / 2; if (R.pole < a) { R.pole = a; R.v = Math.abs(R.v) * .3; } if (R.pole > 1 - a) { R.pole = 1 - a; R.v = -Math.abs(R.v) * .3; }
   if ((R.zmiana -= dt) <= 0) nowyRuch();
-  perly(dt); pokazy(dt);
+  perly(dt); pokazy(dt); wyskoki(dt);
   if (pas('dzgn') && (R.dz -= dt) <= 0) { R.dz = 3; R.ps += pas('dzgn') / 100; bryzg(R.x, 0, 8, WEDKI[S.wedka].k); dz('klik'); }
   if (pas('rewia') && R.w_polu && (R.rew = (R.rew ?? 1.5) - dt) <= 0) { R.rew = 3; R.ps += pas('rewia') / 100; R.lod = Math.max(R.lod, 1); for (const k of ['#ff5fc8', '#ffd24f', '#7ff0ff', '#b08fff', '#8dff9f']) bryzg(R.x, -4, 9, k, 1.7); if (S.dzwiek) [784, 988, 1175, 1568].forEach((f, i) => ton(f, .22, .07, 'triangle', i * .06)); }
   if (pas('mroz') && (R.mr -= dt) <= 0) { R.mr = 5; R.lod = Math.max(R.lod, pas('mroz')); } R.lod = Math.max(0, R.lod - dt);
   if (R.w_polu && pas('cisza')) R.tr = Math.max(.05, R.tr * Math.exp(-pas('cisza') / 100 * dt)); if (pas('magnes')) R.v += ogr(R.ryba - R.pole, -.3, .3) * pas('magnes') * 9 * dt;
-  const mx = R.lod ? 0 : (.2 + R.tr * .62) * (R.mn || 1) * dt; if (R.ciag > 0) { R.ciag -= dt; R.ryba += (R.pole - R.ryba) * Math.min(1, dt * 6); } else R.ryba += ogr((R.cel - R.ryba) * 4 * dt, -mx, mx);
+  const mx = R.lod || R.skok ? 0 : (.2 + R.tr * .62) * (R.mn || 1) * dt; if (R.ciag > 0) { R.ciag -= dt; R.ryba += (R.pole - R.ryba) * Math.min(1, dt * 6); } else R.ryba += ogr((R.cel - R.ryba) * 4 * dt, -mx, mx);
   if (WEDKI[S.wedka].fx === 'gwiazdy' && S.dzwiek && (R.nuta = (R.nuta || 0) - dt) <= 0) { R.nuta = .32; ton([523, 587, 698, 784, 880, 1047][Math.floor(los(0, 6))], .7, .045); }
   R.w_polu = Math.abs(R.ryba - R.pole) < a + .012;
-  R.ps += R.w_polu ? dt / (5 + RZADKOSCI[R.f.r].trud * 7) * holX() * R.przysp * (R.ciezka ? .75 : R.boss ? R.tw.hol : 1) : R.czas < 1.2 ? 0 : -dt / (8.5 - R.tr * 3.5) * (1 - tal('cierpliwosc') * .04);
+  if (!R.skok) R.ps += R.w_polu ? dt / (5 + RZADKOSCI[R.f.r].trud * 7) * holX() * R.przysp * (R.ciezka ? .75 : R.boss ? R.tw.hol : 1) : R.czas < 1.2 ? 0 : -dt / (8.5 - R.tr * 3.5) * (1 - tal('cierpliwosc') * .04);
   if (R.w_polu && (R.tik -= dt) <= 0) { dz('tik'); R.tik = .11; } if (Math.random() < dt * 8) bryzg(R.x, 0, 2);
-  if (!R.w_polu && R.czas > 1.2) R.czysto = false; if (pas('cios') && R.ps >= pas('cios') / 100) R.ps = 1;
+  if (!R.w_polu && !R.skok && R.czas > 1.2) R.czysto = false; if (pas('cios') && R.ps >= pas('cios') / 100) R.ps = 1;
   if (R.boss) { R.zapas = Math.min(.12, (R.zapas ?? .12) + R.tw.limit * (R.szal > 0 ? 1 + pas('szal') / 10 : 1) * dt); const d = R.ps - (R.ps0 ?? R.tw.start); if (d > 0) { const u = Math.min(d, R.zapas); R.ps -= d - u; R.zapas -= u; } }
   if (R.ps <= 0 && pas('ratunek') && !R.ratunek) { R.ratunek = true; R.ps = pas('ratunek') / 100; toast('Druga szansa! Ryba wraca.', 'dobrze'); }
   if (R.ps <= 0 && pas('odrodzenie') && !R.odr) { R.odr = true; R.ps = pas('odrodzenie') / 100; turboNa(2, 4); odpal('odrodzenie', pas('odrodzenie')); }
@@ -782,7 +806,7 @@ function rysuj() {
   if (cien9) { c.globalAlpha = .3 + Math.sin(t * 3) * .1; owal(c, cien9.x, 4, 130, 9, '#ff6a4d'); c.globalAlpha = .8; rysujRybe(c, cien9.f, cien9.x, 118, 250, t * .5, { cien: '#04101a', lustro: cien9.l }); c.globalAlpha = 1; owal(c, cien9.x + (cien9.l ? -80 : 80), 104, 5, 5, '#ffcf4f'); }
   if (lowy && lowy.x > L - 700 && lowy.x < P + 700 && !(R.boss && R.f.bestia)) { const X = lowy.x + Math.sin(t * .4) * 70, q = Math.cos(t * .4) < 0; c.globalAlpha = .22 + Math.sin(t * 3) * .08; for (const m of [1, .65, .35]) owal(c, X, 4, 250 * m, 15 * m, '#ff3f2f'); for (let i = 0; i < 12; i++) { const u = (t * .7 + i / 12) % 1; c.globalAlpha = (1 - u) * .7; owal(c, X + Math.sin(i * 5) * 190, 6 - u * 26, 5 * (1 - u) + 2, 5 * (1 - u) + 2, '#e9fbf6'); } c.globalAlpha = .88; rysujRybe(c, lowy.b, X, 150, 430, t * .5, { cien: '#050c14', lustro: q }); c.globalAlpha = 1; owal(c, X + (q ? -140 : 140), 128, 8, 8, '#ff4f3f'); }
   if (R.st === 'hol' && (R.boss || R.f.r > 2)) { const k = R.boss ? '#ff8a4f' : RZADKOSCI[R.f.r].k, q = 26 + Math.sin(t * 6) * 5; c.fillStyle = k; for (const u of [2.4, 1.5, .7]) { c.globalAlpha = .15; c.fillRect(R.x - q * u, -900, q * u * 2, 900); } c.globalAlpha = 1; }
-  if (R.boss && R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 110, 130 - R.ps * 50, R.f.bestia ? 380 : 230, t * 1.6, { lustro: R.cel < R.ryba }); else if (R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 90, 74 - R.ps * 48, 72, t * 1.8, { cien: '#06161c', lustro: R.cel < R.ryba });
+  if (R.st === 'hol' && R.skok) { /* ryba jest w powietrzu: rysuje ją rysujWyskok() */ } else if (R.boss && R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 110, 130 - R.ps * 50, R.f.bestia ? 380 : 230, t * 1.6, { lustro: R.cel < R.ryba }); else if (R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 90, 74 - R.ps * 48, 72, t * 1.8, { cien: '#06161c', lustro: R.cel < R.ryba });
   if (SIEC.inni.size && !S.ukryj) rysujInnych(L, P);
   // łódź i wydra
   const ly = fala(S.lodzX); if (!gosc && (S.tryb === 'lodz' || (S.lodzX > L - 100 && S.lodzX < P + 100))) { rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, false); if (S.tryb === 'lodz') { wydra(); if (!S.ukryj) rysujPasazerow(SIEC.ja, ly - 9); } rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, true); if (S.tryb === 'lodz') { kilwater(S.lodzX, Math.sign(vx) || S.kier, Math.min(1, Math.abs(vx) / 420)); latarenka(S.lodzX, ly, S.kier); }
@@ -867,7 +891,7 @@ function splawik() {
   const p = czubek(), fx = WEDKI[S.wedka].fx; let x, y, gl = 0;
   if (fx) for (let i = 0; i < (spokojnie ? 2 : 6); i++) { const u = (t * .7 + i / 6) % 1, a = i * 2.4 + t; c.globalAlpha = 1 - u; const q = fx === 'ogien' ? [p.x + Math.sin(a * 3) * 5, p.y - u * 34] : fx === 'lod' ? [p.x + Math.sin(a) * 14, p.y + u * 36] : [p.x + Math.cos(a) * 24 * u, p.y + Math.sin(a) * 24 * u]; owal(c, q[0], q[1], 3.4 * (1 - u) + .8, 3.4 * (1 - u) + .8, barwa(fx === 'tecza' ? 'tecza' : WEDKI[S.wedka].k, i * 60)); } c.globalAlpha = 1;
   if (R.st === 'lot') { x = lerp(R.od.x, R.cel, R.f); y = lerp(R.od.y, 0, R.f) - Math.sin(R.f * 3.14) * 95; }
-  else if (['czeka', 'branie', 'hol'].includes(R.st)) { gl = R.st === 'branie' ? 15 + Math.sin(t * 30) * 3 : R.st === 'hol' ? 10 : R.skub > 0 ? 7 : 0; x = R.x + (R.st === 'hol' ? (R.ryba - .5) * 90 : 0); y = fala(x) + gl; }
+  else if (['czeka', 'branie', 'hol'].includes(R.st)) { gl = R.st === 'branie' ? 15 + Math.sin(t * 30) * 3 : R.st === 'hol' ? 10 : R.skub > 0 ? 7 : 0; x = R.x + (R.st === 'hol' ? (R.ryba - .5) * 90 : 0); y = fala(x) + gl; if (R.skok) ({ x, y } = wLocie(R.skok)); }
   else { x = p.x + Math.sin(t * 2) * 2; y = p.y + 24; }
   c.strokeStyle = '#ffffffcc'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(p.x, p.y); c.quadraticCurveTo((p.x + x) / 2, Math.max(p.y, y - 20) * (R.st === 'czeka' ? .55 : .8) + p.y * .2, x, y - 11); c.stroke();
   c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y - 2, 6.5, 0, 3.15); c.fill(); c.fillStyle = '#ff4f32'; c.beginPath(); c.arc(x, y - 2, 6.5, 3.1, 6.3); c.fill(); c.fillRect(x - 1.2, y - 14, 2.4, 7);
@@ -972,6 +996,13 @@ function wskaznik() {
   const rx = wx(R.ryba) + ud; prost(c, rx - 3, y - 7, 6, h + 14, 3, R.lod ? '#6fd0ff' : BLASK.poziom ? rz.k : '#10333a'); if (BLASK.poziom) owal(c, rx, y + h / 2, 23.5, 23.5, R.lod ? '#bfeaff' : rz.k); owal(c, rx, y + h / 2, 21, 21, R.lod ? '#4fa8d8' : '#10333a');
   rysujRybe(c, R.f, rx, y + h / 2, 34, t, S.atlas[R.f.id] ? { lustro: R.cel < R.ryba } : { cien: '#fff', lustro: R.cel < R.ryba });
   for (const q of cc) rysujCiecie(rx, y + h / 2, q);
+  if (R.skok) { // pierścień wyskoku nad paskiem
+    const q = R.skok, u = q.t / SKOK.T, X = W / 2, Y = y - 128, r = 30, R1 = r + Math.max(0, SKOK.cel - u) * 150 - Math.max(0, u - SKOK.cel) * 90, blisko = Math.abs(u - SKOK.cel) <= SKOK.dobrze;
+    c.globalAlpha = Math.min(1, u * 9, (1 - u) * 9); owal(c, X, Y, 58, 58, '#10333ad9'); c.lineWidth = 13; c.strokeStyle = '#ffc83d'; c.beginPath(); c.arc(X, Y, r, 0, 7); c.stroke(); c.lineWidth = 4; c.strokeStyle = '#fff4c8'; c.beginPath(); c.arc(X, Y, r, 0, 7); c.stroke();
+    if (q.wynik) { c.font = '800 34px "Baloo 2","Arial Black",sans-serif'; c.textAlign = 'center'; c.fillStyle = q.wynik > 1 ? '#ffd24f' : q.wynik > 0 ? '#8fffd0' : '#ff8f7a'; c.fillText(q.wynik > 1 ? '★' : q.wynik > 0 ? '✓' : '✗', X, Y + 12); }
+    else { c.lineWidth = 5; c.strokeStyle = blisko ? '#ffffff' : '#7fe8ff'; c.beginPath(); c.arc(X, Y, Math.max(3, R1), 0, 7); c.stroke(); }
+    if (!skokow) { c.font = '800 17px "Baloo 2","Arial Black",sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#10333a'; c.strokeText('Kliknij, gdy pierścień dojdzie do złotego koła', X, Y - 70); c.fillStyle = '#ffffff'; c.fillText('Kliknij, gdy pierścień dojdzie do złotego koła', X, Y - 70); } c.globalAlpha = 1;
+  }
   prost(c, x, y + h + 13, s, 12, 6, '#ffffff2e'); if (R.ps > .01) prost(c, x, y + h + 13, Math.max(12, s * ogr(R.ps, 0, 1)), 12, 6, R.ps < .2 ? '#ff6a4d' : '#ffc83d');
   if (BLASK.poziom && R.ps > .01) { const px = x + Math.max(12, s * ogr(R.ps, 0, 1)) - 6; BLASK.dodaj(c, () => BLASK.swiec(c, px, y + h + 19, 20 + R.ps * 16 + (spokojnie ? 0 : Math.sin(t * 9) * 3), R.ps < .2 ? '#ff6a4d' : '#ffd86f', .9)); }
   c.globalAlpha = 1; c.font = '800 14px Nunito,sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(S.zlowione < 4 ? 'Trzymaj: w prawo. Puść: w lewo.' : S.zlowione < 8 ? 'Najedź polem na perłę: więcej postępu i lepsza cena.' : STYLE[R.boss ? STYLE_WLADCY[R.faza - 1] : R.styl].d, x + s / 2, y + h + 46);
