@@ -123,3 +123,28 @@ function nagrodaPolowu(int $gracz, int $d): void {
         pytaj('INSERT INTO prezenty (gracz, typ, dane, czas) VALUES (?, ?, ?, ?)', [$gracz, 'kasa', json_encode(['n' => (int)round($l[$i]['baza'] * 60), 'za' => 'Nagroda za Wspólny połów.'], JSON_UNESCAPED_UNICODE), time()]);
     });
 }
+
+// Turniej Graczy: pierwsze 10 minut każdej godziny. Punkty tylko z przyjętych zapisów, bez względu na łowisko; nagroda idzie jako prezent.
+const TURG_S = 600, TURG_ZAPAS = 20, TURG_PKT = [10, 18, 35, 80, 200, 500], TURG_NAG = [90, 50, 30], TURG_UDZIAL = 10, TURG_MIN = 30;
+function dolozTurg(int $gracz, array $ryby, ?int $t = null): void {
+    $t ??= time(); if (!$ryby || $t % 3600 >= TURG_S + TURG_ZAPAS) return; $nr = intdiv($t, 3600); $p = 0; foreach ($ryby as $q) $p += (int)round((TURG_PKT[$q[0]] ?? 500) * ($q[1] ? 1.5 : 1) * ($q[2] ? 1.3 : 1));
+    if (!pytaj('UPDATE turg SET pkt = pkt + ?, ryby = ryby + ? WHERE nr = ? AND gracz = ?', [$p, count($ryby), $nr, $gracz])->rowCount()) pytaj('INSERT INTO turg (nr, gracz, pkt, ryby) VALUES (?, ?, ?, ?)', [$nr, $gracz, $p, count($ryby)]);
+}
+function miejsceTurg(int $nr, int $gracz, int $pkt): int { return 1 + (int)wartosc('SELECT COUNT(*) FROM turg t JOIN gracze g ON g.id = t.gracz WHERE t.nr = ? AND g.ban = 0 AND (t.pkt > ? OR (t.pkt = ? AND t.gracz < ?))', [$nr, $pkt, $pkt, $gracz]); }
+function widokTurg(int $gracz, ?int $t = null): array {
+    $t ??= time(); $nr = intdiv($t, 3600); $s = $t % 3600; $koniec = $s >= TURG_S + TURG_ZAPAS;
+    foreach (pytaj('SELECT nr, pkt FROM turg WHERE gracz = ? AND nagr = 0 AND nr <= ?', [$gracz, $koniec ? $nr : $nr - 1])->fetchAll() as $q) nagrodaTurg($gracz, (int)$q['nr'], (int)$q['pkt']);
+    $moj = wiersz('SELECT pkt, ryby FROM turg WHERE nr = ? AND gracz = ?', [$nr, $gracz]);
+    return ['nr' => $nr, 'trwa' => $s < TURG_S, 'zost' => $s < TURG_S ? TURG_S - $s : 3600 - $s, 'pkt' => (int)($moj['pkt'] ?? 0), 'ryby' => (int)($moj['ryby'] ?? 0), 'm' => $moj ? miejsceTurg($nr, $gracz, (int)$moj['pkt']) : 0,
+        'top' => array_map(fn($q) => [$q['nick'], (int)$q['pkt'], (int)$q['gracz'] === $gracz], pytaj('SELECT g.nick, t.pkt, t.gracz FROM turg t JOIN gracze g ON g.id = t.gracz WHERE t.nr = ? AND g.ban = 0 ORDER BY t.pkt DESC, t.gracz LIMIT 10', [$nr])->fetchAll())];
+}
+// Miejsca na podium liczą się od dwóch graczy z punktami, żeby nikt nie wygrywał sam ze sobą
+function nagrodaTurg(int $gracz, int $nr, int $pkt): void {
+    razem(function () use ($gracz, $nr, $pkt) {
+        if (!pytaj('UPDATE turg SET nagr = 1 WHERE nr = ? AND gracz = ? AND nagr = 0', [$nr, $gracz])->rowCount()) return; if ($pkt < TURG_MIN) return;
+        $osob = (int)wartosc('SELECT COUNT(*) FROM turg t JOIN gracze g ON g.id = t.gracz WHERE t.nr = ? AND g.ban = 0 AND t.pkt >= ?', [$nr, TURG_MIN]); $m = miejsceTurg($nr, $gracz, $pkt); $x = $osob > 1 ? TURG_NAG[$m - 1] ?? TURG_UDZIAL : TURG_UDZIAL;
+        $z = json_decode((string)wartosc('SELECT zapis FROM gracze WHERE id = ?', [$gracz]), true) ?: []; $l = gra()['strefy']; $i = max(0, min(count($l) - 1, (int)($z['dalej'] ?? 0)));
+        pytaj('INSERT INTO prezenty (gracz, typ, dane, czas) VALUES (?, ?, ?, ?)', [$gracz, 'kasa', json_encode(['n' => (int)round($l[$i]['baza'] * $x), 'za' => $osob > 1 ? 'Turniej Graczy, miejsce ' . $m . '.' : 'Udział w Turnieju Graczy.'], JSON_UNESCAPED_UNICODE), time()]);
+    });
+    pytaj('DELETE FROM turg WHERE nr < ? AND nagr = 1', [$nr - 72]);
+}

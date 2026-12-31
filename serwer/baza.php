@@ -16,7 +16,7 @@ const TYPY_EVENTOW = ['wydarzenie', 'mutacja', 'mnoznik', 'pogoda', 'lowy', 'wla
 // serwer/config.php zapisuje instalator. Bez niego gra używa pliku SQLite.
 function config(): array { static $c = null; if ($c === null) { $p = __DIR__ . '/config.php'; $c = !getenv('SPLAWIK_DB') && is_file($p) ? (array)require $p : ['typ' => 'sqlite']; } return $c; }
 function mysql(): bool { return config()['typ'] === 'mysql'; }
-const BAZA_WERSJA = 6; // 3: adresy IP graczy i bany IP, 4: handel, 5: rynek, 6: wspólny połów
+const BAZA_WERSJA = 7; // 3: adresy IP graczy i bany IP, 4: handel, 5: rynek, 6: wspólny połów, 7: Turniej Graczy
 function schemat(bool $my): array {
     $id = $my ? 'BIGINT PRIMARY KEY AUTO_INCREMENT' : 'INTEGER PRIMARY KEY AUTOINCREMENT'; $k = $my ? 'VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin' : 'TEXT'; $d = $my ? 'DOUBLE' : 'REAL'; $t = $my ? 'MEDIUMTEXT' : 'TEXT'; $i = $my ? 'BIGINT' : 'INTEGER'; $e = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4' : '';
     $tab = [
@@ -29,6 +29,7 @@ function schemat(bool $my): array {
         "handel (id $id, a $i NOT NULL, b $i NOT NULL, stan $k NOT NULL, oferta_a $t NOT NULL, oferta_b $t NOT NULL, ok_a $i NOT NULL, ok_b $i NOT NULL, wersja $i NOT NULL, czas $d NOT NULL, zmiana $d NOT NULL)",
         "rynek (id $id, gracz $i NOT NULL, stan $k NOT NULL, rzecz $t NOT NULL, kasa $d NOT NULL, za $t, zaplata $t, czas $d NOT NULL, FOREIGN KEY (gracz) REFERENCES gracze(id) ON DELETE CASCADE)",
         "polow (dzien $i NOT NULL, gracz $i NOT NULL, ile $i NOT NULL, nagr $i NOT NULL DEFAULT 0, PRIMARY KEY (dzien, gracz), FOREIGN KEY (gracz) REFERENCES gracze(id) ON DELETE CASCADE)",
+        "turg (nr $i NOT NULL, gracz $i NOT NULL, pkt $i NOT NULL, ryby $i NOT NULL, nagr $i NOT NULL DEFAULT 0, PRIMARY KEY (nr, gracz), FOREIGN KEY (gracz) REFERENCES gracze(id) ON DELETE CASCADE)",
         "ustawienia (klucz $k PRIMARY KEY, wartosc $t NOT NULL)", "proby (klucz $k NOT NULL, czas $i NOT NULL)", "dziennik (id $id, czas $i NOT NULL, opis $t NOT NULL)"];
     return array_map(fn($q) => "CREATE TABLE IF NOT EXISTS $q$e", $tab);
 }
