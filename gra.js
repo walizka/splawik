@@ -184,7 +184,7 @@ function wyladuj() {
 const wLawicy = x => lawica && Math.abs(lawica.x - x) < 120;
 // ---------- Wielkie Łowy: bestia pojawia się na innym łowisku i trzeba do niej popłynąć ----------
 const LOWY_T = 360, mmss = v => Math.floor(Math.ceil(v) / 60) + ':' + String(Math.ceil(v) % 60).padStart(2, '0');
-let lowy = null, nastLowy = 300, ostBestia = '';
+let lowy = null, nastLowy = 120, ostBestia = '';
 // Miejsce na łowisku wyliczone z numeru eventu: u każdego gracza wychodzi to samo
 function miejsceW(z, nr, m) { const a = z < TAJNE ? Math.max(STREFY[z].od, 1240) + 260 : STREFY[z].od + 170, b = z < TAJNE ? Math.min(STREFY[z].do, KONIEC) - 320 : STREFY[z].do - 170; for (let i = 0; i < 200; i++) { const q = Math.round(lerp(a, b, losZ(nr % 9973 + 1, i))); if (!naLadzie(q - m) && !naLadzie(q + m)) return q; } return 0; }
 function zacznijLowy(id, gdzie, nr) {
@@ -194,7 +194,7 @@ function zacznijLowy(id, gdzie, nr) {
   lowy = { b, z, x, t: LOWY_T }; ostBestia = b.id; wstrzas(.7); if (S.dzwiek) { ton(55, 1.8, .22, 'sawtooth', 0, 38); ton(82, 1.4, .14, 'sawtooth', .5, 46); } toast('Wielkie Łowy! ' + b.n + ' pojawia się na łowisku ' + STREFY[z].n + '. Płyń tam!', 'zle'); return lowy;
 }
 function lowyKrok(dt) {
-  if (lowy) { if (!R.boss && R.wl === undefined && (lowy.t -= dt) <= 0) { toast(lowy.b.n + ' wraca w głębiny.'); lowy = null; nastLowy = los(480, 780); } }
+  if (lowy) { if (!R.boss && R.wl === undefined && (lowy.t -= dt) <= 0) { toast(lowy.b.n + ' wraca w głębiny.'); lowy = null; nastLowy = los(180, 330); } }
   else if (!SIEC.nick && gra && S.dalej > 0 && S.zlowione > 9 && !tur && R.st !== 'hol' && (nastLowy -= dt) <= 0) { if (!zacznijLowy()) nastLowy = 30; }
 }
 let wladca = null, nastWl = 110, trzes = 0, komX = 0;
@@ -228,7 +228,7 @@ function wygrana() {
 function pokonaj() {
   const f = R.f, b = !!f.bestia, z = R.z, baza = STREFY[z].baza * (1 + tal('pogromca') * .1), pierwszy = b ? !S.bestie[f.id] : !S.wladcy[z];
   const premia = pierwszy ? b ? BESTIA_PREMIA : Math.round(baza * 90) : 0, v = b ? Math.round(BESTIA_CENA * (1 + tal('pogromca') * .1)) : Math.round(baza * 60); S.kasa += premia;
-  if (b) { S.bestie[f.id] = (S.bestie[f.id] || 0) + 1; if (R.serw) S.prez.push(-R.serw); lowy = null; nastLowy = los(480, 780); if (pierwszy) dajWedke(f.wedka); } else { S.wladcy[z] = (S.wladcy[z] || 0) + 1; if (R.serw) S.prez.push(-R.serw); }
+  if (b) { S.bestie[f.id] = (S.bestie[f.id] || 0) + 1; if (R.serw) S.prez.push(-R.serw); lowy = null; nastLowy = los(180, 330); if (pierwszy) dajWedke(f.wedka); } else { S.wladcy[z] = (S.wladcy[z] || 0) + 1; if (R.serw) S.prez.push(-R.serw); }
   punktyTur(150); passa++; dodajXp((b ? 900 : 500) * (1 + z * .5));
   if (!b && !S.kompani.includes('iskra')) { S.kompani.push('iskra'); toast('Nowy kompan: ' + KOMPANI.iskra.n + '!', 'dobrze'); S.kompan = S.kompan || 'iskra'; } if (Object.keys(S.wladcy).length >= 9 && !S.kompani.includes('smoczek')) { S.kompani.push('smoczek'); toast('Nowy kompan: ' + KOMPANI.smoczek.n + '!', 'dobrze'); }
   // Zdobycz od razu trafia do siatki; „Wypuść” zamienia ją na monety

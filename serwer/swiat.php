@@ -71,8 +71,8 @@ function swiat(float $t): void {
         foreach (array_keys($strefy) as $z) { $q = $s['wl'][$z] ?? null; if (in_array($z, $sa, true)) $q = $t + random_int(120, 200); elseif ($pora($q, 50, 100)) { $nowy('wladca', ['z' => $z], WLADCA_T); $q = $t + WLADCA_T + random_int(120, 200); } $wl[$z] = $q; }
         $s['wl'] = $wl;
 
-        $s['lowy'] ??= null; if (!empty($trwa['lowy'])) $s['lowy'] = $t + random_int(480, 780);
-        elseif ($gracze && $pora($s['lowy'], 300, 480)) {
+        $s['lowy'] ??= null; if (!empty($trwa['lowy'])) $s['lowy'] = $t + random_int(180, 330); // tyle spokoju po każdej bestii
+        elseif ($gracze && $pora($s['lowy'], 60, 150)) {
             // Łowisko, na które dopłynął już ktoś z obecnych
             $z = json_decode((string)wartosc('SELECT zapis FROM gracze WHERE id = ?', [$gracze[array_rand($gracze)]['id']]), true) ?: []; $dalej = max(0, min($G['TAJNE'] - 1, (int)($z['dalej'] ?? 0)));
             $l = array_filter($G['bestie'], fn($b, $k) => $b['od'] <= max(1, $dalej) && $k !== ($s['ostBestia'] ?? ''), ARRAY_FILTER_USE_BOTH); if ($l) { $s['ostBestia'] = (string)array_rand($l); $nowy('lowy', ['id' => $s['ostBestia'], 'z' => random_int(0, $dalej)], LOWY_T); }
