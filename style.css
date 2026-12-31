@@ -240,3 +240,5 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 @media(min-width:761px) and (max-width:1360px) and (min-height:561px){.wholu #czat{bottom:calc(max(118px,20vh) + 58px);height:min(200px,28vh)}}
 /* wyprawy: wędka z nagrody obok tekstu, a nie pod nim */
 @media(min-width:761px){.zwedka{grid-template-columns:minmax(0,1fr) 250px;column-gap:18px;align-content:start}.zwedka>*{grid-column:1}.zwedka>.mala{grid-column:2;grid-row:1/span 5;width:100%;align-self:center}}
+/* Kamień run: wędka i jej runa obok siebie */
+.para{display:flex;gap:10px}.para canvas{width:220px;max-width:calc(50% - 5px);border-radius:12px;display:block}
