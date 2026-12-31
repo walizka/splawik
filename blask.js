@@ -380,11 +380,18 @@ const BLASK = (() => {
       for (let i = 0; i < (malo ? 14 : 60); i++) { const s = szer + 40, x = mod(los(i, 541) * s - kam * (i % 2 ? 1 : .85), s) - 20 + Math.sin(t * .7 + i) * 9, nad = i % 4 === 0, u = (t * (.06 + los(i, 542) * .07) + los(i, 543)) % 1, y = nad ? sy - u * 95 : sy + 14 + los(i, 544) * (wys - sy - 20) - u * 18, a = Math.sin(u * 3.14) * m; swiec(c, x, y, nad ? 9 : 12, i % 3 ? '#4fc8ff' : '#6fffd8', a * .8); swiec(c, x, y, 2.6, '#ffffff', a); }
     });
   };
+  // Świecący przypływ pod wodą: plankton w głębi, który rozbłyska przy nurku
+  const planktonPod = (e, malo) => {
+    const { c, L, P, G, B, t, x: nx, y: ny } = e, K = 92; dodaj(c, () => {
+      for (let i = Math.floor(L / 420) - 1; i <= P / 420 + 1; i++) for (let j = Math.max(0, Math.floor(G / 360) - 1); j <= B / 360 + 1; j++) { const s = i * 37 + j * 101 + 5000; swiec(c, (i + los(s, 551)) * 420 + Math.sin(t * .2 + s) * 40, (j + los(s, 552)) * 360 + 60, 150 + los(s, 553) * 120, s % 3 ? '#1f7fff' : '#2fffd0', .16 + .1 * Math.sin(t * .7 + s), 80 + los(s, 554) * 60); }
+      for (let i = Math.floor(L / K); i <= P / K; i++) for (let j = Math.max(0, Math.floor(G / K)); j <= B / K; j++) { const s = i * 53 + j * 197 + 9000; if (malo && s % 3) continue; const x = (i + los(s, 561)) * K + Math.sin(t * .6 + s) * 12, y = (j + los(s, 562)) * K + Math.cos(t * .5 + s) * 10; if (y < 12) continue; const d = Math.hypot(x - nx, y - ny), m = Math.max(0, 1 - d / 210), a = .3 + .3 * Math.sin(t * 1.4 + s * 2.3) + m * .7; swiec(c, x, y, 9 + m * 17, s % 3 ? '#4fc8ff' : '#6fffd8', a); if (m > .1 || s % 4 === 0) swiec(c, x, y, 2.6 + m * 1.6, '#ffffff', a); }
+    });
+  };
   return {
     get poziom() { return poziom(); }, get tryb() { return tryb; }, TRYBY, DAL, KRAJ, KLIMAT, swiec, dodaj,
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
-    wiatr, zacmienie, przyplyw, gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, fajerwerki, opar, deszcz, tecza, teczaWoda, piorun, toniePod, blaskPod, koniec, wyskok, karta,
+    wiatr, zacmienie, przyplyw, planktonPod, gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, fajerwerki, opar, deszcz, tecza, teczaWoda, piorun, toniePod, blaskPod, koniec, wyskok, karta,
   };
 })();
