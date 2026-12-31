@@ -289,6 +289,9 @@ function nowyRuch() {
   if (styl === 'sprinter') { R.rwie = !R.rwie; if (R.rwie) { R.cel = r < .5 ? los(.55, .55 + s * .7) : los(.45 - s * .7, .45); R.mn = 1.2; R.zmiana = los(.6, 1); } else { R.cel = r + los(-.03, .03); R.mn = .4; R.zmiana = los(.9, 1.7) * wolno; } R.cel = w(R.cel); return; }
   if (styl === 'drgacz') { R.cel = w(r + los(-.2, .2) * (1 + R.tr) + (.5 - r) * .08); R.mn = 1.5; R.zmiana = los(.25, .5); return; }
   if (styl === 'falowa') { R.gora = !R.gora; const q = los(.14, .18 + s * .3); R.cel = w(.5 + (R.gora ? q : -q)); R.mn = .78; R.zmiana = los(1, 1.5); return; }
+  if (styl === 'spirala') { R.krag = ((R.krag || 0) + 1) % 6; R.gora = !R.gora; const q = R.krag * (.05 + s * .07); R.cel = w(.5 + (R.gora ? q : -q)); R.mn = .7 + R.krag * .09; R.zmiana = los(.7, 1) * wolno; return; }
+  if (styl === 'skoczek') { R.str = R.str || (r < .5 ? 1 : -1); if (r > .84) R.str = -1; if (r < .16) R.str = 1; R.hop = !R.hop; R.cel = R.hop ? w(r + R.str * los(.16, .2 + s * .35)) : r; R.mn = R.hop ? 1.7 : .3; R.zmiana = R.hop ? los(.35, .5) : los(.2, .4) * wolno; return; }
+  if (styl === 'spioch') { R.spi = !R.spi; if (R.spi) { R.cel = w(r + (.5 - r) * .15); R.mn = .25; R.zmiana = los(1.4, 2.4) * wolno; } else { R.cel = w(r < .5 ? r + los(.2, .22 + s) : r - los(.2, .22 + s)); R.mn = 1.3; R.zmiana = los(.6, 1); } return; }
   if (styl === 'nurek' && Math.random() < .55) { R.cel = Math.random() < .7 === r < .5 ? .07 : .93; R.zmiana = los(1.1, 2) * wolno; return; }
   if (styl === 'oszust') { if (!R.zwod) { R.zwod = Math.random() < .5 ? 1 : -1; if (r < .25) R.zwod = -1; if (r > .75) R.zwod = 1; R.cel = w(r + R.zwod * .08); R.zmiana = .32; } else { R.cel = w(r - R.zwod * los(.15, s + .1)); R.zwod = 0; R.mn = 1.15; R.zmiana = los(.9, 1.7) * wolno; } return; }
   R.cel = w(r + los(-s, s)); if (Math.abs(R.cel - r) < .06) R.cel = w(1 - r) * .3 + r * .7; R.zmiana = los(.8, 2) * wolno;

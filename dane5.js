@@ -9,10 +9,15 @@ const STYLE = {
   falowa:   { n: 'falowa',   d: 'Płynie falą: w jedną stronę i z powrotem.' },
   nurek:    { n: 'nurek',    d: 'Ucieka do krawędzi paska.' },
   oszust:   { n: 'oszust',   d: 'Rusza w jedną stronę, a ucieka w drugą.' },
+  spirala:  { n: 'spirala',  d: 'Buja się coraz szerzej, a potem wraca na środek.' },
+  skoczek:  { n: 'skoczek',  d: 'Skacze krótko w jedną stronę, aż do krawędzi, i zawraca.' },
+  spioch:   { n: 'śpioch',   d: 'Drzemie w miejscu, a potem budzi się z szarpnięciem.' },
 };
 const STYL_KSZTALTU = { miecz: 'sprinter', rekin: 'sprinter', wegorz: 'falowa', meduza: 'falowa', kula: 'drgacz', krab: 'nurek', plaszczka: 'nurek', zolwryba: 'nurek', kalmar: 'oszust', latarnia: 'oszust' };
+// Co druga ryba z tych kształtów ma nowszy styl, zawsze ten sam dla danego gatunku
+const STYL_DRUGI = { meduza: 'spirala', wegorz: 'spirala', kula: 'skoczek', krab: 'skoczek', zolwryba: 'spioch', plaszczka: 'spioch' };
 function stylRyby(f) {
-  if (f.z === 0 && f.r === 0) return 'spokojna';
+  if (f.z === 0 && f.r === 0) return 'spokojna'; if (f.z > 0 && STYL_DRUGI[f.s] && [...f.id].reduce((a, q) => a + q.charCodeAt(0), 0) % 2) return STYL_DRUGI[f.s];
   return STYL_KSZTALTU[f.s] || ['spokojna', 'drgacz', 'spokojna', 'sprinter', 'falowa'][[...f.id].reduce((a, q) => a + q.charCodeAt(0), 0) % 5];
 }
 const STYLE_WLADCY = ['falowa', 'sprinter', 'oszust']; // po jednym na fazę
