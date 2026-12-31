@@ -44,6 +44,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Ławice, butelki, pora dnia, spadające monety i paczki, cienie i skoki ryb oraz pioruny każdy wylicza ze wspólnego zegara `zegar()` (czas serwera) i `ziarno(...)`. Wszystko, co widać w świecie, ma być u każdego w tym samym miejscu: nie używaj tam `los()` ani `Math.random()`.
 - `serwer/handel.php`: handel. Serwer zmienia oba zapisy w jednej transakcji i zapisuje numer wymiany (`hid`) w kontroli; zapis z innym `hid` dostaje 425. Lista rzeczy bez handlu jest w `naWymiane()` i w `NAGRODY_W` w `gra.js`: nagród, które gra daje za darmo, nie wolno tam wpuścić.
 - `serwer/rynek.php`: rynek. Gracz wystawia jedną rzecz za monety albo za inną rzecz. Rzecz od razu schodzi z zapisu i leży w tabeli `rynek`, a zapłata czeka na odebranie. Każda zmiana zapisu idzie przez `zmienZapis()` i dostaje `hid`, tak jak handel. Okno jest w `gra.js` (`oknoRynku`), a oferty z nieznaną rzeczą gra pomija.
+- Tropy (`TROPY` w `dane12.js`): trzy zagadki dziennie, u każdego te same. Rybę dnia liczy `tropRyba()` w `gra.js` i w `kontrola.php`, oba muszą dawać to samo.
 - Łodzi z `lim: 1` nie ma w sprzedaży (decyzja właściciela): można je dostać tylko z panelu, z handlu albo z rynku. Pilnuje tego też `kontrola.php`.
 - `serwer/aktualizacja.php`: przycisk w panelu admina pobiera pliki z `main` na GitHubie (repo musi być publiczne). Nowy rodzaj pliku dopisz do `plikGry()`. Wszystko, co trafi na `main`, trafi do graczy po kliknięciu, więc `main` musi zawsze działać.
 - `./paczka.sh` dopisuje też w `index.html` skróty plików (`?v=...`), żeby po aktualizacji przeglądarka nie mieszała starych plików z nowymi.
@@ -67,5 +68,5 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Gdy pracujesz dla kogoś innego, zrób osobną gałąź i otwórz pull request do `main`. Zatwierdza go właściciel.
 
 ## Stan
-- Gotowe: 185 wędek (4 tylko dla admina, najdroższa za 10 mld), 200 ryb, 28 łowisk (19 tajnych), 63 mutacje, 28 władców, 13 bestii, 26 kompanów, 28 strojów, 25 łodzi, 16 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
+- Gotowe: 186 wędek (4 tylko dla admina, najdroższa za 10 mld), 200 ryb, 28 łowisk (19 tajnych), 63 mutacje, 28 władców, 13 bestii, 26 kompanów, 28 strojów, 25 łodzi, 16 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
 - Do sprawdzenia: prawdziwy telefon, dźwięk na słuch, tempo zarabiania przy zwykłej grze.

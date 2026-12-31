@@ -28,7 +28,7 @@ function czysty(array $d): array {
     $f = $T('fab'); $s['fab'] = ['i' => $C($f['i'] ?? null, 0, count($G['fabula']), 0), 'ile' => $C($f['ile'] ?? null, 0, 1e9, 0)];
     $s['wyp'] = []; foreach ($G['wyprawy'] as $w) { $q = $T('wyp')[$w['id']] ?? null; $s['wyp'][$w['id']] = is_array($q) ? ['k' => $C($q['k'] ?? null, 0, count($w['kroki']), 0), 'ile' => $C($q['ile'] ?? null, 0, 1e9, 0)] : ['k' => 0, 'ile' => 0]; }
     $s['siatka'] = $ryba($T('siatka')); $s['akw'] = array_slice($ryba($T('akw')), 0, $s['akwM']); $s['danie'] = is_string($T('danie')['id'] ?? null) && isset($G['dania'][$T('danie')['id']]) ? $T('danie')['id'] : null;
-    $s['nast'] = []; foreach (array_slice($T('nast'), 0, 200) as $q) if (is_array($q) && is_string($q['f'] ?? null) && isset($G['ryby'][$q['f']])) $s['nast'][] = $q['f'] . '|' . (is_string($q['m'] ?? null) ? $q['m'] : ''); return $s;
+    $s['nast'] = []; foreach (array_slice($T('nast'), 0, 200) as $q) if (is_array($q) && is_string($q['f'] ?? null) && isset($G['ryby'][$q['f']])) $s['nast'][] = $q['f'] . '|' . (is_string($q['m'] ?? null) ? $q['m'] : ''); $f = $T('trop'); $s['trop'] = ['d' => $C($f['d'] ?? null, 0, 1e6, 0), 'n' => $C($f['n'] ?? null, 0, 1e6, 0)]; return $s;
 }
 function ryba(string $f): ?array { $G = gra(); return $G['ryby'][$f] ?? $G['wladcy'][$f] ?? $G['bestie'][$f] ?? null; }
 
@@ -38,6 +38,11 @@ function losy(array &$k, float $t): array {
     for ($n = min($n, LOSY_MAX - count($k['losy'])); $n > 0; $n--) { $u = []; for ($i = 0; $i < 12; $i++) $u[] = random_int(0, 999999) / 1e6; $k['losy'][++$k['ln']] = $u; }
     return array_map(fn($i) => [$i, $k['losy'][$i]], array_keys($k['losy']));
 }
+
+// Tropy: ta sama ryba dnia co w gra.js (ziarno i tropRyba)
+function mnoz32(int $a, int $b): int { $a &= 0xffffffff; $b &= 0xffffffff; return (($a & 0xffff) * $b + (((($a >> 16) * ($b & 0xffff)) & 0xffff) << 16)) & 0xffffffff; }
+function ziarno(int $a, int $b = 0, int $c = 0): float { $h = mnoz32($a, 374761393) ^ mnoz32($b, 668265263) ^ mnoz32($c, 1274126177); $h = mnoz32($h ^ ($h >> 13), 1274126177); $h = mnoz32($h ^ ($h >> 15), 2246822519); return ($h ^ ($h >> 16)) / 4294967296; }
+function tropRyba(int $d, int $i): string { $G = gra(); $p = $G['tropy']['poziomy'][$i]; $l = []; foreach ($G['ryby'] as $id => $r) if ($r['z'] >= $p['od'] && $r['z'] <= $p['do'] && in_array($r['r'], $p['r'], true) && !$r['w']) $l[] = (string)$id; return $l[(int)floor(ziarno($d, $i, 4242) * count($l))]; }
 
 /** Sprawdza przejście ze starego zapisu do nowego. Rzuca Oszustwo, gdy się nie zgadza. */
 function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $hol, array $prez, array $eventy, array &$k, float $t): void {
@@ -61,7 +66,7 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
     $xpPas = 0; foreach ($wedki as $i) $xpPas = max($xpPas, $pasW($i, null, 'xp')); $xpEf = max([0, ...array_map(fn($q) => $q['xp'] ?? 0, $G['dania'])]) * ($dania || $noweDanie ? 1 : 0) + max([0, ...array_map(fn($q) => $q['xp'] ?? 0, array_filter($G['wydarzenia'], fn($i) => !in_array($i, $G['wydAdmin'], true), ARRAY_FILTER_USE_KEY))]) + array_sum(array_map(fn($q) => $q['xp'] ?? 0, array_intersect_key($G['wydarzenia'], $evWyd)));
     $xpM = (1 + ($xpPas + $tal('nauka') * 8) / 100) * (1 + $xpEf) * (1 + $fala * $G['fala']['bonus']['xp']);
 
-    $dochod = 0.0; $xp = 0.0; $pula = []; foreach ([...$A['siatka'], ...$A['akw']] as $r) $pula[] = $r; $dzis = ['gat' => [], 'mut' => [], 'boss' => [], 'bestia' => []]; $polow = []; $uzyte = []; $przyn = []; $tury = []; $nurki = 0; $relOk = []; $akw = 0.0; $paczki = []; $zlec = 0; $nast = [...$A['nast']]; foreach ($dar['nastepna'] ?? [] as $q) $nast[] = ($q['f'] ?? '') . '|' . ($q['m'] ?? ''); $sumaV = 0.0;
+    $dochod = 0.0; $xp = 0.0; $pula = []; foreach ([...$A['siatka'], ...$A['akw']] as $r) $pula[] = $r; $dzis = ['gat' => [], 'mut' => [], 'boss' => [], 'bestia' => []]; $polow = []; $uzyte = []; $przyn = []; $tury = []; $nurki = 0; $relOk = []; $akw = 0.0; $paczki = []; $zlec = 0; $tropy = 0; $nast = [...$A['nast']]; foreach ($dar['nastepna'] ?? [] as $q) $nast[] = ($q['f'] ?? '') . '|' . ($q['m'] ?? ''); $sumaV = 0.0;
     foreach ($dz as $z) {
         if (!is_array($z) || !is_string($z[0] ?? null)) $nie('dziennik'); $n1 = is_int($z[1] ?? null) || is_float($z[1] ?? null) ? (float)$z[1] : 0.0; if ($n1 < 0 || !is_finite($n1)) $nie('dziennik');
         $strefa = function ($i) use ($G, $A, $B, $nie) { if (!is_int($i) || !isset($G['strefy'][$i])) $nie('łowisko'); if ($i < $G['TAJNE'] ? $i > max($A['dalej'], $B['dalej']) : !otwarte($B, $i) && !otwarte($A, $i)) $nie('łowisko ' . $i); return $G['strefy'][$i]['baza']; };
@@ -115,6 +120,9 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
             case 'nur': $wez('nur'); $b = $strefa($z[2] ?? null); if ($n1 > $b * 35 + 2) $nie('nurkowanie'); $nurki++; $relOk[$z[2]] = 1; $dochod += $n1; $xp += 125 * (1 + $z[2] * .5) * $xpM; break;
             case 'tur': [, , $i, $m] = $z + array_fill(0, 4, null); if (!is_int($i) || !isset($G['puchary'][$i]) || !in_array($m, [0, 1, 2, 3], true) || $B['poz'] < $G['puchary'][$i]['poz']) $nie('turniej'); $wez('tur'); if ($n1 > round(zaokr($baza * $G['puchary'][$i]['nag']) * [1, .4, .15, 0][$m]) + 1) $nie('turniej'); if ($m === 0) $tury[$i] = ($tury[$i] ?? 0) + 1; $dochod += $n1; $xp += 260 * (1 + $i) * (1 + max($A['dalej'], $B['dalej']) * .3); break;
             case 'zlec': $wez('zlec'); $zlec++; if ($n1 > $strefa($z[2] ?? null) * 36 + 5) $nie('zlecenie'); $dochod += $n1; $xp += 25 * (1 + $z[2] * .6); break;
+            case 'trop': // [trop, nagroda, dzień, numer, los]: ryba dnia złowiona w tym zapisie, każdy trop raz
+                [, , $d, $i, $l] = $z + array_fill(0, 5, null); $dz0 = intdiv(time(), 86400); if (!is_int($d) || $d > $dz0 || $d < $dz0 - 1 || !in_array($i, [0, 1, 2], true)) $nie('trop'); if (!is_int($l) || ($polow[$l]['f'] ?? '') !== tropRyba($d, $i) || !empty($polow[$l]['nast'])) $nie('trop: inna ryba');
+                foreach (array_keys($k['trop'] ?? []) as $x) if ($x < $dz0 - 2) unset($k['trop'][$x]); if (($k['trop'][$d] ?? 0) >> $i & 1) $nie('trop drugi raz'); if ($n1 > round($strefa($G['ryby'][$polow[$l]['f']]['z']) * $G['tropy']['poziomy'][$i]['x'] * $G['tropy']['mnoz']) + 1) $nie('trop'); $k['trop'][$d] = ($k['trop'][$d] ?? 0) | 1 << $i; $tropy++; $dochod += $n1; break;
             case 'akw': $akw += $n1; break;
             default: $nie('dziennik');
         }
@@ -124,6 +132,7 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
     if ($hl && $hl !== ($k['hol'] ?? 0) && is_string($hp) && isset($G['przynety'][$hp]) && in_array($hi, $wedki, true) && ($hk === null || in_array($hk, $kompani, true)) && !$pasW($hi, $hk, 'oszcz')) $przyn[$hp] = ($przyn[$hp] ?? 0) + 1;
     $k['hol'] = $hl;
     if ($zlec > 3 + 3 * count($polow)) $nie('zlecenia');
+    if ($B['trop']['n'] > $A['trop']['n'] + $tropy) $nie('liczba tropów');
     foreach ($pula as $r) $sumaV += $r['v'];
     if ($akw > 0) { $r = fn($l) => array_sum(array_map(fn($q) => isset($G['bestie'][$q['f']]) ? min($q['v'], $G['bestiaAkw']) : $q['v'], $l)) * .3 * (1 + $tal('akwarysta') * .12) / 60; $min = min(480, ($t - ($k['akw'] ?? 0)) / 60 + 1); if ($akw > $r($A['akw']) * $min + $sumaV * .3 * (1 + $tal('akwarysta') * .12) / 60 * min(5, $dt / 60 + .2) + 5) $nie('akwarium'); $k['akw'] = $t; $dochod += $akw; }
 
@@ -136,6 +145,7 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
     $zaDarmo = function (int $i) use ($G, $A, $B, $dal, $wypK, $dar, $darNr) {
         if ($G['wedki'][$i]['admin']) return in_array($i, array_map($darNr, $dar['wedka'] ?? []), true); // wędka admina: tylko dana imiennie
         if ($dal('wedka', $i)) return true; for ($j = 0; $j < $B['fab']['i']; $j++) if ($G['fabula'][$j]['w'] === $i) return true; foreach ($G['wyprawy'] as $w) if ($w['w'] === $i && ($wypK($B, $w['id']) || $dal('wyprawa', $w['id']))) return true; foreach ($G['bestie'] as $id => $b) if ($b['wedka'] === $i && !empty($B['bestie'][$id])) return true; foreach ($G['fala']['wedki'] as $n => $w) if ($w === $i && $B['fala'] >= (int)$n) return true;
+        if ($i === $G['tropy']['wedka']) return $B['trop']['n'] >= $G['tropy']['cel'];
         if ($i === 8) return count($B['atlas']) >= count($G['ryby']); if ($i === 98) { foreach ($G['mutacje'] as $q => $m) if ($m['waga'] && empty($B['muty'][$q])) return false; return true; } return $i === 99 && count(array_unique([...$A['wedki'], ...$B['wedki']])) >= 60;
     };
     $kup = function (float $cena, string $co) use (&$wydatek, $nie) { if ($cena <= 0) $nie($co); $wydatek += $cena; };

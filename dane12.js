@@ -110,3 +110,23 @@ Object.assign(KOMPANI, {
   chmurek(c, a, b, d, t, o) { const h = -32 + Math.sin(t * 1.8) * 5; for (let i = 0; i < 4; i++) { const u = (t * 1.4 + i * .27) % 1; prost(c, -11 + i * 7, h + 9 + u * 20, 1.8, 6, 1, '#8fc8ff'); } for (const [x, y, r] of [[-12, 2, 10], [11, 2, 11], [-2, -6, 13], [2, 4, 12]]) owal(c, x, h + y, r, r * .85, a); owal(c, -4, h - 9, 7, 5, b); if (t % 4 < .2) lamana(c, [[0, h + 9], [-5, h + 18], [2, h + 20], [-3, h + 30]], d, 2.5); return [7, h - 2, 3]; },
   };
   rysujKompana = (c, id, x, y, kier, t, idzie) => { if (!N[id]) return stary(c, id, x, y, kier, t, idzie); const o = idzie ? -Math.abs(Math.sin(t * 11)) * 5 : Math.sin(t * 2.4) * .8; c.save(); c.translate(x, y); c.scale(kier, 1); const [a, b, r] = N[id](c, ...KOMPANI[id].k, t, o); owal(c, a, b, r * .92, t % 3.7 < .12 ? .4 : r, '#1a1412'); owal(c, a + .9, b - 1, r * .3, r * .3, '#fff'); c.restore(); }; }
+
+// ---------- Tropy: trzy zagadki dziennie, u każdego te same ----------
+// Rybę wylicza tropRyba() w gra.js i tropRyba() w serwer/kontrola.php: oba muszą liczyć tak samo.
+const TROPY = {
+  poziomy: [{ n: 'Łatwy trop', od: 0, do: 2, r: [1, 2], x: 40 }, { n: 'Trudny trop', od: 3, do: TAJNE - 1, r: [2, 3], x: 50 }, { n: 'Tajny trop', od: TAJNE, do: 99, r: [2, 3], x: 60 }],
+  progi: [0, 6, 14, 25], mnoz: [3, 2, 1.4, 1], cel: 30, wedka: WEDKI.length,
+  rangi: [[0, 'Ciekawski'], [3, 'Tropiciel'], [10, 'Detektyw'], [30, 'Inspektor'], [75, 'Komisarz Zatoki'], [150, 'Legenda Śledztw']],
+};
+POKAZY.lupa = { n: 'Wielka lupa', o: v => `co 5 s lupa skupia słońce na rybie: 5 trafień po +${v}% postępu, a ryba staje na 1 s`, co: 5, T: 2.4, kiedy: [.7, 1, 1.3, 1.6, 1.9], ps: v => v, lod: 1, wstrzas: .25, tx: 'MAM CIĘ!', k: '#ffe08f', nuty: [523, 659, 1047] };
+PASYWY.lupa = [POKAZY.lupa.n, POKAZY.lupa.o];
+RYSUJ_POKAZ.lupa = (c, u, t, e) => {
+  const q = u * 2.4, a = wjazd(u, .08, .88), Y = -170 - Math.max(0, .5 - q) * 260, X = e.x + Math.sin(q * 2.4) * 22, moc = Math.max(0, Math.min(1, (q - .5) * 4));
+  c.globalAlpha = a * .35 * moc; wielokat(c, [[X - 58, Y], [X + 58, Y], [e.x + 5, 2], [e.x - 5, 2]], '#fff0a8'); c.globalAlpha = a * .7 * moc; wielokat(c, [[X - 22, Y], [X + 22, Y], [e.x + 2, 2], [e.x - 2, 2]], '#ffffff');
+  c.globalAlpha = a * .3; owal(c, X, Y, 62, 62, '#bfeaff'); c.globalAlpha = a; c.save(); c.translate(X, Y); c.rotate(.75); prost(c, -8, 62, 16, 86, 7, '#7a4a2c'); prost(c, -10, 62, 20, 14, 3, '#ffd24f'); c.restore();
+  c.strokeStyle = '#c8902f'; c.lineWidth = 13; c.beginPath(); c.arc(X, Y, 62, 0, 7); c.stroke(); c.strokeStyle = '#ffe08f'; c.lineWidth = 6; c.beginPath(); c.arc(X, Y, 62, 0, 7); c.stroke(); c.globalAlpha = a * .8; c.strokeStyle = '#ffffff'; c.lineWidth = 6; c.beginPath(); c.arc(X, Y, 44, 3.5, 4.5); c.stroke();
+  for (const h of POKAZY.lupa.kiedy) { const w = q - h; if (w < 0 || w > .35) continue; const v = 1 - w / .35; c.globalAlpha = v; owal(c, e.x, 2, 44 * v, 18 * v, '#fff4c8'); c.strokeStyle = '#ffb84f'; c.lineWidth = 8 * v; c.beginPath(); c.ellipse(e.x, 2, 20 + w * 330, 7 + w * 90, 0, 0, 7); c.stroke(); for (let i = 0; i < 7; i++) { const A = i * .9 + h * 9; owal(c, e.x + Math.cos(A) * w * 260, -Math.abs(Math.sin(A)) * w * 330, 5 * v, 5 * v, i % 2 ? '#ffd24f' : '#ff8f4f'); } }
+};
+wyj('Lupa Detektywa', null, [], [6.3, 3.5, .196, .71, 99999], '#ffe08f', [['lupa', 7], ['turbo', 85], ['mut', 2]], 'gwiazdy', 'Widzi rybę, zanim ryba zobaczy wodę. Nagroda za 30 rozwiązanych tropów.');
+OZDOBY.lupa12 = (c, r, k, t) => { const m = c.globalAlpha, y = -r * .8; c.globalAlpha = m * .35; owal(c, 0, y, r * 1.1, r * 1.1, '#bfeaff'); c.globalAlpha = m; c.strokeStyle = '#c8902f'; c.lineWidth = r * .3; c.beginPath(); c.arc(0, y, r * 1.1, 0, 7); c.stroke(); c.strokeStyle = k; c.lineWidth = r * .14; c.beginPath(); c.arc(0, y, r * 1.1, 0, 7); c.stroke(); const q = t * 1.6 % 6.283; owal(c, Math.cos(q) * r * .5, y + Math.sin(q) * r * .3, r * .24, r * .24, '#1a1412'); gwiazda(c, -r * .45, y - r * .5, r * .3, '#ffffff', t, 4, .18); };
+WYGLADY[TROPY.wedka] = ['laska', 'lupa12', 18, 4];
