@@ -189,7 +189,7 @@ const f = document.getElementById('log'); if (f) f.onsubmit = async e => { e.pre
 <section><h2>Dziennik</h2><ul id="dziennik"></ul></section>
 <section><h2>Zmień hasło admina</h2><form id="zmiana"><label>Stare hasło<input type="password" name="stare" required autocomplete="current-password"></label><label>Nowe hasło<input type="password" name="nowe" required minlength="8" maxlength="72" autocomplete="new-password"></label><button>Zmień</button></form></section>
 </main><div id="info" role="status" hidden></div>
-<?php foreach (['dane', 'dane2', 'dane3', 'rysunki', 'dane4', 'dane5', 'dane6', 'dane7', 'pokazy', 'wyglad', 'dane8', 'dane9', 'dane10', 'dane11'] as $p) echo "<script src=\"$p.js?v=" . @filemtime(__DIR__ . "/$p.js") . "\"></script>\n"; ?>
+<?php foreach (['dane', 'dane2', 'dane3', 'rysunki', 'dane4', 'dane5', 'dane6', 'dane7', 'pokazy', 'wyglad', 'dane8', 'dane9', 'dane10', 'dane11', 'dane12'] as $p) echo "<script src=\"$p.js?v=" . @filemtime(__DIR__ . "/$p.js") . "\"></script>\n"; ?>
 <script src="panel.js?v=<?= @filemtime(__DIR__ . '/panel.js') ?>"></script>
 <script nonce="<?= $los ?>">
 // Aktualizacja działa sama, bez panel.js, i zawsze pokazuje wynik albo dokładny błąd

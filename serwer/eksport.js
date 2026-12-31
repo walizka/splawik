@@ -1,7 +1,7 @@
 // Przepisuje ceny i liczby z dane*.js do serwer/gra.json, żeby serwer mógł sprawdzać zapisy.
 // Uruchom po każdej zmianie danych: node serwer/eksport.js
 const fs = require('fs'), vm = require('vm'), d = __dirname + '/../';
-const src = ['dane', 'dane2', 'dane3', 'rysunki', 'dane4', 'dane5', 'dane6', 'dane7', 'pokazy', 'wyglad', 'dane8', 'dane9', 'dane10', 'dane11'].map(f => fs.readFileSync(d + f + '.js', 'utf8').replace(/'use strict';/, '')).join('\n');
+const src = ['dane', 'dane2', 'dane3', 'rysunki', 'dane4', 'dane5', 'dane6', 'dane7', 'pokazy', 'wyglad', 'dane8', 'dane9', 'dane10', 'dane11', 'dane12'].map(f => fs.readFileSync(d + f + '.js', 'utf8').replace(/'use strict';/, '')).join('\n');
 const o = vm.runInThisContext(src + `;(() => { const m = (t, f) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, f(v)]));
 return { pogoda: { cena: Math.max(...Object.values(POGODY).map(p => p.cena || 1)), szcz: Math.max(...Object.values(POGODY).map(p => p.szcz || 0)) }, TAJNE, TAL_MAX, NUR_MAX, bestiaCena: BESTIA_CENA, bestiaPremia: BESTIA_PREMIA, bestiaAkw: BESTIA_AKW, bestiaMut: BESTIA_MUT, bestiaOlb: BESTIA_OLB, pogodaWaga: m(POGODY, p => p.waga), wydCzas: Object.fromEntries(Object.entries(WYDARZENIA).filter(q => !q[1].admin).map(([k, q]) => [k, q.czas])), wydAdmin: Object.keys(WYDARZENIA).filter(k => WYDARZENIA[k].admin), strefy: STREFY.map(s => ({ do: s.do, baza: s.baza, bon: s.bon || {} })), rzadkosci: RZADKOSCI.map(r => ({ mnoz: r.mnoz, xp: r.xp, waga: r.waga })),
 ryby: Object.fromEntries(RYBY.map(r => [r.id, { z: r.z, r: r.r, kg: r.kg, w: r.w || null }])), wladcy: Object.fromEntries(WLADCY.map(w => [w.id, { z: w.z, kg: w.kg }])), bestie: Object.fromEntries(BESTIE.map(b => [b.id, { kg: b.kg, wedka: b.wedka, od: b.od }])),
