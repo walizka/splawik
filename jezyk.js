@@ -1988,6 +1988,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"piłka": "bouncer",
+"Odbija się od krawędzi i przyspiesza. Po piątym odbiciu łapie oddech.": "Bounces off the edges and speeds up. After the fifth bounce it catches its breath.",
 "Wielkie lody": "Giant ice cream",
 "co 8 s na rybę spadają trzy wielkie gałki, a na koniec wisienka: 4 trafienia po +{}% postępu, a ryba z zimna stoi przez 2 s": "every 8 s three giant scoops drop on the fish, with a cherry to finish: 4 hits of +{}% progress, and the chilled fish stands still for 2 s",
 "BRRR!": "BRRR!",

@@ -534,3 +534,8 @@ OZDOBY.lody23 = (c, r, k, t) => { c.save(); c.rotate(Math.sin(t * 1.4) * .08); w
 WYGLADY[NR_LODY] = ['szklo', 'lody23', 18, 4];
 WYPRAWY.push({ id: 'lody', n: 'Kto zjadł ostatnie lody', kto: 'Bóbr', po: 7, w: NR_LODY, kroki: [
   { tx: 'Zostawiłem lody na pomoście, a w upale zniknęły. Przepytaj ryby, najlepiej na haczyku.', t: 'pog', p: 'upal', cel: 12 }, { tx: 'Świadkowie szybko się rozpływają. Zacinaj od razu.', t: 'szybko', cel: 45 }, { tx: 'Wszystkie ślady prowadzą do mojej miski. Złów jeszcze trochę, zanim się wyda.', t: 'pog', p: 'upal', cel: 25 }] });
+
+// ---------- styl piłka: odbija się od krawędzi paska i za każdym razem przyspiesza, po piątym odbiciu odpoczywa (ruch w nowyRuch w gra.js) ----------
+STYLE.pilka = { n: 'piłka', d: 'Odbija się od krawędzi i przyspiesza. Po piątym odbiciu łapie oddech.' };
+const PILKI = new Set(RYBY.filter(r => r.z === 20 && !LUSTRZANE.has(r.id) && !KURIERZY.has(r.id)).slice(1, 5).map(r => r.id));
+{ const stara = stylRyby; stylRyby = f => PILKI.has(f.id) ? 'pilka' : stara(f); }
