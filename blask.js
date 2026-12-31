@@ -108,9 +108,13 @@ const BLASK = (() => {
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const X = x + Math.sin(y / n * 12.566) * 7, Y = y + Math.sin(x / n * 12.566) * 7; let a = 1e9, b = 1e9; for (const [px, py] of P) { let dx = Math.abs(X - px) % n, dy = Math.abs(Y - py) % n; if (dx > n / 2) dx = n - dx; if (dy > n / 2) dy = n - dy; const o = Math.hypot(dx, dy); if (o < a) { b = a; a = o; } else if (o < b) b = o; } const v = Math.exp(-(b - a) * .28), i = (y * n + x) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; d.data[i + 3] = v * v * 235; }
     g.putImageData(d, 0, 0); return q;
   });
+  let fale = null, fg = null;
   function kaustyka(e, k) {
     const { c, L, P, t, n, dol, ciemno } = e, sila = (1 - n * .72) * (1 - ciemno * .8); if (sila < .05) return; const q = siatka(), r = 250;
-    c.save(); c.globalCompositeOperation = 'overlay'; for (let w = 0; w < (poziom() > 1 ? 2 : 1); w++) { const px = Math.sin(t * .13 + w * 2) * 60 + t * (w ? -9 : 7), s = r * (w ? 1.35 : 1); c.globalAlpha = sila * (w ? .1 : .15); for (let x = Math.floor((L - px) / s) * s + px; x < P; x += s) for (let y = 14; y < dol; y += s * .62) c.drawImage(q, x, y, s + .5, s * .62 + .5); } c.restore();
+    // obie warstwy fal składają się w małym obrazku, a na wodę idzie jeden: zamalowanie całej wody dwa razy było najdroższe
+    const W2 = Math.ceil((P - L) / 2), H2 = Math.ceil((dol - 14) / 2); if (W2 < 1 || H2 < 1) return; if (!fale) { fale = plotno(W2, H2); fg = fale.getContext('2d'); } if (fale.width < W2 || fale.height < H2) { fale.width = Math.max(W2, fale.width); fale.height = Math.max(H2, fale.height); }
+    fg.clearRect(0, 0, W2, H2); for (let w = 0; w < (poziom() > 1 ? 2 : 1); w++) { const px = Math.sin(t * .13 + w * 2) * 60 + t * (w ? -9 : 7), s = r * (w ? 1.35 : 1); fg.globalAlpha = w ? .67 : 1; for (let x = Math.floor((L - px) / s) * s + px; x < P; x += s) for (let y = 0; y < dol - 14; y += s * .62) fg.drawImage(q, (x - L) / 2, y / 2, s / 2 + .5, s * .31 + .5); }
+    c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = sila * .15; c.drawImage(fale, 0, 0, W2, H2, L, 14, W2 * 2, H2 * 2); c.restore();
   }
   function promienie(e, sx) {
     const { c, L, P, t, n, dol, ciemno, kam } = e, a = Math.max(.12, 1 - n) * (.1 + slonca(ciemno) * .9), K = n > .5 ? '#9fc0ff' : '#fff4c8'; if (a < .05) return;
