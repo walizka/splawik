@@ -279,3 +279,5 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 .list:nth-child(even) { transform: rotate(.7deg); }
 .list p { margin: 6px 0 0; line-height: 1.45; }
 .list.brak { background: transparent; box-shadow: none; border: 2px dashed #c9a878; opacity: .7; transform: none; }
+/* Na telefonie nazwa miejsca zawsze w jednej linii, inaczej spycha przyciski pod kartę wyprawy */
+@media(max-width:760px){.srodek{min-width:0}#hMiejsce{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#hMiejsce.dluga{font-size:14px}}
