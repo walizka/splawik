@@ -61,6 +61,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Listy w butelkach (`LISTY` w `dane13.js`, `S.listy`): co trzecia butelka daje następny list, a czyta się je w Atlasie. To sama opowieść, bez nagród.
 - Muzyka układa się sama z akordów w `NASTROJE` (`gra.js`). Tajne mapy mają nastrój w `NASTROJ_MAPY`, w kolejności łowisk: nowa mapa potrzebuje tam wpisu.
 - Nowa mapa potrzebuje wpisu w każdej z tabel: `STREFY`, `WYSPY`, `KOLORY_WYSP`, `DRZEWA`, `WLADCY`, `RELIKTY`, `RELIKT_OZDOBA`, `RELIKT_KOLOR`, `KRAJ`, `KLIMAT`, `NASTROJ_MAPY`. Bez ozdoby reliktu gra się wywala przy jego rysowaniu.
+- Tryb zdjęć (`foto`, `zdjecie` w `gra.js`): klawisz P albo Opcje. Nowy stały element interfejsu dopisz do listy `body.foto` w `style.css`. Akcja z `AKCJE`, która zamyka okno, musi oddać `true`.
 - Zwierzaki na wyspach (`ZYCIE`, `zycieWyspy` w `gra.js`): rodzaj zależy od typu wyspy, trasa idzie ze wspólnego zegara. To tylko ozdoba.
 - Krok wyprawy `styl` (`s`: klucz ze `STYLE`) liczy ryby o danym zachowaniu; styl każdej ryby trafia do `gra.json` jako `st`.
 - Krok wyprawy `skarb` liczy skarby wyłowione z map (`wylowSkarb`), a serwer liczy je z wpisów `wykop`.
