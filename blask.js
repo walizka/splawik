@@ -165,6 +165,38 @@ const BLASK = (() => {
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .11 + n * .22; c.drawImage(maly, 0, 0, szer, wys); c.restore();
   }
 
+  // ---------- wyspa pod wodą ----------
+  // Poszarpany brzeg: ta sama wyspa ma u każdego te same półki skalne
+  const brzeg = (nr, s, i) => 20 + i * 13 + (i % 2 ? 30 : 0) + los(i + nr * 17, 240 + s) * 30;
+  function obrysWyspy(c, w, nr) {
+    const K = 13, h = 58; c.lineTo(w.x1 + 26, -8);
+    for (let i = 0; i < K; i++) { const o = brzeg(nr, 1, i), y = 18 + i * h; c.lineTo(w.x1 + o, y); c.lineTo(w.x1 + o + 7, y + h * .55); }
+    c.lineTo(w.x1 + 210, 900); c.lineTo(w.x0 - 210, 900);
+    for (let i = K - 1; i >= 0; i--) { const o = brzeg(nr, 0, i), y = 18 + i * h; c.lineTo(w.x0 - o - 7, y + h * .55); c.lineTo(w.x0 - o, y); }
+    c.lineTo(w.x0 - 26, -8);
+  }
+  function skarpa(e) {
+    const { c, w, nr, L, P, dol, t, n, k1, k2, wg } = e, X = Math.max(L, w.x0 - 220), V = Math.min(P, w.x1 + 220); if (V <= X) return;
+    // warstwy skał
+    for (let r = 0; r < 6; r++) { const y0 = 40 + r * 92; if (y0 > dol) break; c.fillStyle = r % 2 ? k2 : mieszaj(k1, k2, .55); c.globalAlpha = .5; c.beginPath(); c.moveTo(X, dol + 40); for (let x = Math.floor(X / 46) * 46; x <= V + 46; x += 46) c.lineTo(x, y0 + Math.sin(x * .006 + r * 2) * 20 + los(x / 46, 250 + r) * 26); c.lineTo(V + 46, dol + 40); c.fill(); }
+    // głazy z jasną krawędzią
+    for (let i = Math.floor(X / 118); i <= V / 118; i++) for (let r = 0; r < 4; r++) { const a = los(i + nr * 7, 260 + r), y = 66 + r * 118 + a * 60; if (y > dol + 40 || a < .3) continue; const x = i * 118 + a * 70, s = 22 + a * 34; c.globalAlpha = .55; wielokat(c, [[x - s, y + s * .3], [x - s * .6, y - s * .5], [x + s * .2, y - s * .66], [x + s, y - s * .1], [x + s * .7, y + s * .5], [x - s * .3, y + s * .62]], mieszaj(k1, '#0c1420', .28)); wielokat(c, [[x - s * .6, y - s * .5], [x + s * .2, y - s * .66], [x + s, y - s * .1], [x + s * .1, y - s * .2]], mieszaj(k1, '#ffffff', .22)); } c.globalAlpha = 1;
+    // kolor wody i cień w głębi
+    const q = c.createLinearGradient(0, 0, 0, 420); q.addColorStop(0, wg + (n > .5 ? '38' : '52')); q.addColorStop(1, mieszaj(wg, '#0a1220', .5) + (n > .5 ? 'b4' : 'dc')); c.fillStyle = q; c.fillRect(X, 0, V - X, dol + 40);
+    // groty ze światłem w środku
+    const KL = (KLIMAT[nr] || KLIMAT[0])[1];
+    for (let i = 0; i < 4; i++) { const x = w.x0 + (w.x1 - w.x0) * (.14 + i * .24) + los(i + nr, 270) * 60, y = 124 + los(i + nr, 271) * 130, r = 34 + los(i + nr, 272) * 20; if (x < X - 80 || x > V + 80 || y > dol + 60) continue; const k = KL[i % KL.length], pk = m => Array.from({ length: 11 }, (_, j) => { const a = j * .5712, q = r * m * (.78 + los(i * 13 + j + nr, 276) * .42); return [x + Math.cos(a) * q * 1.4, y + Math.sin(a) * q * (Math.sin(a) > 0 ? .62 : .95)]; });
+      wielokat(c, pk(1.2), mieszaj(mieszaj(k1, '#ffffff', .2), wg, .5)); wielokat(c, pk(1), mieszaj(wg, '#050a14', .8));
+      for (let j = 0; j < 4; j++) { const X2 = x + (j - 1.5) * r * .5, h = r * (.35 + los(i + j, 277) * .45), d = (j - 1.5) * 4, Y2 = y + r * .5; wielokat(c, [[X2 - 5, Y2], [X2 + d - 4, Y2 - h * .75], [X2 + d, Y2 - h], [X2 + d + 4, Y2 - h * .7], [X2 + 5, Y2]], mieszaj(k, wg, .35)); } dodaj(c, () => { swiec(c, x, y + r * .2, r * 2.3, k, (.3 + n * .3) * (.8 + .2 * Math.sin(t * 1.3 + i * 2))); for (let j = 0; j < 4; j++) swiec(c, x + (los(i * 5 + j, 273) - .5) * r * 1.5, y + r * .35 - los(j, 274) * r * .5, 7 + los(j, 275) * 7, k, .55 + .45 * Math.sin(t * 2 + j * 2 + i)); }); }
+    // pnącza zwisające spod trawy
+    c.lineCap = 'round'; c.lineWidth = 3.5; for (let i = Math.floor(X / 52); i <= V / 52; i++) { const a = los(i + nr, 280), x = i * 52 + a * 34; if (a < .42 || x < w.x0 || x > w.x1) continue; const h = 26 + a * 62, q = Math.sin(t * 1.1 + i) * 6; c.strokeStyle = mieszaj('#3f8a5a', wg, .4); c.beginPath(); c.moveTo(x, -6); c.quadraticCurveTo(x - q, h * .5, x + q, h); c.stroke(); for (const u of [.4, .7, 1]) owal(c, x + q * u, h * u, 5, 2.8, mieszaj('#6fbf7a', wg, .4), u * 2); }
+  }
+  // Rośliny i jasne krawędzie na półkach skalnych, poza obrysem wyspy
+  function polki(e) {
+    const { c, w, nr, L, P, dol, t, k1, wg } = e, K = ['#ff8f7a', '#ffc85f', '#c88fe0', '#5fc8a8'];
+    for (const s of [0, 1]) { const z = s ? 1 : -1, x0 = s ? w.x1 : w.x0; if (x0 < L - 260 || x0 > P + 260) continue; for (let i = 1; i < 13; i++) { const y = 18 + i * 58; if (y > dol + 40) break; const o = brzeg(nr, s, i), p = brzeg(nr, s, i - 1) + 7, sz = o - p; if (sz < 12) continue; const m = Math.min(.75, .25 + i * .05), x = x0 + z * (p + sz * .6); c.globalAlpha = .75; lamana(c, [[x0 + z * p, y - 25], [x0 + z * o, y]], mieszaj(mieszaj(k1, '#ffffff', .35), wg, m), 3); c.globalAlpha = 1; const k = mieszaj(K[(i + nr) % 4], wg, m), q = Math.sin(t * 1.2 + i) * 3; c.strokeStyle = k; c.lineCap = 'round'; c.lineWidth = 5; for (const d of [-9, 0, 9]) { c.beginPath(); c.moveTo(x + d * .5, y - 8); c.quadraticCurveTo(x + d, y - 20, x + d + q, y - 30 - (d ? 0 : 9)); c.stroke(); owal(c, x + d + q, y - 30 - (d ? 0 : 9), 4.4, 4.4, k); } } }
+  }
+
   // ---------- nurkowanie ----------
   // e = { c, L, P, G, B, t, n, k (kolor wody w głębi), j (jaśniejszy), zi, NW, ND, x, y, lampa }
   function toniePod(e) {
@@ -209,6 +241,6 @@ const BLASK = (() => {
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
-    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, toniePod, blaskPod, koniec, wyskok, karta,
+    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, toniePod, blaskPod, koniec, wyskok, karta,
   };
 })();
