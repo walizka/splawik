@@ -926,6 +926,7 @@ const ZORZE = { 3: ['#4fe0b3', '#8de0ff', '#c89bf5'], 8: ['#8f7fff', '#ff8fe0', 
 const NIEBO = [[0, '#0c1738', '#2a3f6b'], [5, '#1f2c5a', '#7b5f86'], [6.5, '#5a7fae', '#ffb58a'], [9, '#5fc0d8', '#d9f2e4'], [16, '#54b3d3', '#ffeebc'], [19, '#6a6aa8', '#ff9a6e'], [20.5, '#27305f', '#a7597a'], [22, '#0c1738', '#2a3f6b'], [24, '#0c1738', '#2a3f6b']];
 function niebo() { const h = godz(); let i = 0; while (h >= NIEBO[i + 1][0] && i < NIEBO.length - 2) i++; const a = NIEBO[i], b = NIEBO[i + 1], u = (h - a[0]) / (b[0] - a[0]); return [mieszaj(a[1], b[1], u), mieszaj(a[2], b[2], u)]; }
 // Gdy klatki trwają za długo, obniża rozdzielczość rysowania (najniżej do 55%)
+// Jeśli po powrocie efektów gra od razu znowu zwalnia, efekty już nie wracają (inaczej zacinałaby się w kółko)
 let jakosc = 1, sredni = 16, wolnych = 0, stala = false, szybkich = 0, czekaj = 15, odPodn = 99;
 // Obraz: auto schodzi najwyżej do zwykłej ostrości ekranu (nigdy niżej) i sam wraca, gdy gra znów działa płynnie
 const OBRAZY = { auto: 'automatyczny', ostry: 'zawsze ostry', szybki: 'szybki (mniej ostry)' };
@@ -940,8 +941,8 @@ function pilnujPlynnosci(ms) {
   if (ms > 250 || document.hidden || stala || obraz !== 'auto') { wolnych = szybkich = 0; return; }
   const min = Math.min(1, 1 / gestosc()); sredni += (ms - sredni) * .05; odPodn += ms / 1000;
   wolnych = sredni > 24 ? wolnych + 1 : 0; szybkich = sredni < 19 ? szybkich + ms / 1000 : 0;
-  if (wolnych > 90 && BLASK.zwolnij()) { if (odPodn < 20) czekaj = Math.min(240, czekaj * 2); wolnych = szybkich = 0; sredni = 16; odPodn = 0; return; }
-  if (wolnych > 90 && jakosc > min) { if (odPodn < 20) czekaj = Math.min(240, czekaj * 2); jakosc = Math.max(min, jakosc * .8); wolnych = 0; sredni = 16; rozmiar(); }
+  if (wolnych > 90 && BLASK.zwolnij()) { if (odPodn < 20) czekaj = Infinity; wolnych = szybkich = 0; sredni = 16; odPodn = 0; return; }
+  if (wolnych > 90 && jakosc > min) { if (odPodn < 20) czekaj = Infinity; jakosc = Math.max(min, jakosc * .8); wolnych = 0; sredni = 16; rozmiar(); }
   else if (szybkich > czekaj && jakosc < 1) { jakosc = Math.min(1, jakosc / .8); szybkich = odPodn = 0; rozmiar(); }
   else if (szybkich > czekaj && BLASK.przyspiesz()) szybkich = odPodn = 0; // po chwilowym przycięciu efekty wracają
 }

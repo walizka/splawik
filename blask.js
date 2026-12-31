@@ -7,6 +7,8 @@ const BLASK = (() => {
   // Suwak „Ziemniak” (0-100) ścina efekty niezależnie od trybu
   let ziemniak = 0, nrKl = 0;
   const poziom = () => Math.min(ziemniak >= 45 ? 0 : ziemniak >= 15 ? 1 : 2, tryb === 'auto' ? auto : { pelne: 2, lekkie: 1, brak: 0 }[tryb]);
+  // Kopia ekranu (odbicie nieba, poświata) potrafi zatrzymać grę na 0,2 s, więc robią ją tylko „pełne” efekty
+  const kopie = () => tryb === 'pelne' && poziom() > 1;
   const L1 = (a, b, u) => a + (b - a) * u, los = (a, b = 0) => losZ(a, b), mod = (a, b) => ((a % b) + b) % b;
   const plotno = (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; };
   const pam = new Map(), raz = (k, f) => { if (!pam.has(k)) { if (pam.size > 60) pam.delete(pam.keys().next().value); pam.set(k, f()); } return pam.get(k); };
@@ -107,7 +109,7 @@ const BLASK = (() => {
   // Niebo i góry odbite w wodzie: paski obrazu znad tafli, odwrócone i lekko rozkołysane
   let lustro = null, lg = null;
   function odbicie(e) {
-    const { c, szer, sy, t, D, Z, cv } = e, p = D * Z, N = poziom() > 1 ? 26 : 13, WY = 104, b = 66 / N; nrKl++; if (sy < 110 || poziom() < 2) return; // na lekkich efektach bez żadnej kopii ekranu
+    const { c, szer, sy, t, D, Z, cv } = e, p = D * Z, N = poziom() > 1 ? 26 : 13, WY = 104, b = 66 / N; nrKl++; if (sy < 110 || !kopie()) return; // na lekkich efektach bez żadnej kopii ekranu
     // jedna mała kopia nieba nad taflą; kopiowanie ekranu dla każdego paska z osobna zatykało grę
     // Kopia ekranu to najdroższa rzecz w klatce, więc robimy ją co trzecią klatkę, na zmianę z poświatą
     const nowe = !lustro; if (nowe) { lustro = plotno(640, 104); lg = lustro.getContext('2d'); } if (nowe || nrKl % 3 === 0) { lg.globalCompositeOperation = 'copy'; lg.drawImage(cv, 0, Math.max(0, Math.round((sy - WY) * p)), cv.width, Math.round(WY * p), 0, 0, 640, 104); }
@@ -178,7 +180,7 @@ const BLASK = (() => {
   // ---------- na koniec klatki: poświata i kolor ----------
   let maly = null, mg = null, mini = null, ng = null;
   function koniec(e) {
-    const { c, szer, wys, cv, n, slX, slY, sy, ciemno } = e; if (poziom() < 2) return;
+    const { c, szer, wys, cv, n, slX, slY, sy, ciemno } = e; if (!kopie()) return;
     const nowe = !maly; if (nowe) { maly = plotno(192, 108); mg = maly.getContext('2d'); mini = plotno(48, 27); ng = mini.getContext('2d'); }
     if (nowe || nrKl % 3 === 1 || sy < 110) {
     mg.globalAlpha = 1; mg.globalCompositeOperation = 'copy'; mg.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, 192, 108);
