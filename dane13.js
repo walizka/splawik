@@ -512,3 +512,25 @@ WARUNKI.upal = 'w upale';
   ['w15', 8, 4, 'Fatamorgan', 'zolwryba', 28, ['#ffc86f', '#ffe9b0', '#c87fe0'], 'pas1', 'upal', 'Widać go z daleka. Z bliska już niekoniecznie.'],
 ].forEach(q => nowaRyba(...q));
 MUTACJE.rozgrzana = { n: 'Rozgrzana', x: 10, waga: 24, c: ['#ff8f3f', '#ffe08f', '#ff5f4f'], w: 'upal' };
+
+// ---------- wędka, pokaz i wyprawa do Upału ----------
+function galka23(c, x, y, r, k, jasny) { // gałka z falbanką na dole
+  owal(c, x, y, r, r * .92, k); for (let i = -3; i < 4; i++) owal(c, x + i * r * .3, y + r * .62 - Math.abs(i) * r * .05, r * .22, r * .2, k); const m = c.globalAlpha; c.globalAlpha = m * .55; owal(c, x - r * .36, y - r * .38, r * .3, r * .2, jasny, -.6); c.globalAlpha = m;
+}
+POKAZY.lody = { n: 'Wielkie lody', o: v => `co 8 s na rybę spadają trzy wielkie gałki, a na koniec wisienka: 4 trafienia po +${v}% postępu, a ryba z zimna stoi przez 2 s`, co: 8, T: 3.2, kiedy: [.6, 1.05, 1.5, 2.1], ps: v => v, lod: 2, wstrzas: .3, tx: 'BRRR!', k: '#ffd0e0', nuty: [784, 659, 523, 1047] };
+PASYWY.lody = [POKAZY.lody.n, POKAZY.lody.o];
+RYSUJ_POKAZ.lody = (c, u, t, e) => {
+  const q = u * 3.2, a = wjazd(u, .06, .9), G = [['#ff9fc0', '#ffe8f0'], ['#fff0c0', '#ffffff'], ['#a8e8c8', '#f0fff8']], H = POKAZY.lody.kiedy, Y = [-34, -92, -146], R = [46, 41, 35], kol = Math.sin(t * 5) * 3 * Math.min(1, q);
+  const wj = Math.min(1, q / .4); c.globalAlpha = a; c.save(); c.translate(e.x, 58 + (1 - wj) * 120); wielokat(c, [[-50, -62], [50, -62], [0, 66]], '#d89a50'); c.strokeStyle = '#a86a30'; c.lineWidth = 3; c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(-42 + i * 22, -60); c.lineTo(-8 + i * 13, 34 - i * 9); c.moveTo(42 - i * 22, -60); c.lineTo(8 - i * 13, 34 - i * 9); } c.stroke(); prost(c, -56, -70, 112, 15, 6, '#e8b068'); c.restore();
+  for (let i = 0; i < 3; i++) { const p = (q - H[i] + .4) / .4; if (p < 0) continue; const d = Math.min(1, p), od = q - H[i], sq = od > 0 ? Math.exp(-od * 7) * Math.sin(od * 26) * .22 : 0; c.save(); c.globalAlpha = a; c.translate(e.x + kol * (i + 1) * .5, Y[i] - (1 - d * d) * 330); c.scale(1 + sq, 1 - sq); galka23(c, 0, 0, R[i], G[i][0], G[i][1]); c.restore();
+    if (od > 0 && od < .55) for (let j = 0; j < 9; j++) { const A = losZ(e.s, i * 12 + j) * 6.28, v = od / .55; c.globalAlpha = a * (1 - v); owal(c, e.x + Math.cos(A) * (R[i] + v * 95), Y[i] + Math.sin(A) * (R[i] + v * 55) + v * v * 50, 6 * (1 - v) + 1, 6 * (1 - v) + 1, j % 3 ? G[i][0] : '#ffffff'); } }
+  const p = (q - H[3] + .4) / .4; if (p > 0) { const d = Math.min(1, p); c.save(); c.globalAlpha = a; c.translate(e.x + kol * 2, -192 - (1 - d * d) * 300); c.strokeStyle = '#4f8a4a'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(0, -10); c.quadraticCurveTo(6, -30, 20, -36); c.stroke(); owal(c, 0, 0, 14, 13, '#d8283f'); owal(c, -4, -5, 4, 3, '#ffc0c8'); c.restore(); }
+  const w = q - H[3]; if (w > 0) { const v = Math.max(0, 1 - w / .9); c.globalAlpha = a * v; c.strokeStyle = '#d8f4ff'; c.lineWidth = 6 * v + 1; c.beginPath(); c.ellipse(e.x, 4, 60 + w * 230, 18 + w * 62, 0, 0, 6.29); c.stroke(); for (let j = 0; j < 14; j++) { const A = losZ(e.s, 60 + j) * 6.28, D = 50 + w * 210, X = e.x + Math.cos(A) * D, Z = -70 + Math.sin(A) * D * .6, r = 8 * v; c.lineWidth = 2; for (let k = 0; k < 3; k++) { const b = k * 1.047 + t; c.beginPath(); c.moveTo(X - Math.cos(b) * r, Z - Math.sin(b) * r); c.lineTo(X + Math.cos(b) * r, Z + Math.sin(b) * r); c.stroke(); } } } c.globalAlpha = 1;
+};
+PASYWY.m_rozgrzana = ['Własna mutacja: ' + MUTACJE.rozgrzana.n, v => `${v}% szans na mutację ${MUTACJE.rozgrzana.n} ×${MUTACJE.rozgrzana.x} w każdą pogodę`];
+const NR_LODY = WEDKI.length;
+wyj('Trzy Gałki', null, [], [6.05, 3.43, .194, .705, 99999], '#ffb0cc', [['lody', 10], ['turbo', 80], ['m_rozgrzana', 12]], 'gwiazdy', 'Topi się powoli. Ryby biorą szybciej.');
+OZDOBY.lody23 = (c, r, k, t) => { c.save(); c.rotate(Math.sin(t * 1.4) * .08); wielokat(c, [[-r * .72, -r * .1], [r * .72, -r * .1], [0, r * 1.5]], '#d89a50'); lamana(c, [[-r * .4, -r * .1], [r * .18, r * 1.05]], '#a86a30', r * .07); lamana(c, [[r * .4, -r * .1], [-r * .18, r * 1.05]], '#a86a30', r * .07); galka23(c, -r * .36, -r * .42, r * .6, '#ff9fc0', '#ffe8f0'); galka23(c, r * .38, -r * .42, r * .6, '#a8e8c8', '#f0fff8'); galka23(c, 0, -r * 1.15, r * .6, '#fff0c0', '#ffffff'); owal(c, 0, -r * 1.82, r * .2, r * .19, '#d8283f'); const u = (t * .5) % 1, m = c.globalAlpha; c.globalAlpha = m * (1 - u); owal(c, -r * .5, r * (.1 + u * 1.3), r * .09, r * .13, '#ff9fc0'); c.globalAlpha = m; c.restore(); };
+WYGLADY[NR_LODY] = ['szklo', 'lody23', 18, 4];
+WYPRAWY.push({ id: 'lody', n: 'Kto zjadł ostatnie lody', kto: 'Bóbr', po: 7, w: NR_LODY, kroki: [
+  { tx: 'Zostawiłem lody na pomoście, a w upale zniknęły. Przepytaj ryby, najlepiej na haczyku.', t: 'pog', p: 'upal', cel: 12 }, { tx: 'Świadkowie szybko się rozpływają. Zacinaj od razu.', t: 'szybko', cel: 45 }, { tx: 'Wszystkie ślady prowadzą do mojej miski. Złów jeszcze trochę, zanim się wyda.', t: 'pog', p: 'upal', cel: 25 }] });
