@@ -1,0 +1,96 @@
+'use strict';
+// Aktualizacja 13: trzy mapy (28–30), ryby, władcy, dwie bestie, wyprawy, wędki, pokazy i mutacje.
+
+// ---------- mapy 28–30 ----------
+[
+  { n: 'Porcelanowe Ogrody', baza: 330000, dno: 420, woda: ['#8fc8d8', '#2f5f98'], piach: '#f0ece4', gory: '#c8d4e4', fl: 1, nieb: '#dcecf8', godz: 10.5, pog: 'chmury', bon: { cena: 1.8, szcz: 2.5 }, sila: 9, opis: 'Wszystko tu już raz pękło i zostało sklejone złotem.' },
+  { n: 'Morze Kałamarzy', baza: 370000, dno: 640, woda: ['#4a4f8f', '#0c0c28'], piach: '#d8c8a0', gory: '#5a5480', fl: 2, nieb: '#e8d8b0', godz: 19.6, pog: 'mgla', bon: { mut: 3.5, xp: 2.5 }, sila: 9, opis: 'Każda fala coś dopisuje. Mutacje 3,5 raza częściej.' },
+  { n: 'Zajezdnia Komet', baza: 420000, dno: 580, woda: ['#3f5fb8', '#100c38'], piach: '#6a5f98', gory: '#3a3470', fl: 1, nieb: '#2a2460', godz: 0.5, pog: 'meteory', bon: { tempo: 1.7, szcz: 3 }, sila: 9, opis: 'Nocne komety zjeżdżają tu na przegląd.' },
+].forEach((s, i) => { s.od = 96500 + i * 3500; s.do = s.od + 3000; STREFY.push(s); });
+[['Taras Filiżanek', 'porcelana'], ['Wyspa Pierwszego Zdania', 'kalamarze'], ['Peron Zero', 'peron']].forEach(([n, typ], i) => WYSPY.push(nowaWyspa(n, 96500 + i * 3500, typ, ['skup', 'sklep', 'mistrz'])));
+Object.assign(KOLORY_WYSP, { porcelana: ['#f4f2ee', '#b8c8dc', '#8898b8'], kalamarze: ['#f0e2bc', '#8f7a5a', '#4a3f58'], peron: ['#8f88c8', '#4f4888', '#2c2658'] });
+// Wspólne rysunki: waza ze złotymi szwami, kałamarz i kometa z oknami
+function waza13(c, x, y, h, k, t, s = 0) { const w = h * .36; c.fillStyle = '#fbfaf6'; c.beginPath(); c.moveTo(x - w * .5, y); c.bezierCurveTo(x - w * 1.7, y - h * .35, x - w * 1.1, y - h * .72, x - w * .4, y - h * .84); c.lineTo(x - w * .62, y - h); c.lineTo(x + w * .62, y - h); c.lineTo(x + w * .4, y - h * .84); c.bezierCurveTo(x + w * 1.1, y - h * .72, x + w * 1.7, y - h * .35, x + w * .5, y); c.fill(); for (let i = 0; i < 5; i++) owal(c, x + (i - 2) * w * .42, y - h * .42 + (i % 2) * h * .08, w * .15, h * .055, k); prost(c, x - w * .6, y - h, w * 1.2, h * .05, 1, k); const m = c.globalAlpha; c.globalAlpha = m * (.75 + .25 * Math.sin(t * 2 + s)); lamana(c, [[x - w * .75, y - h * .62], [x - w * .2, y - h * .5], [x + w * .05, y - h * .28], [x + w * .6, y - h * .2]], '#e8b03a', Math.max(1.5, h * .028)); lamana(c, [[x - w * .2, y - h * .5], [x + w * .2, y - h * .7]], '#e8b03a', Math.max(1.2, h * .02)); c.globalAlpha = m; }
+function kalamarz13(c, x, y, r, k, t) { prost(c, x - r, y - r * 1.2, r * 2, r * 1.2, r * .3, '#2c2850'); prost(c, x - r * .82, y - r * .95, r * 1.64, r * .82, r * .2, k); prost(c, x - r * .42, y - r * 1.55, r * .84, r * .4, r * .1, '#4a4478'); const q = Math.sin(t * 1.3 + x) * .12; c.save(); c.translate(x, y - r * 1.4); c.rotate(.45 + q); c.fillStyle = '#fff8e8'; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-r * .62, -r * 1.4, 0, -r * 2.5); c.quadraticCurveTo(r * .5, -r * 1.3, 0, 0); c.fill(); c.strokeStyle = '#a898c0'; c.lineWidth = Math.max(1, r * .07); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -r * 2.2); c.stroke(); c.restore(); }
+function kometa13(c, x, y, r, k, t, okien = 4) { const m = c.globalAlpha; for (let i = 0; i < 5; i++) { c.globalAlpha = m * (.5 - i * .09); prost(c, x - r * (3.2 + i * .9 + Math.sin(t * 6 + i) * .2), y - r * .5 + i * r * .2, r * 2.6, r * .16, 1, i % 2 ? '#ffffff' : k); } c.globalAlpha = m; prost(c, x - r * 2, y - r * .8, r * 3.6, r * 1.6, r * .7, k); prost(c, x - r * 2, y + r * .28, r * 3.6, r * .2, 1, '#fff4c8'); for (let i = 0; i < okien; i++) prost(c, x - r * 1.6 + i * r * .72, y - r * .46, r * .48, r * .56, r * .12, Math.sin(t * 2 + i * 2) > -.6 ? '#ffe9a0' : '#4a4488'); owal(c, x + r * 1.45, y, r * .28, r * .28, '#ffffff'); }
+Object.assign(DRZEWA, {
+  porcelana(c, x, y, cn, t) { const i = Math.abs(Math.round(x / 128)) % 3; waza13(c, x, y + 3, 62 + i * 18, ['#3f6fc0', '#c8506a', '#3f9f88'][i], t, x); c.strokeStyle = cn('#5f9f78'); c.lineWidth = 3; c.lineCap = 'round'; for (const s of [-1, 0, 1]) { const h = 62 + i * 18, q = Math.sin(t + s + x) * 3; c.beginPath(); c.moveTo(x, y - h); c.quadraticCurveTo(x + s * 8, y - h - 16, x + s * 19 + q, y - h - 28); c.stroke(); owal(c, x + s * 19 + q, y - h - 30, 7, 7, cn(['#ff9fb8', '#ffe08f', '#a8c8ff'][i])); } },
+  kalamarze(c, x, y, cn, t) { const i = Math.abs(Math.round(x / 128)) % 2; if (i) kalamarz13(c, x, y + 3, 25, '#5f5fd0', t); else { for (let j = 0; j < 4; j++) prost(c, x - 30 + j % 2 * 6, y - 13 - j * 13, 58, 11, 2, cn(['#c86a5a', '#5a7fb8', '#d8a850', '#6a9f78'][j])); c.save(); c.translate(x, y - 56); c.rotate(Math.sin(t * .8 + x) * .05); prost(c, -22, -40, 44, 40, 2, cn('#fff8e4')); for (let j = 0; j < 4; j++) prost(c, -16, -32 + j * 8, 32 * Math.min(1, Math.max(.1, (t * .5 + x) % 5 - j)), 2.5, 1, '#3a3468'); c.restore(); } },
+  peron(c, x, y, cn, t) { const i = Math.abs(Math.round(x / 128)) % 2; if (i) { prost(c, x - 3, y - 92, 6, 96, 1, cn('#c0b8e8')); owal(c, x, y - 96, 13, 13, '#fff0b0'); const m = c.globalAlpha; c.globalAlpha = m * .25; owal(c, x, y - 96, 34, 34, '#ffe08f'); c.globalAlpha = m; prost(c, x - 23, y - 68, 46, 16, 3, cn('#ff7f6f')); prost(c, x - 17, y - 62, 34, 4, 1, '#ffffff'); } else { for (const s of [-28, 20]) prost(c, x + s, y - 54, 7, 58, 1, cn('#6f68a8')); prost(c, x - 42, y - 64, 86, 12, 5, cn('#a8a0e0')); prost(c, x - 23, y - 19, 44, 6, 2, cn('#d8a060')); } },
+});
+
+// ---------- ryby, władcy, relikty ----------
+[
+  [[0, 'Spodeczek', 'plaszczka', 21, ['#ffffff', '#5f8fd0', '#e8b03a'], 'pas1', 'Bez filiżanki czuje się niekompletny.'], [1, 'Uszko', 'krab', 18, ['#f4f0e8', '#c8506a', '#e8b03a'], '', 'Odpadło w niedzielę. Radzi sobie samo.'], [2, 'Dzwonkówka', 'kula', 19, ['#fbfaf6', '#3f9f88', '#e8b03a'], 'kropki', 'Stuknij, a odpowie czystym tonem.'], [3, 'Szkliwica', 'wegorz', 13, ['#a8d0e8', '#ffffff', '#3f6fc0'], 'luski', 'Tak gładka, że nawet woda się ślizga.'], [4, 'Złoty Szew', 'miecz', 22, ['#ffffff', '#e8b03a', '#8898b8'], 'pasy', 'Najładniejszy tam, gdzie pękł.'], [6, 'Serwis po Prababci', 'zolwryba', 30, ['#fbfaf6', '#3f6fc0', '#e8b03a'], 'luski', 'Wyjmowany tylko od święta.']],
+  [[0, 'Kleksik', 'kula', 17, ['#3a3a88', '#8f8fe0', '#0c0c28'], '', 'Miał być kropką.'], [1, 'Przecinek', 'wegorz', 12, ['#2c2850', '#c8c0f0', '#ff7f6f'], '', 'Każe ci chwilę poczekać, zawsze.'], [2, 'Bibuła', 'plaszczka', 24, ['#f8e0e8', '#ffffff', '#5f5fd0'], 'kropki', 'Wchłonęła już trzy tajemnice.'], [3, 'Stalówka', 'miecz', 21, ['#a8b0c8', '#ffffff', '#3a3a88'], 'pas1', 'Podpisuje się na każdej łodzi.'], [4, 'Sympatyczny Atrament', 'meduza', 29, ['#d8e8ff', '#ffffff', '#8f8fe0'], '', 'Widać go tylko wtedy, gdy cię polubi.'], [6, 'Ostatni Rozdział', 'kalmar', 31, ['#1c1a40', '#f0e2bc', '#ff7f6f'], 'blizny', 'Wie, jak to się skończy, i milczy.']],
+  [[0, 'Bilecik', 'ryba', 18, ['#ffb0a0', '#fff4d8', '#4f4888'], 'pas1', 'Skasowany, ale jedzie dalej.'], [1, 'Zwrotnica', 'krab', 20, ['#a8a0e0', '#ffe08f', '#ff7f6f'], 'pasy', 'Lewo, prawo. Nigdy nie zapyta.'], [2, 'Iskra z Pantografu', 'meduza', 23, ['#ffe08f', '#ffffff', '#6f8fff'], '', 'Strzela, gdy pada pytanie o rozkład.'], [3, 'Konduktor Mgławic', 'latarnia', 28, ['#3a3470', '#ffe9a0', '#ff7f6f'], 'pasy', 'Prosi o bilety w czterech galaktykach.'], [4, 'Ogon Komety', 'wegorz', 14, ['#8fd0ff', '#ffffff', '#ffe08f'], 'luski', 'Reszta komety przyjedzie później.'], [6, 'Ostatni Kurs', 'rekin', 30, ['#241f58', '#ffe08f', '#8fd0ff'], 'pas1', 'Odjeżdża tylko raz. Zdążyłeś.']],
+].forEach((l, i) => l.forEach(([r, n, s, h, c, p, d]) => nowaRyba('q' + (28 + i) + r, 28 + i, r, n, s, h, c, p, 0, d)));
+[
+  ['Hrabina Talerzowa', 'plaszczka', 36, ['#fbfaf6', '#3f6fc0', '#e8b03a'], 'luski', 'Nie znosi brzęku, więc robi go najwięcej.'],
+  ['Mecenas Plama', 'kalmar', 34, ['#14123a', '#8f8fe0', '#f0e2bc'], 'kropki', 'Zostaje na wszystkim, czego dotknie.'],
+  ['Zawiadowca Perygeusz', 'krab', 35, ['#4f4888', '#ffe08f', '#ff7f6f'], 'pas1', 'Macha chorągiewką i gasną gwiazdy.'],
+].forEach(([n, s, h, c, p, d], i) => { const z = 28 + i, w = { id: 'w' + z, n, z, r: 5, s, h, c, p, d, kg: [180, 360] }; WLADCY.push(w); RYBA[w.id] = w; });
+RELIKTY.push(['Złoty odprysk', 'Pasuje do pęknięcia, którego jeszcze nie ma.'], ['Niedokończony list', 'Zaczyna się od twojego imienia.'], ['Bilet w jedną stronę', 'Stacja końcowa zamazana kometowym pyłem.']);
+
+// ---------- mutacje i pokazy ----------
+[
+  ['porcelanowa', 'Porcelanowa', 49, '#fbfaf6', '#5f8fd0', '#e8b03a'], ['atramentowa', 'Atramentowa', 50, '#1c1a48', '#8f8fe0', '#f0e2bc'], ['miedzygwiezdna', 'Międzygwiezdna', 52, '#6f8fff', '#ffffff', '#ffe08f'],
+].forEach(([k, n, x, a, b, d]) => { MUTACJE[k] = { n, x, waga: 0, c: [a, b, d], tylko: '' }; PASYWY['m_' + k] = ['Własna mutacja: ' + n, v => `${v}% szans na mutację ${n} ×${x}, której nie daje zwykłe łowienie`]; });
+const POKAZY16 = {
+  zlotyszew: { n: 'Złoty szew', o: v => `co 6 s woda pęka jak talerz, a złoto skleja ją w 5 miejscach: 5 razy po +${v}% postępu`, co: 6, T: 2.4, kiedy: [.5, .8, 1.1, 1.4, 1.7], ps: v => v, wstrzas: .3, tx: 'SKLEJONE!', k: '#e8b03a', nuty: [1047, 1319, 1568] },
+  kleks: { n: 'Wielki kleks', o: v => `co 6 s spada kropla atramentu, ryba gubi drogę na 1,5 s, a ty zyskujesz +${v}% postępu`, co: 6, T: 2.4, kiedy: [.7], ps: v => v, lod: 1.5, wstrzas: .5, tx: 'KLEKS!', k: '#8f8fe0', nuty: [196, 147, 98] },
+  kurs: { n: 'Nocny kurs', o: v => `co 7 s przejeżdża kometa z 4 wagonami: 5 trafień po +${v}% postępu i hol 2,5× szybszy przez 2 s`, co: 7, T: 2.6, kiedy: [.8, 1, 1.2, 1.4, 1.6], ps: v => v, turbo: () => [2.5, 2], wstrzas: .4, tx: 'ODJAZD!', k: '#ffe08f', nuty: [523, 659, 988] },
+};
+for (const k in POKAZY16) { POKAZY[k] = POKAZY16[k]; PASYWY[k] = [POKAZY[k].n, POKAZY[k].o]; }
+Object.assign(RYSUJ_POKAZ, {
+  zlotyszew(c, u, t, e) {
+    const q = u * 2.4, a = wjazd(u, .05, .85), R = 170 * Math.min(1, q * 3); c.globalAlpha = a * .3; owal(c, e.x, 8, R, R * .36, '#ffffff'); c.globalAlpha = a * .7; c.strokeStyle = '#5f8fd0'; c.lineWidth = 5; c.beginPath(); c.ellipse(e.x, 8, R * .84, R * .3, 0, 0, 7); c.stroke();
+    for (let i = 0; i < 5; i++) { const A = i * 1.2566 + e.s * 6, p = [[e.x, 8]]; for (let j = 1; j < 5; j++) p.push([e.x + Math.cos(A + (losZ(e.s, i * 9 + j) - .5) * .5) * R * j / 4, 8 + Math.sin(A + (losZ(e.s, i * 9 + j) - .5) * .5) * R * .36 * j / 4]); c.globalAlpha = a; lamana(c, p, '#4a5a78', 4); const v = Math.max(0, Math.min(1, (q - .5 - i * .3) * 4)); if (!v) continue; const n = Math.max(2, Math.ceil(v * 5)); lamana(c, p.slice(0, n), '#fff0b0', 12); lamana(c, p.slice(0, n), '#e8b03a', 7); const w = q - .5 - i * .3; if (w < .4) { const [X, Y] = p[4]; c.globalAlpha = 1 - w / .4; for (let j = 0; j < 6; j++) gwiazda(c, X + Math.cos(j * 1.05) * w * 130, Y - w * 150 + Math.sin(j * 1.05) * w * 90, 11, '#ffe08f', t * 4, 4, .3); } }
+  },
+  kleks(c, u, t, e) {
+    const q = u * 2.4; if (q < .7) { const p = q / .7, y = -330 + p * p * 330; c.globalAlpha = 1; owal(c, e.x, y, 24, 31, '#1c1a48'); wielokat(c, [[e.x - 16, y - 20], [e.x, y - 66], [e.x + 16, y - 20]], '#1c1a48'); owal(c, e.x - 8, y - 4, 5, 9, '#8f8fe0', .3); }
+    else { const w = q - .7, v = Math.min(1, w * 5), z = Math.min(1, (1 - u) * 5); c.globalAlpha = z * .92; owal(c, e.x, 6, 92 * v, 34 * v, '#1c1a48'); for (let i = 0; i < 13; i++) { const A = i * .4833, d = (86 + losZ(e.s, i) * 80) * v, r = 8 + losZ(e.s, i + 20) * 15; owal(c, e.x + Math.cos(A) * d, 6 + Math.sin(A) * d * .42, r * v, r * .6 * v, '#1c1a48'); const l = w * (1.5 + losZ(e.s, i + 40)); if (l < 1) owal(c, e.x + Math.cos(A) * l * 200, -Math.sin(l * 3.14) * (90 + losZ(e.s, i + 60) * 100), 8 * (1 - l) + 2, 8 * (1 - l) + 2, i % 3 ? '#3a3a88' : '#8f8fe0'); } c.globalAlpha = z * .6; owal(c, e.x - 26, -3, 26 * v, 6 * v, '#8f8fe0'); }
+  },
+  kurs(c, u, t, e) {
+    const q = u * 2.6, a = wjazd(u, .05, .92), X = e.x - 720 + q * 620, Y = -66; c.globalAlpha = a * .65; for (const y of [-34, -26]) prost(c, e.x - 440, y, 880, 3, 1, '#ffe08f'); for (let i = 0; i < 20; i++) prost(c, e.x - 436 + i * 45, -37, 6, 16, 1, '#a8a0e0');
+    for (let i = 4; i >= 0; i--) { const x = X - i * 118; if (Math.abs(x - e.x) > 470) continue; c.globalAlpha = a; if (i) { prost(c, x - 48, Y - 25, 98, 50, 11, ['#6f8fff', '#ff7f6f', '#8f88c8', '#4fb8a8'][i - 1]); prost(c, x + 50, Y + 4, 22, 5, 1, '#ffffff'); for (let j = 0; j < 3; j++) prost(c, x - 37 + j * 28, Y - 15, 19, 19, 4, '#ffe9a0'); } else kometa13(c, x, Y, 30, '#ffb04f', t); }
+    for (let i = 0; i < 5; i++) { const w = q - (.8 + i * .2); if (w < 0 || w > .35) continue; const v = 1 - w / .35; c.globalAlpha = v; c.strokeStyle = i % 2 ? '#ffe08f' : '#8fd0ff'; c.lineWidth = 9 * v; c.beginPath(); c.ellipse(e.x, 2, 26 + w * 360, 9 + w * 105, 0, 0, 7); c.stroke(); for (let j = 0; j < 5; j++) gwiazda(c, e.x + Math.cos(j * 1.25 + i) * w * 330, -Math.abs(Math.sin(j * 1.25 + i)) * w * 330, 12 * v, '#ffffff', t * 5, 4, .3); }
+  },
+});
+
+// ---------- wędki ----------
+const NR16 = WEDKI.length;
+wyj('Klej Mistrza Naprawy', null, [], [6.85, 3.72, .212, .765, 99999], '#e8b03a', [['zlotyszew', 8], ['turbo', 105], ['m_porcelanowa', 14]], 'gwiazdy', 'Pęknięta w siedmiu miejscach i dumna z każdego.');
+wyj('Wieczne Pióro', null, [], [6.88, 3.7, .213, .768, 99999], '#8f8fe0', [['kleks', 34], ['turbo', 105], ['m_atramentowa', 14]], '', 'Pisze po wodzie. Woda pamięta.');
+wyj('Lizak Dyżurnego', null, [], [6.9, 3.75, .215, .77, 99999], '#ffe08f', [['kurs', 8], ['turbo', 110], ['m_miedzygwiezdna', 14]], 'gwiazdy', 'Zatrzymuje komety. Tramwaje już nie zawsze.');
+wyj('Odłamek Słonia', null, [], [6.86, 3.72, .212, .766, 99999], '#a8c8f0', [['zlotyszew', 9], ['stopczas', 3], ['m_porcelanowa', 16]], '', 'Trofeum za Słonia ze Składu.');
+wyj('Kręgosłup Molocha', null, [], [6.9, 3.74, .214, .77, 99999], '#c8a870', [['kleks', 38], ['tornado', 60], ['m_atramentowa', 16]], '', 'Trofeum za Mola Molocha.');
+wyj('Zastawa Cesarzowej', 14000000000, [28], [6.99, 3.79, .2195, .779, 99999], '#dcecff', [['zlotyszew', 12], ['wieloryb', 10], ['turbo', 119], ['m_porcelanowa', 20]], 'gwiazdy', 'Myć tylko ręcznie. Najlepiej cudzą ręką.');
+wyj('Autor Mórz', 18000000000, [29], [6.99, 3.79, .2197, .779, 99999], '#7f7fe8', [['kleks', 52], ['zorza', 3], ['turbo', 119], ['m_atramentowa', 20]], 'tecza', 'Każdy rzut to nowe zdanie.');
+wyj('Kometa Numer Jeden', 25000000000, [30], [6.995, 3.795, .2198, .7795, 99999], '#ffd86f', [['kurs', 12], ['eskadra', 7], ['zorza', 3], ['turbo', 119], ['m_miedzygwiezdna', 20]], 'tecza', 'Kursuje raz na siedemdziesiąt pięć lat. Dziś.');
+for (const k of ['porcelanowa', 'atramentowa', 'miedzygwiezdna']) MUTACJE[k].tylko = 'Tylko z wędkami: ' + WEDKI.filter(w => (w.pas || []).some(p => p[0] === 'm_' + k)).map(w => w.n).join(', ');
+Object.assign(OZDOBY, {
+  waza16(c, r, k, t) { waza13(c, 0, r * .8, r * 2.7, '#3f6fc0', t); const m = c.globalAlpha; for (let i = 0; i < 4; i++) { const q = Math.max(0, Math.sin(t * 2 + i * 1.6)); c.globalAlpha = m * q; gwiazda(c, Math.cos(i * 1.8) * r * 1.3, -r * .5 + Math.sin(i * 1.8) * r * 1.1, r * .36 * q, '#ffe08f', t, 4, .16); } c.globalAlpha = m; },
+  kalamarz16(c, r, k, t) { kalamarz13(c, 0, r * .8, r * .95, k, t); const m = c.globalAlpha; for (let i = 0; i < 3; i++) { const u = (t * .6 + i / 3) % 1; c.globalAlpha = m * (1 - u); owal(c, (i - 1) * r * .8, r * .7 + u * r * 1.2, r * .13, r * .19, '#3a3a88'); } c.globalAlpha = m; },
+  kometa16(c, r, k, t) { const m = c.globalAlpha; c.globalAlpha = m * .3; owal(c, 0, -r * .4, r * 1.8, r * 1.4, '#ffe08f'); c.globalAlpha = m; c.save(); c.translate(r * .2, -r * .4 + Math.sin(t * 2) * r * .15); c.rotate(-.25); kometa13(c, 0, 0, r * .62, k, t, 3); c.restore(); },
+});
+[['szklo', 'waza16', 19], ['kosc', 'kalamarz16', 19], ['gwiezdny', 'kometa16', 19], ['szklo', 'waza16', 19], ['bambus', 'kalamarz16', 19], ['zloto', 'waza16', 23], ['krolewski', 'kalamarz16', 23], ['tecza', 'kometa16', 24]].forEach((w, i) => { WYGLADY[NR16 + i] = [w[0], w[1], w[2], 4]; });
+RELIKT_OZDOBA.push('waza16', 'kalamarz16', 'kometa16'); RELIKT_KOLOR.push('#e8b03a', '#8f8fe0', '#ffe08f');
+
+// ---------- bestie ----------
+[
+  ['slon', 'Słoń ze Składu', 8, NR16 + 3, 'zolwryba', 40, ['#e8f0fa', '#3f6fc0', '#e8b03a'], 'luski', 'Wszedł po jedną filiżankę. Wyszedł przez ścianę.'],
+  ['moloch', 'Mól Moloch', 8, NR16 + 4, 'wegorz', 22, ['#8f7048', '#f0e2bc', '#3a3468'], 'pasy', 'Zjadł trzy biblioteki i prosi o dokładkę.'],
+].forEach(([id, n, od, w, s, h, c, p, d]) => { const b = { id: 'b-' + id, n, od, w, s, h, c, p, d, r: 5, wedka: w, z: 0, kg: [50000, 180000], bestia: true }; BESTIE.push(b); RYBA[b.id] = b; });
+
+// ---------- wyprawy i fabuła ----------
+WYPRAWY.push(
+  { id: 'porcelana', n: 'Sklejone złotem', kto: 'Czapla', po: 8, po2: 'sloiki', w: NR16, kroki: [
+    { tx: 'Porcelana nie wybacza szarpania. Pokaż, że umiesz delikatnie.', t: 'olb', cel: 80 }, { tx: 'Złoto na szwy samo się nie kupi.', t: 'daj', cel: 1500000000, otw: 28 }, { tx: 'Porcelanowe Ogrody są na mapie. Łokcie przy sobie.', t: 'strefa', z: 28, cel: 60 }] },
+  { id: 'kalamarze', n: 'Nieskończona opowieść wydry', kto: 'Sowa', po: 8, po2: 'porcelana', w: NR16 + 1, kroki: [
+    { tx: 'Dobra historia potrzebuje dziwnych bohaterów.', t: 'mut', cel: 100 }, { tx: 'I dwudziestu pięciu takich, w których nikt nie uwierzy.', t: 'rzad', r: 5, cel: 25, otw: 29 }, { tx: 'Morze Kałamarzy jest na mapie. Pisz wyraźnie.', t: 'strefa', z: 29, cel: 65 }] },
+  { id: 'komety', n: 'Ostatnia kometa do domu', kto: 'Kapitan', po: 8, po2: 'kalamarze', w: NR16 + 2, kroki: [
+    { tx: 'Kometa nie czeka. Łap szybko albo idź pieszo.', t: 'szybko', cel: 60 }, { tx: 'Bilet okresowy, cała galaktyka, bez zniżek.', t: 'daj', cel: 3000000000, otw: 30 }, { tx: 'Zajezdnia Komet jest na mapie. Proszę odsunąć się od krawędzi peronu.', t: 'strefa', z: 30, cel: 70 }] },
+);
+FABULA.push({ n: 'Rozkład jazdy gwiazd', kto: 'Kapitan', tx: 'Ktoś przestawił zwrotnice na niebie. Zbierz załogę i dużo ryb.', t: 'rzad', r: 5, cel: 60, nag: 2000000000 });
+for (const [k, n] of [['atlas', RYBY.length], ['wladcy', 31], ['bestie', 15], ['relikty', 31], ['wyprawy', WYPRAWY.length], ['wedki', 184]]) OSIAGNIECIA.find(o => o[0] === k)[2].push(n);

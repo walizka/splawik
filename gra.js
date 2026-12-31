@@ -40,7 +40,7 @@ function oczysc(d) {
   for (const r of RYBY) { const a = d.atlas?.[r.id]; if (a && a.n > 0) s.atlas[r.id] = { n: C(a.n, 1, 1e9, 1), w: L(a.w, 0, 1e6, r.kg[0]) }; }
   if (Array.isArray(d.zlecenia)) s.zlecenia = d.zlecenia.filter(q => q && ['ryba', 'strefa', 'rzad', 'kg', 'styl', 'czysto', 'noc'].includes(q.t) && (q.t !== 'styl' || Object.hasOwn(STYLE, q.s)) && STREFY[q.z] && q.cel > 0 && q.ile >= 0 && q.nag > 0 && (q.t !== 'ryba' || Object.hasOwn(RYBA, q.f)) && (q.t !== 'rzad' || RZADKOSCI[q.r])).slice(0, 3).map(q => ({ t: q.t, z: q.z, f: q.f, r: q.r, s: q.s, cel: +q.cel, ile: +q.ile, nag: +q.nag }));
   s.tryb = d.tryb === 'lodz' ? 'lodz' : 'lad'; s.wyspa = C(d.wyspa, 0, WYSPY.length - 1, 0); s.kier = d.kier === -1 ? -1 : 1;
-  s.lodzX = L(d.lodzX, 1240, 100000, 1240); if (s.lodzX > KONIEC - 100 && !STREFY.some((q, i) => i >= TAJNE && s.lodzX > q.od && s.lodzX < q.do)) s.lodzX = 1240; const [a, b] = zakres(s.wyspa); s.x = s.tryb === 'lad' ? L(d.x, a, b, b) : s.lodzX;
+  s.lodzX = L(d.lodzX, 1240, 200000, 1240); if (s.lodzX > KONIEC - 100 && !STREFY.some((q, i) => i >= TAJNE && s.lodzX > q.od && s.lodzX < q.do)) s.lodzX = 1240; const [a, b] = zakres(s.wyspa); s.x = s.tryb === 'lad' ? L(d.x, a, b, b) : s.lodzX;
   if (s.tryb === 'lad' && !konce(s.wyspa).some(p => Math.abs(p - s.lodzX) < 90)) s.lodzX = WYSPY[s.wyspa].p1 + 60;
   s.czas = L(d.czas, 0, 24, 9) % 24; for (const k of ['zlowione', 'zarobek']) s[k] = L(d[k], 0, 1e12, 0);
   s.dalej = C(d.dalej, 0, TAJNE - 1, 0); s.fab = { i: C(d.fab?.i, 0, FABULA.length, 0), ile: C(d.fab?.ile, 0, 1e9, 0) };
@@ -210,8 +210,7 @@ function miejsceW(z, nr, m) { const a = z < TAJNE ? Math.max(STREFY[z].od, 1240)
 const ogloszone = new Set();
 function zacznijLowy(id, gdzie, nr) {
   const l = BESTIE.filter(b => b.od <= Math.max(1, S.dalej) && b.id !== ostBestia), b = id ? BESTIE.find(q => q.id === id) : l[Math.floor(Math.random() * l.length)]; if (!b) return null;
-  const tu = strefa(S.x), z = gdzie ?? losWaga(STREFY.slice(0, Math.min(TAJNE - 1, S.dalej) + 1).map((s, i) => [i, i === tu ? 0 : 1 + i]).filter(q => q[1])); let x = nr ? miejsceW(z, nr, 220) : 0;
-  for (let i = 0; i < 80 && !x; i++) { const q = los(Math.max(STREFY[z].od, 1240) + 260, Math.min(STREFY[z].do, KONIEC) - 320); if (!naLadzie(q - 220) && !naLadzie(q + 220)) x = q; } if (!x) return null;
+  const tu = strefa(S.x), z = gdzie ?? losWaga(STREFY.slice(0, Math.min(TAJNE - 1, S.dalej) + 1).map((s, i) => [i, i === tu ? 0 : 1 + i]).filter(q => q[1])); const x = miejsceW(z, nr || 1 + Math.floor(Math.random() * 9000), 220); if (!x) return null;
   lowy = { b, z, x, t: LOWY_T }; ostBestia = b.id; if (nr) { if (ogloszone.has(nr)) return lowy; ogloszone.add(nr); } wstrzas(.7); if (S.dzwiek) { ton(55, 1.8, .22, 'sawtooth', 0, 38); ton(82, 1.4, .14, 'sawtooth', .5, 46); } toast('Wielkie Łowy! ' + b.n + ' pojawia się na łowisku ' + STREFY[z].n + '. Płyń tam!', 'zle'); return lowy;
 }
 function lowyKrok(dt) {

@@ -19,7 +19,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Szczęście pokazujemy wszędzie w jednej skali: 0.12 w kodzie to „+12” na ekranie (`szczN`).
 
 ## Pliki, w kolejności ładowania
-`dane.js`, `dane2.js`, `dane3.js`, `rysunki.js`, `dane4.js`, `dane5.js`, `dane6.js`, `dane7.js`, `pokazy.js`, `wyglad.js`, `dane8.js`, `dane9.js`, `dane10.js`, `dane11.js`, `dane12.js`, `shadery.js`, `blask.js`, `jezyk.js`, `gra.js`, `siec.js`.
+`dane.js`, `dane2.js`, `dane3.js`, `rysunki.js`, `dane4.js`, `dane5.js`, `dane6.js`, `dane7.js`, `pokazy.js`, `wyglad.js`, `dane8.js`, `dane9.js`, `dane10.js`, `dane11.js`, `dane12.js`, `dane13.js`, `shadery.js`, `blask.js`, `jezyk.js`, `gra.js`, `siec.js`.
 - `dane*.js`: tabele (WEDKI, RYBY, STREFY, WYSPY, MUTACJE, PASYWY, WYPRAWY, FABULA, BESTIE, WLADCY...). Nowe rzeczy dopisuj na końcu.
 - `pokazy.js`: `POKAZY` (działanie) i `RYSUJ_POKAZ` (rysunek) pasywów z efektami. Silnik jest w `gra.js`: `odpal`, `trafienie`, `pokazy`, `rysujPokazy`.
 - `wyglad.js`: `WYGLADY[numer wędki] = [trzon, ozdoba, rozmiar, poziom]`. Każda nowa wędka potrzebuje wpisu.
@@ -83,5 +83,5 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Gdy pracujesz dla kogoś innego, zrób osobną gałąź i otwórz pull request do `main`. Zatwierdza go właściciel.
 
 ## Stan
-- Gotowe: 196 wędek (4 tylko dla admina, najdroższa za 10 mld), 209 ryb, 28 łowisk (19 tajnych), 68 mutacji, 28 władców, 13 bestii, 29 kompanów, 30 strojów, 25 łodzi, 19 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
+- Gotowe: 204 wędki (4 tylko dla admina, najdroższa za 25 mld), 227 ryb, 31 łowisk (22 tajne), 71 mutacji, 31 władców, 15 bestii, 29 kompanów, 30 strojów, 25 łodzi, 19 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
 - Do sprawdzenia: prawdziwy telefon, dźwięk na słuch, tempo zarabiania przy zwykłej grze.
