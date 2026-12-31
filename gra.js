@@ -38,7 +38,7 @@ function oczysc(d) {
   s.przyneta = s.przynety[d.przyneta] ? d.przyneta : null;
   if (Array.isArray(d.siatka)) s.siatka = d.siatka.filter(r => r && Object.hasOwn(RYBA, r.f) && r.w > 0 && r.v >= 0 && Number.isFinite(r.w + r.v)).map(r => ({ f: r.f, w: r.w, v: Math.round(r.v), m: Object.hasOwn(MUTACJE, r.m) ? r.m : null, o: !!r.o, z: !!r.z }));
   for (const r of RYBY) { const a = d.atlas?.[r.id]; if (a && a.n > 0) s.atlas[r.id] = { n: C(a.n, 1, 1e9, 1), w: L(a.w, 0, 1e6, r.kg[0]) }; }
-  if (Array.isArray(d.zlecenia)) s.zlecenia = d.zlecenia.filter(q => q && ['ryba', 'strefa', 'rzad', 'kg'].includes(q.t) && STREFY[q.z] && q.cel > 0 && q.ile >= 0 && q.nag > 0 && (q.t !== 'ryba' || Object.hasOwn(RYBA, q.f)) && (q.t !== 'rzad' || RZADKOSCI[q.r])).slice(0, 3).map(q => ({ t: q.t, z: q.z, f: q.f, r: q.r, cel: +q.cel, ile: +q.ile, nag: +q.nag }));
+  if (Array.isArray(d.zlecenia)) s.zlecenia = d.zlecenia.filter(q => q && ['ryba', 'strefa', 'rzad', 'kg', 'styl', 'czysto', 'noc'].includes(q.t) && (q.t !== 'styl' || Object.hasOwn(STYLE, q.s)) && STREFY[q.z] && q.cel > 0 && q.ile >= 0 && q.nag > 0 && (q.t !== 'ryba' || Object.hasOwn(RYBA, q.f)) && (q.t !== 'rzad' || RZADKOSCI[q.r])).slice(0, 3).map(q => ({ t: q.t, z: q.z, f: q.f, r: q.r, s: q.s, cel: +q.cel, ile: +q.ile, nag: +q.nag }));
   s.tryb = d.tryb === 'lodz' ? 'lodz' : 'lad'; s.wyspa = C(d.wyspa, 0, WYSPY.length - 1, 0); s.kier = d.kier === -1 ? -1 : 1;
   s.lodzX = L(d.lodzX, 1240, 100000, 1240); if (s.lodzX > KONIEC - 100 && !STREFY.some((q, i) => i >= TAJNE && s.lodzX > q.od && s.lodzX < q.do)) s.lodzX = 1240; const [a, b] = zakres(s.wyspa); s.x = s.tryb === 'lad' ? L(d.x, a, b, b) : s.lodzX;
   if (s.tryb === 'lad' && !konce(s.wyspa).some(p => Math.abs(p - s.lodzX) < 90)) s.lodzX = WYSPY[s.wyspa].p1 + 60;
@@ -418,7 +418,7 @@ function zlap() {
   if (Math.random() * 100 < pas('skarb')) { const q = Math.round(STREFY[f.z].baza * los(3, 8)); S.kasa += q; zap('skarb', q, nrL); extra += ' Skarb: ' + kasa(q) + ' monet!'; }
   let info = waga(w) + ', wartość ' + kasa(v) + ' monet.';
   if (nowa) { const b = Math.round(STREFY[f.z].baza * rz.mnoz * 1.5); S.kasa += b; info += ' Nowy gatunek, premia ' + kasa(b) + '.'; } else if (w > byl.w) info += ' Twój nowy rekord!'; extra += punktyTur(PUNKTY[f.r] * (mut ? 1.5 : 1) * (olb ? 1.3 : 1) * (czysto ? 1.2 : 1) + ileP * 2); info += extra;
-  dodajXp(rz.xp * (1 + f.z * .5) * (nowa ? 2 : 1) * mnozXp() * (bon('xp') || 1) * SIEC.mn.xp); postepZlecen(f, w); fabula(f, mut); wyprawy({ f, mut, olb, szybko, czysto }); if (!R.dar) tropy(f, nrL); osiagniecia();
+  dodajXp(rz.xp * (1 + f.z * .5) * (nowa ? 2 : 1) * mnozXp() * (bon('xp') || 1) * SIEC.mn.xp); postepZlecen(f, w, czysto); fabula(f, mut); wyprawy({ f, mut, olb, szybko, czysto }); if (!R.dar) tropy(f, nrL); osiagniecia();
   if (Object.keys(S.atlas).length === RYBY.length && !S.wedki.includes(8)) { S.wedki.push(8); toast('Komplet atlasu! Dostajesz wędkę Wąs Pramatki.', 'dobrze'); }
   dz('plusk'); wstrzas(f.r * .15); bryzg(R.x, 0, 24); if (f.r > 1) bryzg(R.x, -6, 12 + f.r * 6, RZADKOSCI[f.r].k, 1.5); R = { st: 'pokaz', f, mut, olb, lx: R.x, dl: f.r > 2 ? 950 : 620, od: performance.now() + (spokojnie ? 0 : f.r > 2 ? 950 : 620) };
   ramkaKarty(f.r, rz.k); $('zRzad').textContent = rz.n; $('zRzad').style.background = rz.k; $('zNazwa').textContent = (olb ? 'Olbrzym: ' : '') + (mut ? MUTACJE[mut].n + ' odmiana: ' : '') + f.n;
@@ -432,15 +432,18 @@ function dodajXp(n) { S.xp += n; while (S.xp >= xpDo(S.poz)) { S.xp -= xpDo(S.po
 
 // ---------- zlecenia ----------
 function noweZlecenie() {
-  const z = Math.floor(los(0, S.dalej + 1)), b = STREFY[z].baza, t = ['ryba', 'strefa', 'rzad', 'kg'][Math.floor(los(0, 4))], q = { t, z, ile: 0 };
+  const z = Math.floor(los(0, S.dalej + 1)), b = STREFY[z].baza, t = ['ryba', 'strefa', 'rzad', 'kg', 'styl', 'czysto', STREFY[z].godz === undefined ? 'noc' : 'strefa'][Math.floor(los(0, 7))], q = { t, z, ile: 0 };
   if (t === 'ryba') { const f = losWaga(RYBY.filter(r => r.z === z && r.r < 3).map(r => [r, 1])); q.f = f.id; q.cel = f.r > 1 ? 1 : Math.floor(los(2, 4)); q.nag = b * RZADKOSCI[f.r].mnoz * q.cel * 3; }
   if (t === 'strefa') { q.cel = Math.floor(los(4, 8)); q.nag = b * q.cel * 1.7; }
   if (t === 'rzad') { q.r = Math.random() < .7 ? 1 : 2; q.cel = q.r > 1 ? 1 : 3; q.nag = b * (q.r > 1 ? 8 : 7); }
   if (t === 'kg') { q.cel = Math.ceil(RYBY.filter(r => r.z === z && r.r < 2).reduce((a, r) => a + r.kg[1], 0) * .5); q.nag = b * 9; }
+  if (t === 'styl') { const f = losWaga(RYBY.filter(r => r.z === z && r.r < 3 && !r.w).map(r => [r, RZADKOSCI[r.r].waga])); q.s = stylRyby(f); q.cel = f.r > 1 ? 1 : f.r ? 2 : 4; q.nag = b * (f.r > 1 ? 10 : 9); }
+  if (t === 'czysto') { q.cel = Math.floor(los(3, 6)); q.nag = b * q.cel * 2.5; }
+  if (t === 'noc') { q.cel = Math.floor(los(4, 7)); q.nag = b * q.cel * 2; }
   q.nag = Math.round(q.nag / 5) * 5; return q;
 }
-const opisZlec = q => q.t === 'ryba' ? 'Złów: ' + RYBA[q.f].n : q.t === 'strefa' ? 'Złów ryby w łowisku ' + STREFY[q.z].n : q.t === 'rzad' ? 'Złów w łowisku ' + STREFY[q.z].n + ' ryby rzadkości ' + RZADKOSCI[q.r].n + ' lub lepszej' : 'Złów łącznie ' + waga(q.cel) + ' ryb w łowisku ' + STREFY[q.z].n;
-function postepZlecen(f, w) { for (const q of S.zlecenia) { if (q.ile >= q.cel) continue; if (q.t === 'ryba' ? q.f === f.id : q.z === f.z && (q.t !== 'rzad' || f.r >= q.r)) { q.ile = Math.min(q.cel, q.ile + (q.t === 'kg' ? w : 1)); if (q.ile >= q.cel) toast('Zlecenie gotowe. Odbierz nagrodę!', 'dobrze'); } } }
+const opisZlec = q => q.t === 'styl' ? 'Złów w łowisku ' + STREFY[q.z].n + ' ryby o stylu ' + STYLE[q.s].n : q.t === 'czysto' ? 'Zrób czyste hole w łowisku ' + STREFY[q.z].n : q.t === 'noc' ? 'Złów nocą ryby w łowisku ' + STREFY[q.z].n : q.t === 'ryba' ? 'Złów: ' + RYBA[q.f].n : q.t === 'strefa' ? 'Złów ryby w łowisku ' + STREFY[q.z].n : q.t === 'rzad' ? 'Złów w łowisku ' + STREFY[q.z].n + ' ryby rzadkości ' + RZADKOSCI[q.r].n + ' lub lepszej' : 'Złów łącznie ' + waga(q.cel) + ' ryb w łowisku ' + STREFY[q.z].n;
+function postepZlecen(f, w, czysto) { for (const q of S.zlecenia) { if (q.ile >= q.cel) continue; if (q.t === 'ryba' ? q.f === f.id : q.z === f.z && (q.t !== 'rzad' || f.r >= q.r) && (q.t !== 'styl' || stylRyby(f) === q.s) && (q.t !== 'czysto' || czysto) && (q.t !== 'noc' || noc() > .5)) { q.ile = Math.min(q.cel, q.ile + (q.t === 'kg' ? w : 1)); if (q.ile >= q.cel) toast('Zlecenie gotowe. Odbierz nagrodę!', 'dobrze'); } } }
 
 // ---------- fabuła i osiągnięcia ----------
 const krokFab = () => FABULA[S.fab.i];
