@@ -215,3 +215,22 @@ Object.assign(POGODY, {
   zacmienie: { n: 'Zaćmienie',         waga: 4,  szcz: .7,  tempo: 1 },
   przyplyw:  { n: 'Świecący przypływ', waga: 6,  szcz: .35, tempo: 1.15, cena: 1.2 },
 });
+
+// Ryby i mutacje, które biorą tylko podczas nowych pogód
+Object.assign(WARUNKI, { wiatr: 'gdy wieje wiatr', zacmienie: 'w czasie zaćmienia', przyplyw: 'w świecącym przypływie' });
+[
+  ['w1', 0, 2, 'Czapkołap', 'ryba', 21, ['#d8904f', '#ffe8c0', '#5f8f4f'], 'pasy', 'wiatr', 'Zbiera wszystko, co wydrom zwieje z głowy.'],
+  ['w2', 4, 3, 'Przeciąg', 'wegorz', 13, ['#a8c8d0', '#f4ffff', '#e0903f'], '', 'wiatr', 'Ktoś znowu nie domknął zatoki.'],
+  ['w3', 7, 4, 'Halniak', 'plaszczka', 27, ['#6f8f5f', '#e8f0c0', '#d8643f'], 'luski', 'wiatr', 'Szybuje pod wodą tak, jak inni nad nią.'],
+  ['w4', 2, 2, 'Półcień', 'kula', 20, ['#3a3550', '#ffcf8f', '#8f7fb0'], 'kropki', 'zacmienie', 'Jedna połowa śpi, druga pilnuje.'],
+  ['w5', 5, 3, 'Koronnik', 'latarnia', 25, ['#1f1a30', '#ff9f4f', '#fff0c8'], '', 'zacmienie', 'Zapala lampkę, gdy słońce gaśnie.'],
+  ['w6', 8, 4, 'Połykacz Południa', 'rekin', 28, ['#14121f', '#ffb05f', '#fff4d8'], 'blizny', 'zacmienie', 'Południe było pyszne. Prosi o dokładkę.'],
+  ['w7', 1, 2, 'Iskierka Przypływu', 'meduza', 21, ['#2f9fe0', '#c8ffff', '#5fffd0'], '', 'przyplyw', 'Świeci, bo lubi, gdy ktoś patrzy.'],
+  ['w8', 3, 3, 'Błękitny Knot', 'kalmar', 24, ['#1f6fd0', '#9ff0ff', '#e0ffff'], 'kropki', 'przyplyw', 'Pali się zimnym ogniem i nie parzy.'],
+  ['w9', 6, 4, 'Latarnik Fali', 'miecz', 19, ['#0f4fa0', '#6fffe0', '#ffffff'], 'pas1', 'przyplyw', 'Prowadzi przypływ do brzegu od tysiąca lat.'],
+].forEach(([id, z, r, n, s, h, c, p, w, d]) => nowaRyba(id, z, r, n, s, h, c, p, w, d));
+Object.assign(MUTACJE, {
+  halna:     { n: 'Halna',     x: 5,  waga: 28, c: ['#c8e8d8', '#ffffff', '#e0a04f'], w: 'wiatr' },
+  zacmieniowa: { n: 'Zaćmieniowa',  x: 12, waga: 24, c: ['#15121f', '#ffa04f', '#fff0d0'], w: 'zacmienie' },
+  planktonowa: { n: 'Planktonowa', x: 8, waga: 26, c: ['#1f8fff', '#c8ffff', '#4fffd0'], w: 'przyplyw' },
+});
