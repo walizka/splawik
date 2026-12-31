@@ -409,3 +409,22 @@ OZDOBY.pioro21 = (c, r, k, t) => { c.save(); c.rotate(Math.sin(t * 1.5) * .12); 
 WYGLADY[NR22] = ['zloto', 'pioro21', 19, 4];
 WYPRAWY.push({ id: 'poczta', n: 'List, który nie doszedł', kto: 'Sowa', po: 8, po2: 'strych', w: NR22, kroki: [
   { tx: 'Czekam na list od stu lat. Wiatr na pewno wie, gdzie go zaniósł.', t: 'pog', p: 'wiatr', cel: 25 }, { tx: 'Znaczek podrożał. Trochę bardzo.', t: 'daj', cel: 5000000000, otw: 32 }, { tx: 'Zatoka Spóźnionych Listów jest na mapie. Mój ma niebieską kopertę. Albo miał.', t: 'strefa', z: 32, cel: 75 }] });
+
+// ---------- bestia 17: Paczka Bez Adresu (własny kształt „paczka”) ----------
+{ const stara = rysujRybe; rysujRybe = function (c, f, ...r) {
+  if (f.s !== 'paczka') return stara.call(this, c, f, ...r);
+  const [x, y, dl, t = 0, o = {}] = r, m = o.mut && MUTACJE[o.mut], [g, b, w] = m ? m.c : f.c, cien = o.cien, K = k => cien ? (typeof cien === 'string' ? cien : '#0a2430') : k, klapa = .25 + .2 * Math.sin(t * 2.1);
+  c.save(); c.translate(x, y); c.scale(dl / 110 * (o.lustro ? -1 : 1), dl / 110); c.rotate((o.obrot || 0) + Math.sin(t * 1.4) * .05); if (m && m.a) c.globalAlpha *= m.a; c.lineCap = 'round';
+  for (let i = 0; i < 5; i++) { const X = -34 + i * 17, q = Math.sin(t * 3 + i * 1.3) * 11; c.strokeStyle = K(w); c.lineWidth = 8 - Math.abs(i - 2); c.beginPath(); c.moveTo(X, 30); c.bezierCurveTo(X - q, 44, X + q, 52, X + q * 1.3 - 6, 63); c.stroke(); if (!cien) for (let j = 0; j < 2; j++) owal(c, X + (j ? q * .3 : -q * .2), 40 + j * 9, 1.6, 1.6, '#ffe8f0'); }
+  for (const s of [-1, 1]) { c.save(); c.translate(s * 46, -30); c.rotate(s * klapa); prost(c, s < 0 ? -4 : -36, -8, 40, 9, 2, K(b)); c.restore(); }
+  prost(c, -47, -32, 94, 66, 5, K(g));
+  if (!cien) { prost(c, -47, 20, 94, 14, 4, 'rgba(60,30,20,.18)'); prost(c, -5, -32, 10, 66, 0, b); prost(c, -47, -4, 94, 7, 0, b); prost(c, -41, 8, 27, 18, 2, '#fff6e0'); lamana(c, [[-37, 14], [-20, 14]], '#c8a880', 2); lamana(c, [[-37, 20], [-27, 20]], '#c8a880', 2); prost(c, -40, -26, 13, 15, 1, '#d8483f'); owal(c, -33.5, -18.5, 3.6, 3.6, '#fff6e0'); }
+  if (!cien) { const mr = Math.sin(t * .8) > -.95 ? 1 : .12; owal(c, 25, -15, 15, 12.5, '#24161c'); owal(c, 25, -15, 11, 10 * mr, '#fff4c8'); owal(c, 28 + Math.sin(t * .7) * 2, -15, 4.6, 6.4 * mr, '#24161c'); owal(c, 30, -18, 1.6, 1.6 * mr, '#ffffff'); }
+  c.restore();
+}; }
+const NR23 = WEDKI.length;
+wyj('Sznurek od Paczki', null, [], [6.95, 3.775, .217, .774, 99999], '#d8a860', [['ekspres', 11], ['m_stemplowana', 22], ['stopczas', 3]], '', 'Trofeum za Paczkę Bez Adresu. Nadawca nadal nieznany.');
+MUTACJE.stemplowana.tylko = 'Tylko z wędkami: Pióro Listonosza, Sznurek od Paczki';
+OZDOBY.kokarda23 = (c, r, k, t) => { const q = 1 + Math.sin(t * 2.4) * .06; c.save(); c.translate(0, -r * .5); prost(c, -r * .85, -r * .3, r * 1.7, r * 1.3, r * .12, '#b8854f'); prost(c, -r * .13, -r * .3, r * .26, r * 1.3, 0, '#d8483f'); prost(c, -r * .85, r * .22, r * 1.7, r * .24, 0, '#d8483f'); for (const s of [-1, 1]) { owal(c, s * r * .5 * q, -r * .58, r * .5 * q, r * .3, '#e8685f', s * -.35); owal(c, s * r * .5 * q, -r * .58, r * .24, r * .12, '#8a2a28', s * -.35); lamana(c, [[0, -r * .5], [s * r * .42, -r * .02 + Math.sin(t * 3 + s) * r * .08]], '#e8685f', r * .16); } owal(c, 0, -r * .56, r * .2, r * .2, '#ffd24f'); c.restore(); };
+WYGLADY[NR23] = ['bambus', 'kokarda23', 19, 4];
+{ const b = { id: 'b-paczka', n: 'Paczka Bez Adresu', od: 8, w: NR23, s: 'paczka', h: 40, c: ['#c8925a', '#5f8fb8', '#b86a98'], p: '', d: 'Ostrożnie, zawartość patrzy.', r: 5, wedka: NR23, z: 0, kg: [55000, 190000], bestia: true }; BESTIE.push(b); RYBA[b.id] = b; }
