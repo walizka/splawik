@@ -260,3 +260,5 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 #zdobycz .etykieta[data-r="4"]{box-shadow:0 0 0 4px var(--rz),0 0 60px 4px var(--rz),0 24px 70px #000a}
 #zdobycz .etykieta[data-r="5"]{border:5px solid transparent;background:linear-gradient(var(--papier),var(--papier)) padding-box,conic-gradient(#ff8068,#ffc83d,#7fd39a,#6cbcf5,#d59bf2,#ff8068) border-box;box-shadow:0 0 70px 8px var(--rz),0 24px 70px #000a}
 @media(prefers-reduced-motion:no-preference){#zdobycz .etykieta:is([data-r="4"],[data-r="5"]){animation:wejscie .26s cubic-bezier(.2,.9,.3,1.25),tetno 1.6s .3s ease-in-out infinite alternate}@keyframes tetno{to{box-shadow:0 0 0 4px var(--rz),0 0 110px 22px var(--rz),0 24px 70px #000a}}}
+/* spokojny przycisk na karcie: jaśniejszy od tła, żeby było widać, że to przycisk */
+:is(.poz,.wiersz) button.cicho:not(:disabled){background:#fff6e2;box-shadow:0 4px 0 #d9b877,inset 0 0 0 2px #e3c68c}
