@@ -315,6 +315,16 @@ const BLASK = (() => {
     for (const [ile, r, v, p, y0, al] of [[5, 330, 9, .15, .62, .5], [5, 270, 17, .4, .82, .6], [4, 230, 30, .8, .98, .5]]) for (let i = 0; i < ile; i++) { const s = szer + r * 2, x = mod(i * s / ile + los(i, r) * 140 + t * v - kam * p, s) - r; swiec(c, x, sy * y0 + Math.sin(t * .3 + i * 2) * 9, r, k, al * m * 1.6, r * .24); }
     c.restore();
   };
+  // Fajerwerki: rakieta leci w górę, wybucha i gaśnie; wszystko wynika ze wspólnego czasu z
+  const RAKIETY = ['#ff5f6f', '#ffd24f', '#6fe0ff', '#8fff9f', '#ff8fe0', '#b8a0ff', '#ffffff'];
+  const fajerwerki = (e, z, m) => {
+    const { c, szer, sy } = e; dodaj(c, () => { for (let i = 0; i < 6; i++) {
+      const q = z / (2.9 + i * .37) + i * .41, nr = Math.floor(q) % 9973, u = q - Math.floor(q), x = szer * (.08 + los(nr, i + 60) * .84), y = sy * (.12 + los(nr, i + 61) * .38), k = RAKIETY[Math.floor(los(nr, i + 62) * 7)], k2 = RAKIETY[Math.floor(los(nr, i + 63) * 7)];
+      if (u < .28) { const v = u / .28, yy = sy + (y - sy) * (1 - (1 - v) ** 2); c.save(); c.translate(x, yy); c.rotate(1.571); c.globalAlpha = m * .8; smuga(c, 0, 60, 0, 7, '#ffd98f'); c.restore(); swiec(c, x, yy, 9, '#fff0c0', m); continue; }
+      const v = (u - .28) / .72, R = (70 + los(nr, i + 64) * 60) * (1 - (1 - v) ** 3), al = m * (1 - v) ** 1.3, ile = 26, typ = nr % 3; if (v < .2) swiec(c, x, y, 190, k, m * (1 - v * 5) * .8);
+      for (let j = 0; j < ile; j++) { const a = j / ile * 6.283 + nr, r = typ === 1 ? R * (j % 2 ? 1 : .55) : typ === 2 ? R * (.7 + .3 * Math.abs(Math.sin(a * 2.5))) : R, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r + v * v * 46, kol = j % 2 ? k : k2; c.globalAlpha = al * .55; c.strokeStyle = kol; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x + Math.cos(a) * r * .72, y + Math.sin(a) * r * .72 + v * v * 30); c.lineTo(px, py); c.stroke(); c.globalAlpha = 1; swiec(c, px, py, 8, kol, al * (v > .55 ? .5 + .5 * Math.sin(z * 30 + j * 3) : 1)); }
+    } });
+  };
   // Meteory: ognisty ogon, jasna głowa i błysk tam, gdzie znika
   const meteory = e => {
     const { c, szer, sy, t } = e; dodaj(c, () => { for (let i = 0; i < 8; i++) {
@@ -328,6 +338,6 @@ const BLASK = (() => {
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
-    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, opar, deszcz, piorun, toniePod, blaskPod, koniec, wyskok, karta,
+    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, fajerwerki, opar, deszcz, piorun, toniePod, blaskPod, koniec, wyskok, karta,
   };
 })();

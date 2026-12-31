@@ -12,6 +12,8 @@ const spokojnie = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let KLUCZ = 'splawik-zapis-1', bezZapisu = false; // po zalogowaniu konto ma własny klucz
 const SIEC = { nick: null, tytuly: {}, czat: false, inni: new Map(), dymki: new Map(), mn: { cena: 1, xp: 1, szcz: 0, tempo: 1, mut: [] }, poZapisie: null, wyloguj: null, log: [], losy: [], losDo: 0, roz: (Date.now() - performance.now()) / 1000 };
 // Wspólny zegar (czas serwera w sekundach) i losowość z numerów: z nich każdy wylicza te same ławice, butelki, monety i cienie ryb
+// Sylwester i Nowy Rok: nocą nad każdym łowiskiem strzelają fajerwerki
+const sylwester = () => { const d = new Date(zegar() * 1000), q = (d.getMonth() + 1) * 100 + d.getDate(); return q === 1231 || q === 101; };
 const zegar = () => performance.now() / 1000 + SIEC.roz;
 const ziarno = (a, b = 0, c = 0) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); h = Math.imul(h ^ h >>> 15, 2246822519); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 // Zalogowany gracz prowadzi dziennik zarobków, a serwer sprawdza nim każdy zapis (serwer/kontrola.php).
@@ -741,6 +743,7 @@ function rysuj() {
   const gk = mix(s.gory, s2.gory); if (bl) BLASK.daleki(e, cn(gk));
   for (const [pr, wy, bl] of [[.1, 118, .62], [.22, 72, .3]]) { c.fillStyle = mieszaj(cn(gk), mieszaj(g2, n > .5 ? '#2c3648' : '#73808a', chm), bl); c.beginPath(); c.moveTo(0, sy + 4); for (let x = 0; x <= szer + 16; x += 16) { const q = x + kam * pr; c.lineTo(x, sy - Math.max(3, wy * (.45 + .32 * Math.sin(q * .0061 + wy) + .22 * Math.sin(q * .015 + 2)))); } c.lineTo(szer, sy + 4); c.fill();
     if (wy === 72) { const ks = c.fillStyle, a = Math.floor(kam * pr / 19); for (let i = a; i < a + szer / 19 + 2; i++) { const o = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1; if (o < .3) continue; const q = i * 19, x = q - kam * pr, y = sy - Math.max(3, wy * (.45 + .32 * Math.sin(q * .0061 + wy) + .22 * Math.sin(q * .015 + 2))) + 3, h = 13 + o * 20; wielokat(c, [[x - h * .3, y], [x, y - h], [x + h * .3, y]], ks); wielokat(c, [[x - h * .22, y - h * .4], [x, y - h * 1.2], [x + h * .22, y - h * .4]], ks); } } }
+  if (bl && n > .15 && sylwester()) BLASK.fajerwerki(e, zegar(), Math.min(1, n * 1.4) * (1 - ciemno));
   if (n < .5 && ciemno < .16) { c.globalAlpha = Math.min(1, (.16 - ciemno) * 20); c.strokeStyle = '#ffffffcc'; c.lineWidth = 2; c.lineCap = 'round'; for (let i = 0; i < 6; i++) { const x = ((i * 233 + t * (16 + i * 3) - kam * .15) % (szer + 100) + szer + 100) % (szer + 100) - 50, y = sy * .28 + (i * 37) % 80 + Math.sin(t + i) * 7, f = Math.sin(t * 5 + i * 2) * 4; c.beginPath(); c.moveTo(x - 10, y - 3 - f); c.quadraticCurveTo(x - 4, y - 5, x, y); c.quadraticCurveTo(x + 4, y - 5, x + 10, y - 3 - f); c.stroke(); } c.globalAlpha = 1; }
   // woda
   const wg = cn(mix(s.woda[0], s2.woda[0])), wd = cn(mix(s.woda[1], s2.woda[1])), cg = k => mieszaj(cn(k), wg, .42); // cg: kolor widziany przez wodę
