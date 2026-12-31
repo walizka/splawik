@@ -87,6 +87,7 @@ obsluz(function (array $d): array {
         case 'zaczep': $g = gracz(); karta($g, $d); return zaczep((int)$g['id'], (int)liczba($d['nr'] ?? 0, 0, 1e15, 0));
         case 'upoluj': $g = gracz(); karta($g, $d); return upoluj((int)$g['id'], (int)liczba($d['nr'] ?? 0, 0, 1e15, 0));
         case 'handel': $g = gracz(); karta($g, $d); return handel($g, $d);
+        case 'rynek': $g = gracz(); karta($g, $d); return rynek($g, $d);
 
         case 'czat':
             $g = gracz(); karta($g, $d); if (!mozePisac($g)) blad('Czat jest teraz wyłączony.', 403);

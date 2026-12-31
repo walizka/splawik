@@ -140,7 +140,7 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
     };
     $kup = function (float $cena, string $co) use (&$wydatek, $nie) { if ($cena <= 0) $nie($co); $wydatek += $cena; };
     foreach (array_diff($B['wedki'], $A['wedki']) as $i) if (!$zaDarmo($i)) $kup($G['wedki'][$i]['cena'], 'wędka ' . $i);
-    foreach (array_diff($B['lodzie'], $A['lodzie']) as $i) if (!$dal('lodz', $i)) $kup($G['lodzie'][$i], 'łódź ' . $i);
+    foreach (array_diff($B['lodzie'], $A['lodzie']) as $i) if (!$dal('lodz', $i)) { if (in_array($i, $G['limitowane'], true)) $nie('łódź limitowana'); $kup($G['lodzie'][$i], 'łódź ' . $i); }
     foreach (array_diff($B['stroje'], $A['stroje']) as $i) if (!$dal('stroj', $i)) $kup($G['stroje'][$i], 'strój ' . $i);
     foreach (array_diff($B['kompani'], $A['kompani']) as $i) if (!$dal('kompan', $i) && !($i === 'iskra' && $B['wladcy']) && !($i === 'smoczek' && count($B['wladcy']) >= 9)) $kup($G['kompani'][$i]['cena'], 'kompan ' . $i);
     $wsz = 0; $jedna = 0; foreach ($dar['ulepszenie'] ?? [] as $q) if (!empty($q['wsz'])) $wsz += (int)($q['n'] ?? 0); else $jedna += (int)($q['n'] ?? 0);

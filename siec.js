@@ -59,6 +59,13 @@ SIEC.handluj = async (co, d = {}) => {
   try { if (co === 'oferta' || co === 'ok') { SIEC.zapisz(); await zapiszNaSerwer(); } const o = await api('handel', { co, nr: SIEC.handel?.id, ...d }); if (co !== 'ok' && dziala) SIEC.stanHandlu(o.handel || null); return true; }
   catch (e) { if (e.kod !== 425) SIEC.toast(e.kod ? e.message : 'Brak połączenia z serwerem.', 'zle'); return false; }
 };
+// Polecenie rynku. Serwer zmienia zapis konta i odsyła, co zeszło i co przyszło; gra robi u siebie to samo.
+SIEC.rynek = async (co, d = {}) => {
+  try {
+    if (!dziala) return null; if (co !== 'lista') { SIEC.zapisz(); await zapiszNaSerwer(); } const o = await api('rynek', { co, ...d }); if (!dziala) return null;
+    if (o.wynik && o.wynik.id !== hid) { SIEC.poWymianie(o.wynik); hid = o.wynik.id; SIEC.zapisz(); } return o.rynek;
+  } catch (e) { SIEC.toast(e.kod ? e.message : 'Brak połączenia z serwerem.', 'zle'); return null; }
+};
 // Pyta serwer, czy to my złowiliśmy bestię albo władcę jako pierwsi
 const uparcie = async (a, nr) => { for (let i = 0; i < 6; i++) { try { return await api(a, { nr }); } catch (e) { if (e.kod && e.kod < 500) return { moje: false }; await new Promise(r => setTimeout(r, 1500)); } } return { moje: false, siec: true }; };
 // Serwer zapamiętuje początek holu, więc walkę można dokończyć, gdy ktoś inny był szybszy

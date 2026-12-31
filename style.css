@@ -266,3 +266,5 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 #pTresc>.chipy button:disabled{background:var(--morze);color:#fff;opacity:1;box-shadow:none}
 /* komunikat przed zniknięciem blednie i unosi się */
 #toasty div{transition:opacity .35s,transform .35s}#toasty .znika{opacity:0;transform:translateY(-8px)}
+/* rynek */
+.cenaR{margin-top:4px;padding:6px 8px;border-radius:10px;background:#fff4d8;display:grid;gap:2px}#rZa,#rCena{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid #cfa85f;max-width:100%}
