@@ -165,6 +165,23 @@ const BLASK = (() => {
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .11 + n * .22; c.drawImage(maly, 0, 0, szer, wys); c.restore();
   }
 
+  // ---------- nurkowanie ----------
+  // e = { c, L, P, G, B, t, n, k (kolor wody w głębi), j (jaśniejszy), zi, NW, ND, x, y, lampa }
+  function toniePod(e) {
+    const { c, L, P, G, B, t, n, k, j, ND, zi } = e;
+    // trzy rzędy dalekich skał, każdy sunie wolniej i ginie w wodzie
+    for (let w = 0; w < 3; w++) { const pr = .35 + w * .2, od = L * (1 - pr), kr = 250 + w * 60; c.fillStyle = mieszaj(j, k, .35 + w * .22); c.globalAlpha = .34 + w * .1; for (let i = Math.floor((L - od - 260) / kr); i <= (P - od + 260) / kr; i++) { const r = los(i + zi * 31, 200 + w), h = 240 + r * 460 - w * 50, x = od + i * kr + r * 90, d = ND + 90 - (ND - B) * (1 - pr) * .4, s = 70 + los(i, 210 + w) * 80; c.beginPath(); c.moveTo(x - s, d); c.bezierCurveTo(x - s * .8, d - h * .5, x - s * .55, d - h, x, d - h * (.94 + r * .06)); c.bezierCurveTo(x + s * .5, d - h, x + s * .7, d - h * .45, x + s, d); c.fill(); } } c.globalAlpha = 1;
+    if (G < 900) dodaj(c, () => { for (let i = Math.floor(L / 210) - 2; i < P / 210 + 2; i++) { c.save(); c.translate(i * 210 + Math.sin(t * .23 + i) * 34, -30); c.rotate(1.87 + Math.sin(t * .15 + i * 2) * .04); c.globalAlpha = (.26 + .16 * Math.sin(t * .5 + i * 1.9)) * (1 - n * .55); smuga(c, 0, 820 + los(i, 221) * 340, 30, 120 + los(i, 222) * 90, n > .5 ? '#9fc0ff' : '#e8fff0'); c.restore(); } });
+  }
+  function blaskPod(e) {
+    const { c, L, P, G, B, t, x, y, lampa, zi, rzeczy } = e, K = KLIMAT[zi] ? KLIMAT[zi][1] : ['#a8f0ff'], S = P - L + 80, W = B - G + 80, ile = poziom() > 1 ? 46 : 20;
+    dodaj(c, () => {
+      const gl = Math.max(0, Math.min(1, (y - 300) / 700)); swiec(c, x, y, 170 + lampa * 26, '#ffe9b8', .1 + gl * .32);
+      for (let i = 0; i < ile; i++) { const pr = .7 + los(i, 231) * .5, X = L - 40 + mod(los(i, 232) * S * 3 - L * pr + Math.sin(t * .4 + i) * 26, S), Y = G - 40 + mod(los(i, 233) * W * 3 - G * pr - t * (5 + i % 5 * 3), W); if (Y > 6) swiec(c, X, Y, 5 + los(i, 234) * 9, K[i % K.length], (.3 + .5 * Math.abs(Math.sin(t * (.6 + los(i, 235)) + i))) * (.45 + gl * .55)); }
+      for (const p of rzeczy) if (!p.znik && p.x > L - 60 && p.x < P + 60 && p.y > G - 60 && p.y < B + 60) { const m = .75 + .25 * Math.sin(t * 2.6 + p.o); if (p.t === 'moneta') swiec(c, p.x, p.y, 34, '#ffc83d', .5 * m); else if (p.t === 'perla') swiec(c, p.x, p.y, 50, '#ffb8dc', .6 * m); else if (p.t === 'babel') swiec(c, p.x, p.y, 46, '#8fe8ff', .32 * m); else { swiec(c, p.x, p.y - 6, 92, '#ffb84f', .5 * m); } }
+    });
+  }
+
   // ---------- pokaz przy złowieniu ----------
   // r: rzadkość 0–6, k: jej kolor, u: 0–1, (x, y): miejsce ryby, x0: gdzie wyskoczyła z wody
   function wyskok(c, t, u, x, y, x0, r, k) {
@@ -192,6 +209,6 @@ const BLASK = (() => {
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
-    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, koniec, wyskok, karta,
+    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, toniePod, blaskPod, koniec, wyskok, karta,
   };
 })();

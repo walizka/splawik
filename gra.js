@@ -561,7 +561,8 @@ function rysujNur() {
   const woda = u => mieszaj(s.woda[0], mieszaj(s.woda[1], '#04101c', .25), ogr(u, 0, 1)), wid = (x, y, r) => x > L - r && x < P + r && y > G - r && y < B + r, skala = mieszaj(s.piach, s.woda[1], .62), jasna = mieszaj(s.piach, s.woda[1], .36);
   c.setTransform(D * Z, 0, 0, D * Z, 0, 0); let g = c.createLinearGradient(0, 0, 0, wys); g.addColorStop(0, woda(G / 1100)); g.addColorStop(1, woda(B / 1100)); c.fillStyle = g; c.fillRect(0, 0, szer, wys);
   c.save(); c.translate(w2 - kx + (trzes ? Math.sin(t * 71) * trzes * 9 : 0), h2 - ky);
-  if (G < 620) { c.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { c.globalAlpha = .06 * (1 + Math.sin(t * .6 + i * 2)) * (1 - noc() * .7); const x = i * 330 + 60; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 70, 0); c.lineTo(x - 120, 760); c.lineTo(x - 260, 760); c.fill(); } c.globalAlpha = 1; }
+  const bl = BLASK.poziom, eN = bl && { c, L, P, G, B, t, n: noc(), k: woda(1), j: woda(.25), NW, ND, zi: N.z, x: N.x, y: N.y, lampa: S.nur.lampa, rzeczy: N.rzeczy }; if (bl) BLASK.toniePod(eN);
+  else if (G < 620) { c.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { c.globalAlpha = .06 * (1 + Math.sin(t * .6 + i * 2)) * (1 - noc() * .7); const x = i * 330 + 60; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 70, 0); c.lineTo(x - 120, 760); c.lineTo(x - 260, 760); c.fill(); } c.globalAlpha = 1; }
   if (G < 10) { const [n1] = niebo(); c.fillStyle = n1; c.beginPath(); c.moveTo(L - 20, -400); for (let x = L - 20; x <= P + 30; x += 16) c.lineTo(x, Math.sin(x * .02 + t * 1.5) * 4 - 6); c.lineTo(P + 30, -400); c.fill(); c.strokeStyle = '#f2fffb'; c.lineWidth = 3; c.beginPath(); for (let x = L - 20; x <= P + 30; x += 16) c.lineTo(x, Math.sin(x * .02 + t * 1.5) * 4 - 6); c.stroke(); rysujLodz(c, S.lodz, NW / 2, -2, S.kier, t, false); rysujLodz(c, S.lodz, NW / 2, -2, S.kier, t, true); }
   for (const f of N.ryby) if (wid(f.x, f.y, 70)) { c.globalAlpha = f.o > 5 ? .35 : .85; rysujRybe(c, f.f, f.x, f.y + Math.sin(t + f.o) * 6, f.d, t + f.o, { cien: f.o > 5 ? '#06202c' : '', lustro: f.v < 0 }); } c.globalAlpha = 1;
   // dno i rośliny
@@ -575,11 +576,13 @@ function rysujNur() {
     else if (p.t === 'babel') { c.strokeStyle = '#d9fbff'; c.lineWidth = 2.5; c.globalAlpha = .3; owal(c, p.x, p.y + u * 6, 23, 23, '#9fe8f4'); c.globalAlpha = 1; c.beginPath(); c.arc(p.x, p.y + u * 6, 23, 0, 7); c.stroke(); owal(c, p.x - 8, p.y - 9 + u * 6, 5, 4, '#fff'); }
     else { const o = p.znik ? 1 : 0; prost(c, p.x - 27, p.y - 10, 54, 30, 4, '#a4683a'); if (o) { prost(c, p.x - 27, p.y - 34, 54, 13, 6, '#7f4d28'); owal(c, p.x, p.y - 9, 22, 4, '#3a2214'); } else { prost(c, p.x - 29, p.y - 23, 58, 17, 8, '#c98951'); prost(c, p.x - 6, p.y - 12, 12, 13, 3, '#ffc83d'); } c.fillStyle = '#7f4d28'; c.fillRect(p.x - 19, p.y - 5, 4, 25); c.fillRect(p.x + 15, p.y - 5, 4, 25); if (p.otw && !o) { c.strokeStyle = '#ffc83d'; c.lineWidth = 6; c.beginPath(); c.arc(p.x, p.y - 4, 44, -1.57, -1.57 + p.otw / .9 * 6.283); c.stroke(); } }
   }
+  if (bl) BLASK.blaskPod(eN);
   for (const w of N.wrogi) if (wid(w.x, w.y, 110)) { rysujRybe(c, w.f, w.x, w.y, w.l, t + w.o, { lustro: w.v < 0 }); if (w.goni) { owal(c, w.x, w.y - 58, 13, 13, '#ff6a4d'); prost(c, w.x - 2, w.y - 66, 4, 10, 2, '#fff'); owal(c, w.x, w.y - 52, 2.2, 2.2, '#fff'); } }
   for (const p of N.cz) { c.globalAlpha = Math.min(.7, p.z); c.strokeStyle = '#e9fbf6'; c.lineWidth = 1.4; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.stroke(); } c.globalAlpha = 1;
   if (!N.traf || Math.sin(t * 30) > -.3) rysujNurka(c, N.x, N.y, N.kier, N.kat, t, N.plynie);
   c.restore();
   const mrok = ogr((N.y - 420) / 800, 0, 1) * .82; if (mrok > .02) { const x = N.x - L, y = N.y - G, r = 190 * (1 + S.nur.lampa * .2); g = c.createRadialGradient(x, y, r * .45, x, y, r * 2.1); g.addColorStop(0, '#020a1400'); g.addColorStop(1, '#020a14' + Math.round(mrok * 255).toString(16).padStart(2, '0')); c.fillStyle = g; c.fillRect(0, 0, szer, wys); }
+  if (bl) BLASK.koniec({ c, szer, wys, cv, n: noc(), slX: -1, slY: 0, sy: 0, ciemno: 0 });
   c.save(); c.translate(-L, -G); c.textAlign = 'center'; c.font = '800 21px "Baloo 2","Arial Black",sans-serif'; for (const p of N.napisy) { c.globalAlpha = Math.min(1, p.z * 2); c.fillStyle = '#04121a'; c.fillText(p.s, p.x + 1.5, p.y - 20.5); c.fillStyle = p.k; c.fillText(p.s, p.x, p.y - 22); } c.restore(); c.globalAlpha = 1;
   // pasek powietrza
   c.setTransform(D, 0, 0, D, 0, 0); const sz = Math.min(W - 32, 430), x = (W - sz) / 2, gora = W < 760 || H < 560, y = gora ? 66 : H - 150, u = ogr(N.pow / N.max, 0, 1), zle = N.pow < 10;
