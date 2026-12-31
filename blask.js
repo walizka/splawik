@@ -406,6 +406,19 @@ const BLASK = (() => {
       for (let i = 0; i < (malo ? 14 : 60); i++) { const s = szer + 40, x = mod(los(i, 541) * s - kam * (i % 2 ? 1 : .85), s) - 20 + Math.sin(t * .7 + i) * 9, nad = i % 4 === 0, u = (t * (.06 + los(i, 542) * .07) + los(i, 543)) % 1, y = nad ? sy - u * 95 : sy + 14 + los(i, 544) * (wys - sy - 20) - u * 18, a = Math.sin(u * 3.14) * m; swiec(c, x, y, nad ? 9 : 12, i % 3 ? '#4fc8ff' : '#6fffd8', a * .8); swiec(c, x, y, 2.6, '#ffffff', a); }
     });
   };
+  // Bańkowa bryza pod wodą: tęczowe bańki płyną w górę i odsuwają się od nurka, a z dna biją słupki bąbelków
+  const bankiPod = (e, malo) => {
+    const { c, L, P, G, B, t, x: nx, y: ny, ND } = e, K = ['#9fe8ff', '#ffb8ec', '#fff0a8', '#b8ffd8'], kr = malo ? 330 : 210; c.save(); c.lineCap = 'round';
+    for (let i = Math.floor(L / kr) - 1; i <= P / kr + 1; i++) for (let j = 0; j < 7; j++) {
+      const s = i * 61 + j * 139 + 7000, r = 8 + los(s, 571) ** 2 * 30, u = (t * (.016 + los(s, 572) * .014) + los(s, 573)) % 1; let x = (i + los(s, 574)) * kr + Math.sin(t * .8 + s) * 16, y = ND - u * (ND - 14); if (y < G - 60 || y > B + 60) continue;
+      const dx = x - nx, dy = y - ny, d = Math.hypot(dx, dy) || 1, p = Math.max(0, 1 - d / 130) * 46; x += dx / d * p; y += dy / d * p; const m = Math.min(1, (1 - u) * 12) * Math.min(1, u * 12), q = 1 + Math.sin(t * 2 + s) * .05;
+      c.globalAlpha = .1 * m; owal(c, x, y, r * q, r / q, '#ffffff'); c.globalAlpha = .6 * m; c.strokeStyle = '#ffffff'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, r * q, r / q, 0, 0, 6.29); c.stroke();
+      for (let k = 0; k < 4; k++) { c.globalAlpha = .55 * m; c.strokeStyle = K[k]; c.lineWidth = Math.max(1.4, r * .13); c.beginPath(); c.arc(x, y, r * .86, t * .5 + s + k * 1.57, t * .5 + s + k * 1.57 + 1.2); c.stroke(); }
+      c.globalAlpha = .9 * m; owal(c, x - r * .4, y - r * .45, r * .2, r * .11, '#ffffff', -.7);
+    }
+    for (let i = Math.floor(L / 520) - 1; i <= P / 520 + 1; i++) { const X = (i + los(i + 900, 575)) * 520; for (let j = 0; j < (malo ? 6 : 14); j++) { const u = (t * .16 + j / 14 + los(i + 900, 576)) % 1, y = ND - 20 - u * 420; if (y < G || y > B) continue; c.globalAlpha = .6 * (1 - u); owal(c, X + Math.sin(t * 2.4 + j * 1.9) * (4 + u * 22), y, 2 + u * 3.4, 2 + u * 3.4, '#e8fbff'); } }
+    c.restore();
+  };
   // Świecący przypływ pod wodą: plankton w głębi, który rozbłyska przy nurku
   const planktonPod = (e, malo) => {
     const { c, L, P, G, B, t, x: nx, y: ny } = e, K = 92; dodaj(c, () => {
@@ -418,6 +431,6 @@ const BLASK = (() => {
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
-    wiatr, zacmienie, przyplyw, banki, planktonPod, gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, fajerwerki, opar, deszcz, tecza, teczaWoda, piorun, toniePod, blaskPod, koniec, wyskok, karta,
+    wiatr, zacmienie, przyplyw, banki, bankiPod, planktonPod, gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, nastroj, NASTROJ, smuga, slonca, sniezyca, czapa, meteory, fajerwerki, opar, deszcz, tecza, teczaWoda, piorun, toniePod, blaskPod, koniec, wyskok, karta,
   };
 })();
