@@ -117,18 +117,25 @@ const NASTROJE = {
   dzien: { T: .27, a: [[0, 4, 7, 11], [5, 9, 12, 16], [2, 5, 9, 12], [7, 11, 14, 17]], g: .5 },
   noc:   { T: .34, a: [[0, 3, 7, 10], [8, 12, 15, 19], [5, 8, 12, 15], [3, 7, 10, 14]], g: .38 },
   cisza: { T: .42, a: [[0, 7, 11, 16], [5, 12, 16, 19], [9, 12, 16, 19], [4, 7, 11, 14]], g: .32 },
+  // Tajne mapy: br to brzmienie melodii, ech opóźnia jej powtórkę (w krokach), wys przesuwa ją o półtony
+  pozytywka: { T: .23, a: [[0, 4, 9, 14], [-3, 4, 7, 12], [2, 6, 9, 16], [-5, 2, 7, 11]], g: .62, br: 'sine', ech: 2, wys: 12 },
+  mrok:      { T: .46, a: [[0, 3, 8, 14], [-2, 3, 5, 10], [1, 5, 8, 15], [-4, 0, 3, 11]], g: .24, br: 'triangle', ech: 5, wys: -12 },
+  przygoda:  { T: .2, a: [[0, 5, 7, 12], [3, 7, 10, 15], [-2, 5, 10, 14], [5, 9, 12, 17]], g: .55, br: 'triangle', ech: 3, wys: 0 },
+  sen:       { T: .38, a: [[0, 6, 7, 11], [2, 6, 9, 13], [-1, 4, 8, 11], [4, 6, 11, 14]], g: .4, br: 'sine', ech: 6, wys: 12 },
   walka: { T: .15, a: [[0, 3, 7, 12], [1, 5, 8, 13], [0, 3, 7, 12], [-2, 2, 5, 10]], g: .7 },
 };
+// Nastrój każdej tajnej mapy po kolei; nowa mapa bez wpisu gra ciszę
+const NASTROJ_MAPY = ['cisza', 'sen', 'mrok', 'cisza', 'pozytywka', 'mrok', 'cisza', 'pozytywka', 'przygoda', 'sen', 'przygoda', 'pozytywka', 'mrok', 'cisza', 'sen', 'mrok', 'przygoda', 'mrok', 'pozytywka', 'pozytywka', 'sen', 'przygoda'];
 let nastNuta = 0, krokM = 0, ostNuta = 4;
 function muzyka(t) {
   if (!A) return; ustawSzum();
   if (!S.muzyka || t < nastNuta) return; if (t - nastNuta > 1) nastNuta = t;
-  const z = strefa(S.x), m = NASTROJE[(R.boss && R.st === 'hol') || trwaWyd('ksiezyc') ? 'walka' : z >= TAJNE || R.st === 'nurek' ? 'cisza' : noc() > .5 ? 'noc' : 'dzien'], ak = m.a[Math.floor(krokM / 16) % 4], i = krokM % 16, f = q => 196 * Math.pow(2, (z * 5 % 12 - 5 + q) / 12);
+  const z = strefa(S.x), m = NASTROJE[(R.boss && R.st === 'hol') || trwaWyd('ksiezyc') ? 'walka' : R.st === 'nurek' ? 'cisza' : z >= TAJNE ? NASTROJ_MAPY[z - TAJNE] || 'cisza' : noc() > .5 ? 'noc' : 'dzien'], ak = m.a[Math.floor(krokM / 16) % 4], i = krokM % 16, f = q => 196 * Math.pow(2, (z * 5 % 12 - 5 + q) / 12);
   const walka = m === NASTROJE.walka;
   if (i === 0) ak.forEach((q, j) => ton(f(q), m.T * 17, .013, 'triangle', j * .03, undefined, szyna));
   if (i === 0 || i === 8 || (walka ? i % 2 === 0 : i === 11 && Math.random() < .4)) ton(f(ak[i === 11 ? 2 : 0]) / 4, walka ? .22 : m.T * 6, walka ? .11 : .06, walka ? 'triangle' : 'sine', 0, undefined, szyna);
   if (walka && i % 4 === 0) ton(130, .13, .13, 'sine', 0, 42, szyna);
-  if (Math.random() < (i % 2 ? m.g * .4 : m.g)) { ostNuta = ogr(ostNuta + Math.floor(los(-2, 3)), 0, 7); const q = f(ak[ostNuta % 4] + (ostNuta > 3 ? 24 : 12)); ton(q, 1.1, .026, 'triangle', 0, undefined, szyna); ton(q, .8, .009, 'sine', m.T * 3, undefined, szyna); }
+  if (Math.random() < (i % 2 ? m.g * .4 : m.g)) { ostNuta = ogr(ostNuta + Math.floor(los(-2, 3)), 0, 7); let q = f(ak[ostNuta % 4] + (ostNuta > 3 ? 24 : 12) + (m.wys || 0)); while (q > 2100) q /= 2; ton(q, 1.1, m.wys > 0 ? .02 : .026, m.br || 'triangle', 0, undefined, szyna); ton(q, .8, .009, 'sine', m.T * (m.ech || 3), undefined, szyna); }
   krokM++; nastNuta += m.T;
 }
 
@@ -1913,5 +1920,5 @@ Object.defineProperties(SIEC, Object.getOwnPropertyDescriptors({
 window.SIEC = SIEC;
 
 // Do testów w konsoli
-window.SPLAWIK = { skarbX, uzyj, get cienWladcy() { return wladca; }, get jakosc() { return jakosc; }, pilnujPlynnosci, ustawObraz, set jakosc(v) { jakosc = v; stala = true; rozmiar(); }, get N() { return N; }, get tur() { return tur; }, get wyd() { return wydL[0] || null; }, get wydL() { return wydL; }, zacznijWyd, skladniki, nowaFala, moc, zanurz, wypusc, odpal, zacznijLowy, get lowy() { return lowy; }, talMax, punkty, holX, szczescie, startTur, get S() { return S; }, get R() { return R; }, krok: d => { t += d; krok(d); }, wcisnij, pusc, schowajZdobycz, otworz, zamknij, oczysc, losujRybe, uzyj, BESTIA, WLADCA, glosy: () => A && { szum: szum.gain.value, muzyka: szyna.gain.value, dzwiek: wyEf.gain.value, tik: wyTik.gain.value }, wladca: z => { wladca = z ? { x: S.x + z, z: strefa(S.x + z), t: 100 } : wladca; return wladca; }, ustaw: p => { pogoda = p; nastPog = 999; }, zegar, swiat: () => ({ lawica, butelka, cienie, monetyN, skoki, czas: S.czas, pogoda }), klaw, rysuj };
+window.SPLAWIK = { skarbX, uzyj, muzyka, get dzwiekStan() { return A ? A.state : 'brak'; }, get cienWladcy() { return wladca; }, get jakosc() { return jakosc; }, pilnujPlynnosci, ustawObraz, set jakosc(v) { jakosc = v; stala = true; rozmiar(); }, get N() { return N; }, get tur() { return tur; }, get wyd() { return wydL[0] || null; }, get wydL() { return wydL; }, zacznijWyd, skladniki, nowaFala, moc, zanurz, wypusc, odpal, zacznijLowy, get lowy() { return lowy; }, talMax, punkty, holX, szczescie, startTur, get S() { return S; }, get R() { return R; }, krok: d => { t += d; krok(d); }, wcisnij, pusc, schowajZdobycz, otworz, zamknij, oczysc, losujRybe, uzyj, BESTIA, WLADCA, glosy: () => A && { szum: szum.gain.value, muzyka: szyna.gain.value, dzwiek: wyEf.gain.value, tik: wyTik.gain.value }, wladca: z => { wladca = z ? { x: S.x + z, z: strefa(S.x + z), t: 100 } : wladca; return wladca; }, ustaw: p => { pogoda = p; nastPog = 999; }, zegar, swiat: () => ({ lawica, butelka, cienie, monetyN, skoki, czas: S.czas, pogoda }), klaw, rysuj };
 }

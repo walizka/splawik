@@ -59,6 +59,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Pomoc w holu (`POMOC`, `pomocnicy` w `gra.js`): każdy gracz obok dodaje 10% do szybkości holu, najwyżej trzech. Liczy się samo z pozycji, bez zapisu.
 - Mapy skarbów (`SKARB`, `S.skarb`, `wylowSkarb` w `gra.js`): 6% ryb daje mapę, najwyżej jedna naraz. Los, miejsce i nagroda wynikają z numeru losu ryby, a serwer pamięta mapę w `$k['mapa']` i wypłaca skarb raz.
 - Listy w butelkach (`LISTY` w `dane13.js`, `S.listy`): co trzecia butelka daje następny list, a czyta się je w Atlasie. To sama opowieść, bez nagród.
+- Muzyka układa się sama z akordów w `NASTROJE` (`gra.js`). Tajne mapy mają nastrój w `NASTROJ_MAPY`, w kolejności łowisk: nowa mapa potrzebuje tam wpisu.
 - Zwierzaki na wyspach (`ZYCIE`, `zycieWyspy` w `gra.js`): rodzaj zależy od typu wyspy, trasa idzie ze wspólnego zegara. To tylko ozdoba.
 - Krok wyprawy `styl` (`s`: klucz ze `STYLE`) liczy ryby o danym zachowaniu; styl każdej ryby trafia do `gra.json` jako `st`.
 - Krok wyprawy `skarb` liczy skarby wyłowione z map (`wylowSkarb`), a serwer liczy je z wpisów `wykop`.
