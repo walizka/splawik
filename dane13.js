@@ -478,3 +478,27 @@ function rysujZnaczek(c, nr, w, h, t) {
   t(X + 13, Y + 12, W - 26, H - 24); c.strokeStyle = zl ? '#b8862a' : '#c8a880'; c.lineWidth = 2; c.strokeRect(X + 13, Y + 12, W - 26, H - 24);
   c.save(); c.translate(X + W - 26, Y + 30); c.rotate(-.3); c.globalAlpha = .7; c.strokeStyle = '#d8483f'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 21, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, 14, 0, 7); c.stroke(); for (let i = -1; i < 2; i++) { c.beginPath(); c.moveTo(-46, i * 7); c.quadraticCurveTo(-36, i * 7 - 4, -24, i * 7); c.stroke(); } c.restore();
 }
+
+// ---------- pokaz Efekt domina i wędka Ostatnia Kostka ----------
+function kostka22(c, x, y, h, kat, a, b, tlo) { // stoi na punkcie (x, y) i przewraca się wokół prawego dolnego rogu
+  const w = h * .5, r = h * .05, P = [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]];
+  c.save(); c.translate(x + w / 2, y); c.rotate(kat); prost(c, -w + h * .05, -h + h * .03, w, h, h * .07, '#1c2338'); prost(c, -w, -h, w, h, h * .07, tlo || '#fff8ea'); prost(c, -w * .86, -h * .515, w * .72, h * .03, 0, '#c8a878');
+  for (const [n, Y] of [[a, -h * .75], [b, -h * .25]]) for (const [i, j] of P[n]) owal(c, -w / 2 + i * w * .27, Y + j * h * .145, r, r, '#1c2338'); c.restore();
+}
+MUTACJE.kropkowana = { n: 'Kropkowana', x: 55, waga: 0, c: ['#fff8ea', '#1c2338', '#ff5f4f'], tylko: 'Tylko z wędką: Ostatnia Kostka' };
+PASYWY.m_kropkowana = ['Własna mutacja: Kropkowana', v => `${v}% szans na mutację Kropkowana ×55, której nie daje zwykłe łowienie`];
+POKAZY.domino = { n: 'Efekt domina', o: v => `co 9 s przewraca się rząd wielkich kostek, a ostatnia spada na rybę: 6 trafień, każde mocniejsze od poprzedniego, razem +${v * 6}% postępu, i postój na 1 s`, co: 9, T: 3.2, kiedy: [.7, .95, 1.2, 1.45, 1.7, 2.1], ps: (v, i) => v * (.5 + i * .2), lod: 1, wstrzas: .4, tx: 'DOMINO!', k: '#ffe0a0', nuty: [330, 392, 440, 523, 587, 784] };
+PASYWY.domino = [POKAZY.domino.n, POKAZY.domino.o];
+RYSUJ_POKAZ.domino = (c, u, t, e) => {
+  const q = u * 3.2, a = wjazd(u, .06, .88), K = POKAZY.domino.kiedy;
+  for (let i = 0; i < 6; i++) { // im bliżej ryby, tym większa kostka
+    const h = 62 + i * 17, x = e.x - 400 + i * 62 + i * i * 2.6, wst = Math.max(0, Math.min(1, (q - i * .07) / .35)), pad = Math.max(0, Math.min(1, (q - K[i] + .25) / .25)), kat = pad * pad * (i === 5 ? 1.5 : 1.02), od = q - K[i];
+    c.globalAlpha = a; kostka22(c, x, -4 - (1 - wst) ** 2 * 260, h, kat, 1 + i, 1 + Math.floor(losZ(e.s, i) * 6), i === 5 ? '#ffe9b0' : '');
+    if (od > 0 && od < .5) { const v = 1 - od / .5, X = x + h * (i === 5 ? 1 : .8); for (let j = 0; j < 6; j++) { const A = -3.14 * losZ(e.s, 20 + i * 7 + j); c.globalAlpha = a * v; owal(c, X + Math.cos(A) * od * 190, -8 + Math.sin(A) * od * 130, 5 * v + 1, 5 * v + 1, j % 2 ? '#fff8ea' : '#ffcf70'); } }
+  }
+  const w = q - K[5]; if (w > 0) { const v = Math.max(0, 1 - w / .8); c.globalAlpha = a * v; c.strokeStyle = '#ffe0a0'; for (const r of [60, 40]) { c.lineWidth = 7 * v + 1; c.beginPath(); c.ellipse(e.x, 2, r + w * 230, (r + w * 230) * .28, 0, 0, 6.29); c.stroke(); } } c.globalAlpha = 1;
+};
+const NR_DOMINO = WEDKI.length;
+wyj('Ostatnia Kostka', 32e9, [32], [6.996, 3.796, .2199, .7797, 99999], '#ffe0a0', [['domino', 12], ['ekspres', 7], ['zorza', 3], ['turbo', 119], ['m_kropkowana', 20]], 'gwiazdy', 'Stoi prosto. Na wszelki wypadek nie kichaj.');
+OZDOBY.domino22 = (c, r, k, t) => { for (let i = 0; i < 3; i++) { const f = Math.max(0, Math.sin(t * 1.6 - i * .5)); kostka22(c, -r * 1.1 + i * r * .95, r * .7, r * (1.3 + i * .35), f * f * .5, 2 + i, 6 - i, i === 2 ? '#ffe9b0' : ''); } };
+WYGLADY[NR_DOMINO] = ['zloto', 'domino22', 19, 4];
