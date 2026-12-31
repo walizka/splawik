@@ -503,6 +503,12 @@ function nowyTurg(p) {
   if (!p.trwa && s.trwa && p.ryby) { toast('Koniec Turnieju Graczy! Twoje miejsce: ' + p.m + '. Nagroda zaraz przyjdzie.', 'dobrze', 6000); dz('zdobycz', 4); }
 }
 const turgLista = l => l.map(([n, p, ja], i) => `<div class="wiersz${ja ? ' fab' : ''}"><div class="pasek"><b>${i + 1}. ${n}</b><span>${p} pkt</span></div></div>`).join('');
+// Prognoza: kolejkę pogód trzyma serwer, więc u każdego jest taka sama
+const ZNAK_POG = { slonce: '#ffd24f', chmury: '#c8d4dc', deszcz: '#6fa8dc', mgla: '#dfe8e8', burza: '#5a5fa8', snieg: '#f4fbff', tecza: '#ff8fc0', meteory: '#ff9f5f', zlota: '#ffb52f', wiatr: '#9fd0a8', zacmienie: '#2a2038', przyplyw: '#4fc8ff' };
+function oknoPrognozy() {
+  const q = SIEC.prognoza; if (!SIEC.nick || !q || !q[1].length) return ''; const min = (performance.now() - q[0]) / 1000, bon = p => [p.szcz && 'Szczęście +' + kasa(Math.round(p.szcz * 100)), p.tempo > 1 && 'Tempo brań ×' + String(p.tempo).replace('.', ','), p.cena > 1 && 'Ceny ryb ×' + String(p.cena).replace('.', ',')].filter(Boolean);
+  return '<h3>Prognoza pogody</h3><div class="prognoza">' + q[1].filter(([k]) => ma(POGODY, k)).map(([k, za]) => `<div><i style="background:${ZNAK_POG[k] || '#c8d4dc'}"></i><b>${POGODY[k].n}</b><small>${'Za ' + minSek(Math.max(0, Math.round(za - min)))}</small>${bon(POGODY[k]).map(x => `<small>${x}</small>`).join('')}</div>`).join('') + '</div>';
+}
 function oknoTurg() {
   const p = SIEC.turg; if (!SIEC.nick || !p) return ''; const s = turgZost();
   return `<h3>Turniej Graczy</h3><p>Pierwsze 10 minut każdej godziny ścigasz się z innymi graczami. Łowisko nie ma znaczenia: punkty dają rzadkość, mutacje i olbrzymy. Podium dostaje duże nagrody, reszta mniejszą za udział.</p><div class="wiersz"><b>${p.trwa ? 'Trwa! Do końca: ' : 'Następny za: '}${minSek(s)}</b><span>${p.ryby ? 'Twoje punkty: ' + p.pkt + ', miejsce ' + p.m : p.trwa ? 'Złów rybę, żeby wystartować.' : 'Start o pełnej godzinie.'}</span></div>` + (p.top.length ? `<h3>${p.trwa ? 'Tabela' : 'Wyniki ostatniego turnieju'}</h3>` + turgLista(p.top) : '') + '<h3>Puchary</h3>';
@@ -1312,7 +1318,7 @@ const PANELE = {
     for (const { typ, dane: d, zostalo: t } of r) if (typ === 'mnoznik') { const co = [+d.cena > 1 && 'Ceny ryb ×' + p(+d.cena), +d.xp > 1 && 'Doświadczenie ×' + p(+d.xp), +d.szcz > 0 && 'Szczęście +' + kasa(Math.round(+d.szcz * 100)), +d.tempo > 1 && 'Tempo brań ×' + p(+d.tempo)].filter(Boolean); if (co.length) l.push([co[0], co.slice(1).join(', '), t, 'mnoznik']); }
       else if (typ === 'mutacja' && ma(MUTACJE, d.m)) l.push(['Szansa na mutację: ' + MUTACJE[d.m].n, p(+d.szansa || 0) + '%', t, 'mutacja']); else if (typ === 'lowy' && RYBA[d.id] && !S.prez.includes(-(r.find(e => e.dane === d)?.id))) l.push(['Wielkie Łowy: ' + RYBA[d.id].n, 'Płyń na łowisko ' + nz(d.z) + '.', t, 'lowy']); else if (typ === 'wladca' && WLADCY[d.z] && (d.z < TAJNE ? d.z <= S.dalej : otwarte(d.z))) l.push(['Władca: ' + WLADCY[d.z].n, nz(d.z), t, 'wladca']);
     if (!SIEC.nick && lowy) l.push(['Wielkie Łowy: ' + lowy.b.n, 'Płyń na łowisko ' + nz(lowy.z) + '.', lowy.t, 'lowy']);
-    return '<p>Bonusy wszystkich eventów się sumują.</p>' + (l.map(([n, b, t, id]) => `<div class="wiersz zobr"><canvas width="300" height="150" data-event="${id}"></canvas><b>${n}</b>${b ? `<span>${b}</span>` : ''}<small>${mmss(t)}</small></div>`).join('') || '<div class="wiersz"><span>Teraz nic nie trwa. Zajrzyj za chwilę.</span></div>');
+    return oknoPrognozy() + '<h3>Trwające eventy</h3><p>Bonusy wszystkich eventów się sumują.</p>' + (l.map(([n, b, t, id]) => `<div class="wiersz zobr"><canvas width="300" height="150" data-event="${id}"></canvas><b>${n}</b>${b ? `<span>${b}</span>` : ''}<small>${mmss(t)}</small></div>`).join('') || '<div class="wiersz"><span>Teraz nic nie trwa. Zajrzyj za chwilę.</span></div>');
   }],
   ranking: ['Ranking', () => {
     if (!SIEC.nick) return '<div class="wiersz"><span>Zaloguj się na ekranie startowym, żeby zobaczyć ranking.</span></div>';
@@ -1682,7 +1688,7 @@ $('pTresc').addEventListener('change', e => { const k = e.target.dataset.gl; if 
 $('pTresc').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return; dz('klik'); const { a, v } = b.dataset; if (!AKCJE[a](v)) { maluj(); const q = [...$('pTresc').querySelectorAll('button')].find(z => z.dataset.a === a && z.dataset.v === v && !z.disabled); (q || $('pX')).focus({ preventScroll: true }); } hud(); zapisz(); });
 $('pKarty').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dz('klik'); panel = b.dataset.tab; reset = false; maluj(true); $('pKarty').querySelector('[aria-pressed=true]').focus(); });
 $('pX').onclick = zamknij; $('panel').addEventListener('click', e => { if (e.target === $('panel')) zamknij(); });
-$('efekty').onclick = () => { dz('klik'); otworz('eventy'); };
+$('efekty').onclick = $('hPogoda').onclick = () => { dz('klik'); otworz('eventy'); };
 $('cel').onclick = () => { dz('klik'); otworz($('cel').dataset.panel); };
 document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { dz('klik'); otworz(b.dataset.panel); if (!panel) b.blur(); } });
 $('zOk').onclick = schowajZdobycz; $('zPusc').onclick = wypusc; $('zdobycz').addEventListener('click', e => { if (e.target === $('zdobycz')) schowajZdobycz(); });

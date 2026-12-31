@@ -82,7 +82,7 @@ obsluz(function (array $d): array {
             $ev = array_map(fn($q) => ['id' => (int)$q['id'], 'typ' => $q['typ'], 'dane' => json_decode($q['dane'], true), 'zostalo' => round($q['koniec'] - $t, 1)], array_filter($wsz, fn($q) => $q['koniec'] > $t)); $ev = array_values($ev);
             $zl = []; foreach ($wsz as $q) if (!empty(($c = json_decode($q['dane'], true) ?: [])['kto'])) $zl[] = ['id' => (int)$q['id'], 'typ' => $q['typ'], 'kto' => $c['kto'], 'nick' => $c['nick'] ?? '', 'co' => $c['id'] ?? '', 'z' => $c['z'] ?? 0, 'temu' => round($t - $q['koniec'], 1)];
             $pr = array_map(fn($q) => ['id' => (int)$q['id'], 'typ' => $q['typ'], 'dane' => json_decode($q['dane'], true)], pytaj('SELECT id, typ, dane FROM prezenty WHERE gracz = ? ORDER BY id LIMIT 50', [$g['id']])->fetchAll());
-            return ['t' => microtime(true), 'gracze' => $inni, 'wiadomosci' => $wiad, 'eventy' => $ev, 'zlapane' => $zl, 'prezenty' => $pr, 'czat' => mozePisac($g), 'handel' => widokHandlu((int)$g['id']), 'wynik' => wynikHandlu($g, $d['hid'] ?? 0), 'tytuly' => (object)ustawienie('tytuly', []), 'polow' => widokPolowu((int)$g['id']), 'turg' => widokTurg((int)$g['id'])];
+            return ['t' => microtime(true), 'gracze' => $inni, 'wiadomosci' => $wiad, 'eventy' => $ev, 'zlapane' => $zl, 'prezenty' => $pr, 'czat' => mozePisac($g), 'handel' => widokHandlu((int)$g['id']), 'wynik' => wynikHandlu($g, $d['hid'] ?? 0), 'tytuly' => (object)ustawienie('tytuly', []), 'polow' => widokPolowu((int)$g['id']), 'turg' => widokTurg((int)$g['id']), 'prognoza' => prognoza(microtime(true))];
 
         case 'ranking': gracz(); return ranking();
         case 'zaczep': $g = gracz(); karta($g, $d); return zaczep((int)$g['id'], (int)liczba($d['nr'] ?? 0, 0, 1e15, 0));

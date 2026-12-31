@@ -53,6 +53,12 @@ function wycofaj(): void {
         ustaw('wycofane', array_values(array_unique([...$byly, ...$l]))); dziennik('Wycofane wędki: zwrot i prezent dostało kont: ' . $ile . '.');
     });
 }
+const PROGNOZA = 5;
+/** Następne pogody: [klucz, za ile sekund]. */
+function prognoza(float $t): array {
+    $za = max(0.0, (float)wartosc("SELECT COALESCE(MAX(koniec), 0) FROM eventy WHERE typ = 'pogoda' AND koniec > ?", [$t]) - $t); $l = [];
+    foreach (array_slice(ustawienie('swiat', [])['prog'] ?? [], 0, 4) as [$id, $ile]) { $l[] = [$id, (int)round($za)]; $za += $ile; } return $l;
+}
 function strefaX(float $x): int { $l = gra()['strefy']; foreach ($l as $i => $s) if ($x < $s['do']) return $i; return count($l) - 1; }
 
 /** Co kilka sekund sprawdza, czy pora na coś nowego. Wołane, gdy ktoś jest online. */
@@ -66,7 +72,11 @@ function swiat(float $t): void {
         $pora = function (?float &$kiedy, int $od, int $do) use ($t): bool { if ($kiedy === null || $kiedy < $t - 60) $kiedy = $t + random_int($od, $do); return $kiedy <= $t; };
         pytaj('DELETE FROM eventy WHERE koniec < ?', [$t - 86400]);
 
-        if (empty($trwa['pogoda'])) { $w = $G['pogodaWaga']; unset($w[$s['pog'] ?? '']); $s['pog'] = losWag($w); $nowy('pogoda', ['id' => $s['pog']], random_int(80, 160)); }
+        // Pogoda idzie z kolejki, z której gracze widzą prognozę
+        $s['prog'] = array_values(array_filter($s['prog'] ?? [], fn($q) => isset($G['pogodaWaga'][$q[0]])));
+        if (empty($trwa['pogoda']) && $s['prog']) { [$s['pog'], $ile] = array_shift($s['prog']); $nowy('pogoda', ['id' => $s['pog']], $ile); }
+        while (count($s['prog']) < PROGNOZA) { $w = $G['pogodaWaga']; unset($w[$s['prog'] ? end($s['prog'])[0] : $s['pog'] ?? '']); $s['prog'][] = [losWag($w), random_int(80, 160)]; }
+        if (empty($trwa['pogoda']) && !wartosc("SELECT COUNT(*) FROM eventy WHERE typ = 'pogoda' AND koniec > ?", [$t])) { [$s['pog'], $ile] = array_shift($s['prog']); $nowy('pogoda', ['id' => $s['pog']], $ile); }
 
         $s['wyd'] ??= null; if (!empty($trwa['wydarzenie'])) $s['wyd'] = $t + random_int(170, 280);
         elseif ($pora($s['wyd'], 40, 90)) { $l = $G['wydCzas']; unset($l[$s['ostWyd'] ?? '']); $s['ostWyd'] = (string)array_rand($l); $nowy('wydarzenie', ['id' => $s['ostWyd']], $l[$s['ostWyd']]); }
