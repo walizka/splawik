@@ -125,7 +125,7 @@ const NASTROJE = {
   walka: { T: .15, a: [[0, 3, 7, 12], [1, 5, 8, 13], [0, 3, 7, 12], [-2, 2, 5, 10]], g: .7 },
 };
 // Nastrój każdej tajnej mapy po kolei; nowa mapa bez wpisu gra ciszę
-const NASTROJ_MAPY = ['cisza', 'sen', 'mrok', 'cisza', 'pozytywka', 'mrok', 'cisza', 'pozytywka', 'przygoda', 'sen', 'przygoda', 'pozytywka', 'mrok', 'cisza', 'sen', 'mrok', 'przygoda', 'mrok', 'pozytywka', 'pozytywka', 'sen', 'przygoda'];
+const NASTROJ_MAPY = ['cisza', 'sen', 'mrok', 'cisza', 'pozytywka', 'mrok', 'cisza', 'pozytywka', 'przygoda', 'sen', 'przygoda', 'pozytywka', 'mrok', 'cisza', 'sen', 'mrok', 'przygoda', 'mrok', 'pozytywka', 'pozytywka', 'sen', 'przygoda', 'pozytywka'];
 let nastNuta = 0, krokM = 0, ostNuta = 4;
 function muzyka(t) {
   if (!A) return; ustawSzum();

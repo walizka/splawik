@@ -210,3 +210,36 @@ OZDOBY.barometr18 = (c, r, k, t) => { c.save(); c.translate(0, -r * .25); owal(c
 WYGLADY[NR18] = ['metal', 'barometr18', 16, 3];
 WYPRAWY.push({ id: 'prognoza', n: 'Prognoza na wczoraj', kto: 'Sowa', po: 8, w: NR18, kroki: [
   { tx: 'Moja prognoza zawsze się sprawdza, tylko dzień później. Przynieś dowody z tajnych map.', t: 'gatunki', cel: 5 }, { tx: 'Potrzebny nowy deszczomierz. Stary zardzewiał od deszczu.', t: 'daj', cel: 400000000 }, { tx: 'Jeszcze kilka gatunków i ogłoszę, co było w zeszły czwartek.', t: 'gatunki', cel: 14 }] });
+
+// ---------- mapa 31: Strych Świata ----------
+STREFY.push({ n: 'Strych Świata', baza: 470000, dno: 540, woda: ['#a8805a', '#3a2438'], piach: '#8f6a4a', gory: '#6a4a48', fl: 1, nieb: '#e8b888', godz: 17.6, pog: 'slonce', bon: { mut: 3, cena: 1.9 }, sila: 9, opis: 'Tu trafia wszystko, co ktoś kiedyś zgubił. Skarpetki też.', od: 107000, do: 110000 });
+WYSPY.push(nowaWyspa('Wyspa Zgubionych Kluczy', 107000, 'strych', ['skup', 'sklep', 'mistrz']));
+KOLORY_WYSP.strych = ['#c89868', '#8a5a3c', '#4a2f34'];
+function kufer14(c, x, y, w, k, t, s = 0) { const h = w * .5, o = .12 + .1 * Math.max(0, Math.sin(t * .9 + s)), m = c.globalAlpha; prost(c, x - w / 2, y - h, w, h, w * .06, k); c.globalAlpha = m * .8; prost(c, x - w * .46, y - h - w * o * .5, w * .92, w * .1, 2, '#ffe9a0'); c.globalAlpha = m; c.save(); c.translate(x - w / 2, y - h); c.rotate(-o); prost(c, 0, -w * .24, w, w * .24, [w * .12, w * .12, 0, 0], k); prost(c, 0, -w * .05, w, w * .05, 1, '#e8b85a'); c.restore(); for (const q of [-.36, .28]) prost(c, x + w * q, y - h, w * .08, h, 1, '#e8b85a'); prost(c, x - w * .06, y - h * .86, w * .12, w * .13, 2, '#ffe08f'); }
+function klucz14(c, x, y, r, k, a = 0) { c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = k; c.lineWidth = r * .34; c.beginPath(); c.arc(0, -r * 1.2, r * .62, 0, 7); c.stroke(); prost(c, -r * .17, -r * .6, r * .34, r * 2.1, 1, k); prost(c, 0, r * .75, r * .62, r * .26, 1, k); prost(c, 0, r * 1.22, r * .5, r * .26, 1, k); c.restore(); }
+DRZEWA.strych = (c, x, y, cn, t) => { const i = Math.abs(Math.round(x / 128)) % 3;
+  if (!i) { kufer14(c, x, y + 3, 72, cn('#8a4a4f'), t, x); kufer14(c, x + 4, y - 48, 48, cn('#4f7a78'), t, x + 2); }
+  else if (i === 1) { prost(c, x - 3, y - 84, 6, 88, 1, cn('#6a4634')); prost(c, x - 18, y - 2, 36, 6, 3, cn('#6a4634')); wielokat(c, [[x - 15, y - 112], [x + 15, y - 112], [x + 29, y - 78], [x - 29, y - 78]], '#ffd890'); const m = c.globalAlpha; c.globalAlpha = m * .2; owal(c, x, y - 88, 52, 46, '#ffe08f'); c.globalAlpha = m; }
+  else { prost(c, x - 34, y - 92, 68, 96, 5, cn('#7a5038')); for (let j = 0; j < 3; j++) { prost(c, x - 28, y - 84 + j * 29, 56, 23, 2, cn('#a8744c')); owal(c, x, y - 72 + j * 29, 3.5, 3.5, '#ffe08f'); } klucz14(c, x + 14, y - 112 + Math.sin(t * 1.4 + x) * 4, 8, '#ffd24f', Math.sin(t + x) * .4); } };
+[[0, 'Skarpeta Lewa', 'wegorz', 15, ['#d86a6a', '#fff0d8', '#5a7fb8'], 'pasy', 'Prawej nie widziała od prania.'], [1, 'Parasolnica', 'meduza', 23, ['#4f6f9f', '#c8d8e8', '#e8b85a'], 'pas1', 'Zostawiona w tramwaju, trzy razy.'], [2, 'Guzikowiec', 'kula', 18, ['#e8c878', '#7a5038', '#d86a6a'], 'kropki', 'Zawsze o jeden za mało.'], [3, 'Pilotka', 'miecz', 20, ['#4a4a5a', '#d8d8e0', '#ff6f5f'], 'kropki', 'Była między poduszkami.'], [4, 'Okularnica Dziadka', 'plaszczka', 26, ['#b89068', '#fff4d8', '#5fa8a0'], 'luski', 'Szukał jej, mając ją na nosie.'], [6, 'Niedziela z Dzieciństwa', 'zolwryba', 31, ['#ffd890', '#fff8e8', '#ff9f7f'], 'luski', 'Pachnie ciastem i trwa trochę dłużej niż inne dni.']].forEach(([r, n, s, h, c, p, d]) => nowaRyba('q31' + r, 31, r, n, s, h, c, p, 0, d));
+{ const w = { id: 'w31', n: 'Baron Naftalin', z: 31, r: 5, s: 'latarnia', h: 36, c: ['#6a4a78', '#e8d8f0', '#ffd24f'], p: 'pasy', d: 'Pilnuje cudzych rzeczy i nikomu nie oddaje.', kg: [185, 370] }; WLADCY.push(w); RYBA.w31 = w; }
+RELIKTY.push(['Klucz bez zamka', 'Pasuje do drzwi, które ktoś dopiero zbuduje.']);
+MUTACJE.odnaleziona = { n: 'Odnaleziona', x: 53, waga: 0, c: ['#ffd890', '#a8744c', '#fff4d8'], tylko: '' };
+PASYWY.m_odnaleziona = ['Własna mutacja: Odnaleziona', v => `${v}% szans na mutację Odnaleziona ×53, której nie daje zwykłe łowienie`];
+POKAZY.przeprowadzka = { n: 'Wielka przeprowadzka', o: v => `co 8 s z nieba spada pięć kufrów: każdy daje +${v}% postępu, a ostatni ogłusza rybę na 1 s`, co: 8, T: 2.9, kiedy: [.6, 1, 1.4, 1.8, 2.3], ps: v => v, lod: 1, wstrzas: .5, tx: 'UWAGA, SZKŁO!', k: '#ffd890', nuty: [392, 440, 523, 587, 784] };
+PASYWY.przeprowadzka = [POKAZY.przeprowadzka.n, POKAZY.przeprowadzka.o];
+RYSUJ_POKAZ.przeprowadzka = (c, u, t, e) => {
+  const q = u * 2.9, a = wjazd(u, .05, .9), kol = ['#8a4a4f', '#4f7a78', '#a8744c', '#5a5f98', '#b87a3a'];
+  for (let i = 0; i < 5; i++) {
+    const kiedy = [.6, 1, 1.4, 1.8, 2.3][i], w = q - kiedy + .5; if (w < 0) continue; const s = Math.min(1, w / .5), x = e.x + (i === 4 ? 0 : -150 + i * 100), y = -330 + 330 * s * s, od = Math.max(0, w - .5), r = i === 4 ? 104 : 66;
+    c.save(); c.globalAlpha = a; c.translate(x, y - Math.abs(Math.sin(Math.min(od * 6, 3.14))) * 14); c.rotate((1 - s) * (i % 2 ? .7 : -.7)); kufer14(c, 0, 0, r, kol[i], t, i); c.restore();
+    if (od > 0 && od < .7) for (let j = 0; j < 7; j++) { const g = od / .7, f = losZ(e.s, i * 9 + j) * 3.14; c.globalAlpha = a * (1 - g); if (j % 2) klucz14(c, x + Math.cos(f) * 95 * g, -30 - Math.sin(f) * 115 * g, 7, '#ffd24f', f + t * 5); else owal(c, x + Math.cos(f) * 80 * g, -8 - Math.sin(f) * 34 * g, 15 * (1 - g * .5), 11 * (1 - g * .5), '#e8d0b0'); }
+  } c.globalAlpha = 1;
+};
+const NR19 = WEDKI.length;
+wyj('Klucz do Strychu', null, [], [6.92, 3.76, .216, .772, 99999], '#ffd890', [['przeprowadzka', 9], ['m_odnaleziona', 20], ['turbo', 95]], 'gwiazdy', 'Otwiera wszystko oprócz tego, co akurat trzeba.');
+OZDOBY.klucz19 = (c, r, k, t) => { c.save(); c.rotate(Math.sin(t * 1.3) * .22); owal(c, 0, 0, r * 1.15, r * 1.15, 'rgba(255,216,144,.22)'); klucz14(c, 0, 0, r * .62, '#b87a3a'); klucz14(c, -r * .05, -r * .05, r * .6, '#ffd24f'); owal(c, 0, -r * .77, r * .16, r * .16, '#d86a6a'); c.restore(); };
+WYGLADY[NR19] = ['zloto', 'klucz19', 21, 4];
+WYPRAWY.push({ id: 'strych', n: 'Gdzie ja to położyłem', kto: 'Czapla', po: 8, po2: 'komety', w: NR19, kroki: [
+  { tx: 'Zgubiłam klucz do strychu. Szukaj tam, gdzie ktoś już coś zakopał.', t: 'skarb', cel: 3 }, { tx: 'Ślusarz chce zapłaty z góry. I z dołu też.', t: 'daj', cel: 4000000000, otw: 31 }, { tx: 'Strych Świata jest na mapie. Uważaj na głowę, belki są niskie.', t: 'strefa', z: 31, cel: 75 }] });
+nowaRyba('t31', 31, 4, 'Kurzyca Domowa', 'plaszczka', 25, ['#c8b8a8', '#fff4e4', '#d89a6a'], 'kropki', 'wiatr', 'Przy każdym przeciągu przeprowadza się pod inną szafę.');
