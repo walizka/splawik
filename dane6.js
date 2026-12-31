@@ -23,6 +23,7 @@ const NUR_MAX = 6;
 const WROGI = {
   meduza: { id: 'w-meduza', s: 'meduza', h: 17, c: ['#ff8fd0', '#ffd0ec', '#ffffff'], kara: 5 },
   rekin:  { id: 'w-rekin',  s: 'rekin',  h: 17, c: ['#6f8494', '#dfe8ec', '#ffffff'], kara: 9 },
+  wegorz: { id: 'w-wegorz', s: 'wegorz', h: 13, c: ['#3f5f9f', '#ffe04f', '#8fe8ff'], kara: 7 },
 };
 
 // poz: wymagany poziom; wpis i nag to krotność wartości najdalszego odkrytego łowiska; sila: punkty rywali
