@@ -60,9 +60,7 @@ nav em{font-style:normal;background:var(--koral);color:#2a0d05;border-radius:8px
 .stat u{height:9px;border-radius:5px;background:#e3c07a;overflow:hidden}
 .mam .stat u{background:#8fc7b4}
 .stat s{display:block;height:100%;background:var(--morze)}
-.tor{position:relative;height:46px;display:flex;border-radius:12px;overflow:hidden}
-.tor span{height:100%}
-.tor i{position:absolute;top:0;width:6px;height:100%;background:var(--koral);box-shadow:0 0 0 3px #fff;transform:translateX(-50%)}
+.pano canvas{display:block;width:100%;height:auto;border-radius:12px}
 .post{height:14px;border-radius:7px;background:#e3c07a;overflow:hidden}
 .post s{display:block;height:100%;background:var(--koral)}
 .tytul{display:inline-block;color:#1a1420;font-weight:800;font-size:11px;line-height:1.5;border-radius:6px;padding:0 6px;margin-right:6px}.wiersz.rank{display:flex;gap:10px;align-items:center}.rank b{flex:1;min-width:0;overflow-wrap:anywhere}
