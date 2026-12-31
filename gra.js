@@ -845,6 +845,24 @@ function rosliny(x, i, cn) {
   else if (z === 3) { wielokat(c, [[x - 18, y], [x - 6, y - 40 - (i * 11) % 32], [x + 5, y]], cn('#a9dcf0')); wielokat(c, [[x - 2, y], [x + 11, y - 26], [x + 21, y]], cn('#7dbfe0')); }
   else if (z === 4) { wielokat(c, [[x - 23, y], [x - 9, y - 38], [x + 9, y - 38], [x + 23, y]], cn('#34212b')); owal(c, x, y - 38, 9, 3, '#ff8a3a'); for (let k = 0; k < 3; k++) { const u = (t * .4 + k / 3 + i * .37) % 1; c.globalAlpha = (1 - u) * .6; owal(c, x + Math.sin(u * 9 + i) * 7, y - 42 - u * 95, 2 + u * 4, 2 + u * 4, '#ffb27a'); } c.globalAlpha = 1; }
 }
+// Girlandy lampek między budynkami i dym z kominów: czysta ozdoba, wspólna dla wszystkich wysp
+const LAMPKI = ['#ffd24f', '#ff7f6f', '#6fe0c0', '#8fb8ff', '#ff9fe0'];
+function komin(c, x, y, cn, nr) {
+  prost(c, x - 7, y - 24, 15, 34, 2, cn('#8f5a44')); prost(c, x - 10, y - 28, 21, 7, 2, cn('#6d4234'));
+  for (let i = 0; i < 5; i++) { const u = (t * .16 + i / 5 + nr * .37) % 1, a = Math.sin(u * 3.14); c.globalAlpha = a * .32; owal(c, x + u * 34 + Math.sin(t * .7 + i * 2 + nr) * 5 * u, y - 32 - u * 66, 5 + u * 14, 4 + u * 11, cn('#eef2f4')); } c.globalAlpha = 1;
+}
+function girlandy(c, w, L, P, cn, n) {
+  const hak = ([q, x]) => q === 'oltarz' ? [x + 2, x + 42, -138] : q === 'mistrz' ? [x - 12, x + 76, -124] : [x - 50, x + 94, -134];
+  const st = [...w.st].sort((a, b) => a[1] - b[1]), swieci = n > .15;
+  for (let i = 0; i + 1 < st.length; i++) {
+    const a = hak(st[i]), b = hak(st[i + 1]), x0 = a[1], x1 = b[0], d = x1 - x0; if (d < 40 || d > 420 || x1 < L - 20 || x0 > P + 20) continue;
+    const zw = Math.min(30, d * .2) + Math.sin(t * .8 + i) * 2, py = u => a[2] + (b[2] - a[2]) * u + 4 * zw * u * (1 - u), ile = Math.max(3, Math.round(d / 19)), pk = [];
+    for (let j = 1; j < ile; j++) { const u = j / ile; pk.push([x0 + d * u + Math.sin(t * 1.3 + j) * 1.2, py(u) + 6, LAMPKI[(j + i) % LAMPKI.length], swieci ? .7 + .3 * Math.sin(t * 2.2 + j * 1.9) : 0]); }
+    c.strokeStyle = cn('#2c2530'); c.lineWidth = 1.6; c.beginPath(); for (let j = 0; j <= 14; j++) c.lineTo(x0 + d * j / 14, py(j / 14)); c.stroke();
+    if (swieci) BLASK.dodaj(c, () => { for (const [x, y, k, m] of pk) BLASK.swiec(c, x, y, 20, k, m * n * .75); });
+    for (const [x, y, k] of pk) { prost(c, x - 1.5, y - 7, 3, 4, 0, cn('#2c2530')); owal(c, x, y, 3.4, 4.4, swieci ? k : cn(k)); if (swieci) owal(c, x - .8, y - 1, 1.3, 1.7, '#fffbe8'); }
+  }
+}
 function wyspa(w, nr, L, P, cn, n, wg, cg, dol) {
   const T = { trawa: ['#6fae5c', '#8a6a45', '#5d4631'], piasek: ['#f3d79a', '#d6ab6c', '#a77e4b'], skala: ['#7f8d80', '#626b6e', '#454d53'], lod: ['#f4fbff', '#a9d4e8', '#6fa8c8'], lawa: ['#54414a', '#3e2c36', '#271a24'], krysztal: ['#e8b8f0', '#a878c8', '#744a98'], grzyb: ['#8fb84f', '#6f5a38', '#4a3b25'], gwiazda: ['#8f86e8', '#4f479f', '#322c70'], wierzba: ['#c8b07f', '#8f6f78', '#5f4a60'], lustro: ['#e8f4fa', '#9fb8d0', '#6f88a8'], swietlik: ['#4f8f6f', '#33504a', '#1f3436'], ksiazki: ['#d8b070', '#7f5a48', '#533a38'], ...KOLORY_WYSP }[w.typ].map(cn);
   // pomosty
@@ -859,7 +877,9 @@ function wyspa(w, nr, L, P, cn, n, wg, cg, dol) {
     const X = Math.max(L, w.x0 - 80), V = Math.min(P, w.x1 + 80), q = c.createLinearGradient(0, 0, 0, 330); q.addColorStop(0, wg + '6b'); q.addColorStop(1, mieszaj(wg, '#0a1220', .48) + 'cf'); c.fillStyle = q; c.fillRect(X, 0, V - X, dol); }
   if (!bl) { c.lineWidth = 3; for (let k = 0; k < 4; k++) { c.globalAlpha = .18; c.strokeStyle = k % 2 ? '#fff' : '#000'; c.beginPath(); for (let x = Math.max(w.x0 - 40, L); x < Math.min(w.x1 + 60, P); x += 24) c.lineTo(x, 22 + k * 62 + Math.sin(x * .011 + k * 2) * 13); c.stroke(); } } c.globalAlpha = 1; c.restore(); if (bl) BLASK.polki(eW);
   const zyw = { trawa: 1, grzyb: 1, wierzba: 1, swietlik: 1, piasek: 1 }[w.typ]; if (zyw) for (let x = w.x0 + 95, i = 0; x < w.x1 - 90; x += 17, i++) if (x > L && x < P) { const q = Math.sin(t * 1.6 + x * .05) * 2.5; c.strokeStyle = mieszaj(T[0], '#1f4030', .25); c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 2, -50); c.lineTo(x - 5 + q, -58 - i % 3 * 2); c.moveTo(x + 1, -50); c.lineTo(x + 3 + q, -60 - i % 4 * 2); c.stroke(); if (i % 5 === 2) { owal(c, x + 3 + q, -63 - i % 4 * 2, 3.4, 3.4, cn(['#ffd24f', '#ff8fb0', '#fff', '#b08fff'][i % 4])); owal(c, x + 3 + q, -63 - i % 4 * 2, 1.3, 1.3, cn('#d97a1f')); } }
+  if (bl) for (const [q, x] of w.st) if (x > L - 160 && x < P + 120 && (q === 'skup' || q === 'lodzie')) komin(c, x + 50, -172, cn, x % 7);
   for (const [q, x] of w.st) if (x > L - 120 && x < P + 120) { if (q !== 'mistrz') rysujBudynek(c, q, x + 22, -51, t, n); else { prost(c, x - 6, -122, 5, 72, 2, cn('#5a3f2b')); prost(c, x + 66, -122, 5, 72, 2, cn('#5a3f2b')); prost(c, x - 14, -126, 92, 50, 5, cn('#a87748')); for (let i = 0; i < 3; i++) prost(c, x - 6 + i * 27, -119, 22, 30 + i % 2 * 6, 2, cn('#fff1d2')); } rysujSprzedawce(c, STACJE[q].kto, x - 54, -51, t); }
+  if (bl) girlandy(c, w, L, P, cn, n);
   // latarnie na pomoście
   for (const x of [w.p0, w.p1]) if (x !== null) { c.fillStyle = cn('#33434a'); c.fillRect(x - 3, -92, 5, 58); if (n > .1) { if (BLASK.poziom) BLASK.dodaj(c, () => BLASK.swiec(c, x, -98, 78, '#ffc05f', n * .8)); else { c.globalAlpha = n * .28; owal(c, x, -98, 40, 40, '#ffd977'); } c.globalAlpha = 1; } prost(c, x - 8, -107, 15, 17, 4, n > .1 ? '#ffd977' : '#dfe9e4'); }
 }
