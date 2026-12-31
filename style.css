@@ -238,3 +238,5 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 @media(min-width:761px){#pTresc:has(.lowisko){display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}#pTresc:has(.lowisko)>:not(.wiersz){grid-column:1/-1}#pTresc:has(.lowisko)>.wiersz{margin:0}}
 /* podczas holu czat jest nad paskiem, a nie na nim */
 @media(min-width:761px) and (max-width:1360px) and (min-height:561px){.wholu #czat{bottom:calc(max(118px,20vh) + 58px);height:min(200px,28vh)}}
+/* wyprawy: wędka z nagrody obok tekstu, a nie pod nim */
+@media(min-width:761px){.zwedka{grid-template-columns:minmax(0,1fr) 250px;column-gap:18px;align-content:start}.zwedka>*{grid-column:1}.zwedka>.mala{grid-column:2;grid-row:1/span 5;width:100%;align-self:center}}
