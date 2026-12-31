@@ -15,7 +15,7 @@ $('przOk').onclick = () => location.reload();
 $('przZapis').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ nick: SIEC.nick, powod: $('przTxt').textContent, jezyk: JEZYK, zapis: SIEC.S, dziennik: SIEC.log })], { type: 'application/json' })); a.download = 'splawik-zapis.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 
 function zaloguj(o, zapis) {
-  karta = o.karta; przyjete = 0; hid = o.hid || 0; SIEC.tytuly = o.tytuly || {}; SIEC.losDo = 0; noweLosy(o.losy); ja = SIEC.ja = o.id; od = o.od; $('wiesci').replaceChildren(); for (const w of o.czat || []) doCzatu(w); SIEC.konto(o.nick, zapis); $('kForm').hidden = true; try { localStorage.setItem('splawik-konto', '1'); } catch { /* bez pamięci przeglądarki */ } $('kInfo').textContent = 'Grasz jako ' + o.nick + '.'; $('kWyloguj').hidden = false; $('online').hidden = false;
+  karta = o.karta; przyjete = 0; if (o.t) SIEC.roz = o.t - performance.now() / 1000; hid = o.hid || 0; SIEC.tytuly = o.tytuly || {}; SIEC.losDo = 0; noweLosy(o.losy); ja = SIEC.ja = o.id; od = o.od; $('wiesci').replaceChildren(); for (const w of o.czat || []) doCzatu(w); SIEC.konto(o.nick, zapis); $('kForm').hidden = true; try { localStorage.setItem('splawik-konto', '1'); } catch { /* bez pamięci przeglądarki */ } $('kInfo').textContent = 'Grasz jako ' + o.nick + '.'; $('kWyloguj').hidden = false; $('online').hidden = false;
   SIEC.poZapisie = () => { brudne = true; }; brudne = true; dziala = true; petla(); $('start').focus();
 }
 $('kForm').onsubmit = async e => {

@@ -1964,7 +1964,7 @@ function akwObraz() {
 }
 // Prezent raz na dzień kalendarzowy; seria rośnie, gdy grasz dzień po dniu
 function codzienny() {
-  const nz = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), d = new Date(), dzis = nz(d); if (S.dzien === dzis) return;
+  const nz = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), d = new Date(zegar() * 1000), dzis = nz(d); if (S.dzien >= dzis) return; // dzień według zegara serwera, żeby zły zegar w komputerze nie psuł zapisu
   d.setDate(d.getDate() - 1); S.seriaD = S.dzien === nz(d) ? S.seriaD + 1 : 1; S.dzien = dzis; const v = Math.round(STREFY[S.dalej].baza * 8 * Math.min(7, S.seriaD)); S.kasa += v; S.przynety.robak = (S.przynety.robak || 0) + 5; if (!S.przyneta) S.przyneta = 'robak';
   toast('Prezent dnia ' + S.seriaD + ': ' + kasa(v) + ' monet i 5 robaków!', 'dobrze'); zapisz();
 }

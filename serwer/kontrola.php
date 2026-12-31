@@ -49,7 +49,7 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
     $G = gra(); $B = czysty($nowy); $A = czysty($stary ?? ['kasa' => 0, 'przynety' => ['robak' => 5]]); $nie = function (string $co) { throw new Oszustwo($co); };
     $dt = max(0.0, $t - ($k['t'] ?? $t)); $k['w'] ??= []; $k['wt'] ??= $t; $ile = $t - $k['wt']; $k['wt'] = $t; if (count($dz) > 4000) $nie('za długi dziennik');
     // Wiadra: ile razy coś może się zdarzyć w czasie [przybywa na sekundę, najwięcej, na start]
-    $wiadra = ['wladca' => [1 / 80, 6, 2], 'bestia' => [1 / 150, 4, 2], 'nur' => [1 / 12, 20, 2], 'tur' => [1 / 170, 3, 1.2], 'zlec' => [1 / 6, 40, 4], 'dzien' => [1 / 64800, 1, 1], 'mapa' => [1, 9, 9], 'wyd' => [1 / 5, 80, 20], 'monety' => [.16, 140, 40], 'paczka' => [.05, 60, 10]];
+    $wiadra = ['wladca' => [1 / 80, 6, 2], 'bestia' => [1 / 150, 4, 2], 'nur' => [1 / 12, 20, 2], 'tur' => [1 / 170, 3, 1.2], 'zlec' => [1 / 6, 40, 4], 'mapa' => [1, 9, 9], 'wyd' => [1 / 5, 80, 20], 'monety' => [.16, 140, 40], 'paczka' => [.05, 60, 10]];
     foreach ($wiadra as $n => [$r, $max, $start]) $k['w'][$n] = min($max, ($k['w'][$n] ?? $start) + $r * $ile);
     $wez = function (string $n, float $ile = 1) use (&$k, $nie) { if ($ile > $k['w'][$n] + 1e-6) $nie('za często: ' . $n); $k['w'][$n] -= $ile; };
     // Prezenty od admina odebrane w tym zapisie
@@ -173,7 +173,7 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
     $wsz = 0; $jedna = 0; foreach ($dar['ulepszenie'] ?? [] as $q) if (!empty($q['wsz'])) $wsz += (int)($q['n'] ?? 0); else $jedna += (int)($q['n'] ?? 0);
     if (!$kom) foreach ($B['ulep'] as $i => $n) { $od = ($A['ulep'][$i] ?? 0) + $wsz; while ($od < $n && $jedna > 0) { $od++; $jedna--; } $W = $G['wedki'][$i]; for (; $od < $n; $od++) $wydatek += zaokr(max(150, ($W['cena'] ?: 900 * pow($W['szcz'] + 1, 5)) * .12) * pow(1.45, $od)); }
     $runDar = 0; foreach ($dar['runa'] ?? [] as $q) $runDar += ($q['w'] ?? null) === '*' ? 999 : 1; foreach ($B['runy'] as $i => $r) if ($r !== ($A['runy'][$i] ?? null) && --$runDar < 0) $wydatek += 2500;
-    $nowyDzien = $B['dzien'] !== $A['dzien'] && $B['dzien'] !== ''; if ($nowyDzien) { $wez('dzien'); if ($B['seriaD'] > $A['seriaD'] + 1) $nie('prezent dnia'); $dochod += round($baza * 8 * min(7, $B['seriaD'])); } elseif ($B['seriaD'] > $A['seriaD']) $nie('prezent dnia');
+    $nowyDzien = $B['dzien'] !== $A['dzien'] && $B['dzien'] !== ''; if ($nowyDzien) { /* każdy dzień raz: data tylko rośnie i najwyżej o dzień wyprzedza serwer (strefy czasowe) */ if (!preg_match('/^\d{4}-\d\d-\d\d$/', $B['dzien']) || $B['dzien'] < $A['dzien'] || $B['dzien'] > gmdate('Y-m-d', time() + 86400)) $nie('prezent dnia: data ' . $B['dzien']); if ($B['seriaD'] > $A['seriaD'] + 1) $nie('prezent dnia'); $dochod += round($baza * 8 * min(7, $B['seriaD'])); } elseif ($B['seriaD'] > $A['seriaD']) $nie('prezent dnia');
     $falaPlus = $B['fala'] - $A['fala'] - $darN('fala');
     foreach ($G['przynety'] as $id => $p) { $wolne = ($A['przynety'][$id] ?? 0) + ($paczki[$id] ?? 0) + ($id === 'robak' ? ($nowyDzien ? 5 : 0) + ($falaPlus > 0 ? 20 : 0) : 0); foreach ($dar['przyneta'] ?? [] as $q) if (in_array($darNr($q), [$id, '*'], true)) $wolne += (int)($q['n'] ?? 0); if ($kom) $wolne += 100; $wydatek += max(0, ($B['przynety'][$id] ?? 0) + ($przyn[$id] ?? 0) - $wolne) * $p['cena']; }
     foreach ($G['nur'] as $id => $cena) if (!$dal('nurkowanie', $id)) for ($n = $A['nur'][$id] ?? 0; $n < ($B['nur'][$id] ?? 0); $n++) $wydatek += $cena * 4 ** $n;
