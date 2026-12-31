@@ -262,3 +262,5 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 @media(prefers-reduced-motion:no-preference){#zdobycz .etykieta:is([data-r="4"],[data-r="5"]){animation:wejscie .26s cubic-bezier(.2,.9,.3,1.25),tetno 1.6s .3s ease-in-out infinite alternate}@keyframes tetno{to{box-shadow:0 0 0 4px var(--rz),0 0 110px 22px var(--rz),0 24px 70px #000a}}}
 /* spokojny przycisk na karcie: jaśniejszy od tła, żeby było widać, że to przycisk */
 :is(.poz,.wiersz) button.cicho:not(:disabled){background:#fff6e2;box-shadow:0 4px 0 #d9b877,inset 0 0 0 2px #e3c68c}
+/* osiągnięcia: medal z lewej, nazwa i pasek z prawej */
+.osi{grid-template-columns:120px minmax(0,1fr);padding-block:8px;row-gap:8px}.osi>canvas{width:120px;grid-row:1/span 2}.osi>b{align-self:end}.osi>.post{align-self:start}
