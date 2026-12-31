@@ -706,7 +706,7 @@ function zKapitanem(d) {
 }
 function bliskieSwoje() {
   if (R.st !== 'spokoj') return null;
-  if (S.tryb === 'lodz') { for (let i = 0; i < WYSPY.length; i++) for (const p of konce(i)) if (Math.abs(S.x - p) < 85) return { t: 'wysiadz', i, p, e: 'Wysiądź: ' + WYSPY[i].n }; return !tur && !przerwaN && S.zlowione > 4 && Math.abs(vx) < 120 && !naLadzie(S.x) ? { t: 'nurkuj', e: 'Nurkuj po skarby' } : null; }
+  if (S.tryb === 'lodz') { for (let i = 0; i < WYSPY.length; i++) for (const p of konce(i)) if (Math.abs(S.x - p) < 85) return { t: 'wysiadz', i, p, e: 'Wysiądź: ' + WYSPY[i].n }; if (przyTargu() && Math.abs(vx) < 200) return { t: 'targ', s: 'rynek', e: 'Zajrzyj na Targ' }; return !tur && !przerwaN && S.zlowione > 4 && Math.abs(vx) < 120 && !naLadzie(S.x) ? { t: 'nurkuj', e: 'Nurkuj po skarby' } : null; }
   const s = WYSPY[S.wyspa].st.find(q => Math.abs(q[1] - S.x) < 62); if (s) return { t: 'stacja', s: s[0], e: STACJE[s[0]].e };
   if (Math.abs(S.x - S.lodzX) < 125) return { t: 'wsiadz', e: 'Wsiądź do łodzi' }; return null;
 }
@@ -832,6 +832,7 @@ function rysuj() {
   if (lowy && lowy.x > L - 700 && lowy.x < P + 700 && !(R.boss && R.f.bestia)) { const X = lowy.x + Math.sin(t * .4) * 70, q = Math.cos(t * .4) < 0; c.globalAlpha = .22 + Math.sin(t * 3) * .08; for (const m of [1, .65, .35]) owal(c, X, 4, 250 * m, 15 * m, '#ff3f2f'); for (let i = 0; i < 12; i++) { const u = (t * .7 + i / 12) % 1; c.globalAlpha = (1 - u) * .7; owal(c, X + Math.sin(i * 5) * 190, 6 - u * 26, 5 * (1 - u) + 2, 5 * (1 - u) + 2, '#e9fbf6'); } c.globalAlpha = .88; rysujRybe(c, lowy.b, X, 150, 430, t * .5, { cien: '#050c14', lustro: q }); c.globalAlpha = 1; owal(c, X + (q ? -140 : 140), 128, 8, 8, '#ff4f3f'); }
   if (R.st === 'hol' && (R.boss || R.f.r > 2)) { const k = R.boss ? '#ff8a4f' : RZADKOSCI[R.f.r].k, q = 26 + Math.sin(t * 6) * 5; c.fillStyle = k; for (const u of [2.4, 1.5, .7]) { c.globalAlpha = .15; c.fillRect(R.x - q * u, -900, q * u * 2, 900); } c.globalAlpha = 1; }
   if (R.st === 'hol' && R.skok) { /* ryba jest w powietrzu: rysuje ją rysujWyskok() */ } else if (R.boss && R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 110, 130 - R.ps * 50, R.f.bestia ? 380 : 230, t * 1.6, { lustro: R.cel < R.ryba }); else if (R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 90, 74 - R.ps * 48, 72, t * 1.8, { cien: '#06161c', lustro: R.cel < R.ryba });
+  rysujTarg(L, P, cn, n);
   if (SIEC.inni.size && !S.ukryj) rysujInnych(L, P);
   // łódź i wydra
   const ly = fala(S.lodzX); if (!gosc && (S.tryb === 'lodz' || (S.lodzX > L - 100 && S.lodzX < P + 100))) { rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, false); if (S.tryb === 'lodz') { wydra(); if (!S.ukryj) rysujPasazerow(SIEC.ja, ly - 9); } rysujLodz(c, S.lodz, S.lodzX, ly, S.kier, t, true); if (S.tryb === 'lodz') { kilwater(S.lodzX, Math.sign(vx) || S.kier, Math.min(1, Math.abs(vx) / 420)); latarenka(S.lodzX, ly, S.kier); }
@@ -935,6 +936,30 @@ const LAMPKI = ['#ffd24f', '#ff7f6f', '#6fe0c0', '#8fb8ff', '#ff9fe0'];
 function komin(c, x, y, cn, nr) {
   prost(c, x - 7, y - 24, 15, 34, 2, cn('#8f5a44')); prost(c, x - 10, y - 28, 21, 7, 2, cn('#6d4234'));
   for (let i = 0; i < 5; i++) { const u = (t * .16 + i / 5 + nr * .37) % 1, a = Math.sin(u * 3.14); c.globalAlpha = a * .32; owal(c, x + u * 34 + Math.sin(t * .7 + i * 2 + nr) * 5 * u, y - 32 - u * 66, 5 + u * 14, 4 + u * 11, cn('#eef2f4')); } c.globalAlpha = 1;
+}
+// Pływający Targ: barka w Spokojnej Zatoce. Na ladach leżą cztery najnowsze oferty z rynku.
+const TARG = 2250, przyTargu = () => S.tryb === 'lodz' && Math.abs(S.x - TARG) < 230; let targOd = -1e9;
+function rysujTarg(L, P, cn, n) {
+  if (TARG + 420 < L || TARG - 420 > P) return;
+  if (SIEC.nick && gra && !rynekTrwa && panel !== 'rynek' && performance.now() - targOd > 25000) { targOd = performance.now(); rynekZrob('lista'); }
+  const of = rynekD ? rynekD.oferty.slice(0, 4) : [], K = ['#e0563c', '#1f6a70', '#d79a22', '#7a5ac0'], y0 = fala(TARG) * .6; c.save(); c.translate(TARG, y0); c.rotate((fala(TARG + 200) - fala(TARG - 200)) * .0012);
+  for (const x of [-250, -85, 85, 250]) { owal(c, x, 9, 66, 17, cn('#8a5a34')); owal(c, x, 5, 62, 12, cn('#a87748')); }
+  prost(c, -326, -20, 652, 24, 6, cn('#7a4f2e')); prost(c, -330, -26, 660, 10, 4, cn('#c99560')); c.fillStyle = cn('#a87748'); for (let i = 0; i < 16; i++) c.fillRect(-318 + i * 42, -25, 2, 8);
+  for (let i = 0; i < 4; i++) {
+    const x = -234 + i * 156, k = cn(K[i]), q = of[i];
+    for (const d of [-60, 55]) prost(c, x + d, -132, 5, 108, 2, cn('#5a3f2b')); prost(c, x - 58, -124, 116, 60, 2, cn('#4b3222'));
+    if (q) { const o = q.rzecz, t0 = katR(o), e = t0 === 'ryby' ? o.ryby[0] : t0 === 'przynety' ? null : o[t0][0]; c.save();
+      if (t0 === 'ryby') rysujRybe(c, RYBA[e.f], x, -92, 74, t + i, { mut: e.m }); else if (t0 === 'wedki') { c.translate(x - 34, -72); c.rotate(-.35); c.scale(.62, .62); rysujWedke(c, e, 0, t); } else if (t0 === 'kompani') rysujKompana(c, e, x, -68, 1, t, false); else if (t0 === 'lodzie') { c.translate(x, -82); c.scale(.55, .55); rysujLodz(c, e, 0, 0, 1, t, false); rysujLodz(c, e, 0, 0, 1, t, true); } else prost(c, x - 16, -98, 32, 30, 5, cn('#e8b04a'));
+      c.restore(); const cena = q.za ? 'zamiana' : kasa(q.kasa); c.font = '800 13px "Baloo 2","Arial Black",sans-serif'; c.textAlign = 'center'; const w = c.measureText(tl(cena)).width + 16; prost(c, x - w / 2, -60, w, 19, 5, '#fff1d2'); c.fillStyle = '#10333a'; c.fillText(cena, x, -46);
+    } else for (let j = 0; j < 3; j++) owal(c, x - 28 + j * 28, -72, 11, 9, cn(['#e8b04a', '#8fd06f', '#ff8f7f'][(i + j) % 3]));
+    prost(c, x - 64, -42, 128, 20, 3, cn('#a87748')); prost(c, x - 66, -46, 132, 6, 3, cn('#d8a46c'));
+    if (q) { c.font = '800 12px "Baloo 2","Arial Black",sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff1d2'; bezTlumaczenia(() => c.fillText(q.kto, x, -28)); }
+    if (n > .1) { owal(c, x, -119, 6, 7, '#ffe9a8'); if (BLASK.poziom) BLASK.dodaj(c, () => { BLASK.swiec(c, x, -112, 92, '#ffc05f', n * .75); BLASK.swiec(c, x, -40, 80, '#ff9f4f', n * .3, 34); }); else { const m = c.globalAlpha; c.globalAlpha = n * .22; owal(c, x, -95, 56, 36, '#ffd977'); c.globalAlpha = m; } }
+    for (let j = 0; j < 8; j++) { const X = x - 72 + j * 18, f = Math.sin(t * 1.7 + j * .7 + i) * 1.5, kj = j % 2 ? cn('#fff1d2') : k; wielokat(c, [[X + 6, -152], [X + 15, -152], [X + 18, -128 + f], [X, -128 + f]], kj); owal(c, X + 9, -128 + f, 9, 6, kj); }
+  }
+  c.strokeStyle = cn('#5a3f2b'); c.lineWidth = 5; c.beginPath(); c.moveTo(0, -152); c.lineTo(0, -196); c.stroke(); prost(c, -74, -222, 148, 32, 8, cn('#a87748')); prost(c, -69, -217, 138, 22, 6, '#fff1d2'); c.fillStyle = '#10333a'; c.font = '800 17px "Baloo 2","Arial Black",sans-serif'; c.textAlign = 'center'; c.fillText('Pływający Targ', 0, -200);
+  for (let i = 0; i <= 24; i++) { const u = i / 24, x = -308 + u * 616, y = -160 + Math.abs(Math.sin(u * 3.1416 * 4)) * 15 + Math.sin(t + i) * 1, k = LAMPKI[i % LAMPKI.length]; owal(c, x, y, 3.6, 4.4, k); if (n > .15 && BLASK.poziom) BLASK.dodaj(c, () => BLASK.swiec(c, x, y, 20, k, n * (.6 + .3 * Math.sin(t * 2 + i)))); }
+  c.restore();
 }
 function girlandy(c, w, L, P, cn, n) {
   const hak = ([q, x]) => q === 'oltarz' ? [x + 2, x + 42, -138] : q === 'mistrz' ? [x - 12, x + 76, -124] : [x - 50, x + 94, -134];
