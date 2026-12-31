@@ -1988,6 +1988,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"lustrzana": "mirror",
+"Robi wszystko odwrotnie niż ty. Spotkacie się w połowie drogi.": "Does the opposite of whatever you do. You will meet halfway.",
 "Bańka na rybę": "Fish in a bubble",
 "co 7 s wielka bańka łapie rybę, unosi ją i pęka: 3 trafienia po +{}% postępu, a ryba stoi przez 2 s": "every 7 s a huge bubble catches the fish, lifts it and pops: 3 hits of +{}% progress, and the fish stands still for 2 s",
 "PYK!": "POP!",

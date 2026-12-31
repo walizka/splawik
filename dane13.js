@@ -352,3 +352,8 @@ OZDOBY.slomka21 = (c, r, k, t) => { const m = c.globalAlpha, y = -r * .8, K = ['
 WYGLADY[NR21] = ['szklo', 'slomka21', 18, 4];
 WYPRAWY.push({ id: 'mydlo', n: 'Kto dmucha te bańki', kto: 'Bóbr', po: 7, w: NR21, kroki: [
   { tx: 'Wyprałem ogon i od tej pory wszędzie lecą bańki. Sprawdź, co na to ryby.', t: 'pog', p: 'banki', cel: 12 }, { tx: 'Bańki lubią delikatnych. Żadnego szarpania.', t: 'czysto', cel: 45 }, { tx: 'Został mi cały kawałek mydła. Szkoda zmarnować.', t: 'pog', p: 'banki', cel: 25 }] });
+
+// ---------- styl lustrzany: ryba robi odwrotnie niż pole, a środek lustra powoli wędruje (ruch w nowyRuch w gra.js) ----------
+STYLE.lustrzana = { n: 'lustrzana', d: 'Robi wszystko odwrotnie niż ty. Spotkacie się w połowie drogi.' };
+const LUSTRZANE = new Set(['w11', 'm153', 'm162', 'm182', 'q294', 'q303', 'q313', 't28', 't30']);
+{ const stara = stylRyby; stylRyby = f => LUSTRZANE.has(f.id) ? 'lustrzana' : stara(f); }

@@ -65,6 +65,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Tryb zdjęć (`foto`, `zdjecie` w `gra.js`): klawisz P albo Opcje. Nowy stały element interfejsu dopisz do listy `body.foto` w `style.css`. Akcja z `AKCJE`, która zamyka okno, musi oddać `true`.
 - Zwierzaki na wyspach (`ZYCIE`, `zycieWyspy` w `gra.js`): rodzaj zależy od typu wyspy, trasa idzie ze wspólnego zegara. To tylko ozdoba. Spokojnie stojąca wydra może zwierzaka pogłaskać (E, `glaszcz`): bez nagród, tylko gatunek trafia do Albumu Zwierzaków (`S.glask`, `ALBUM_ZW` w `dane13.js`). Nowy gatunek potrzebuje nazwy w `ZW_N`, wpisu w `ALBUM_ZW` i `EN`, a rysunek w `rysujZw`.
 - Krok wyprawy `styl` (`s`: klucz ze `STYLE`) liczy ryby o danym zachowaniu; styl każdej ryby trafia do `gra.json` jako `st`.
+- Styl `lustrzana` (`LUSTRZANE` w `dane13.js`, ruch w `nowyRuch`): ryba robi odwrotnie niż pole. Nie wzmacniaj odbicia (`.45`) bez próby botem: przy `.65` gracz, który tylko goni rybę, przegrywa zawsze.
 - Krok wyprawy `skarb` liczy skarby wyłowione z map (`wylowSkarb`), a serwer liczy je z wpisów `wykop`.
 - Krok wyprawy `gatunki` liczy z Atlasu ryby z tajnych map, które mają warunek (`pogodoweTajne` w `dane13.js` i `$krok` w `kontrola.php`).
 - Krok wyprawy `pog` (`p`: klucz z `POGODY`) liczy ryby złowione podczas danej pogody.

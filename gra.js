@@ -303,6 +303,7 @@ function zatnij() {
 function nowyRuch() {
   const styl = R.boss ? STYLE_WLADCY[R.faza - 1] : R.styl, s = .18 + R.tr * .55, wolno = 1.35 - R.tr * .75, r = R.ryba, w = v => ogr(v, .06, .94); R.mn = 1;
   if (styl === 'sprinter') { R.rwie = !R.rwie; if (R.rwie) { R.cel = r < .5 ? los(.55, .55 + s * .7) : los(.45 - s * .7, .45); R.mn = 1.2; R.zmiana = los(.6, 1); } else { R.cel = r + los(-.03, .03); R.mn = .4; R.zmiana = los(.9, 1.7) * wolno; } R.cel = w(R.cel); return; }
+  if (styl === 'lustrzana') { if (R.os === undefined) { R.os = .5; R.osC = los(.36, .64); } if (Math.abs(R.osC - R.os) < .015) R.osC = los(.3, .7); R.os += ogr(R.osC - R.os, -.012 - R.tr * .012, .012 + R.tr * .012); R.cel = w(R.os + (R.os - R.pole) * .45); R.mn = .55; R.zmiana = .12; return; }
   if (styl === 'drgacz') { R.cel = w(r + los(-.2, .2) * (1 + R.tr) + (.5 - r) * .08); R.mn = 1.5; R.zmiana = los(.25, .5); return; }
   if (styl === 'falowa') { R.gora = !R.gora; const q = los(.14, .18 + s * .3); R.cel = w(.5 + (R.gora ? q : -q)); R.mn = .78; R.zmiana = los(1, 1.5); return; }
   if (styl === 'spirala') { R.krag = ((R.krag || 0) + 1) % 6; R.gora = !R.gora; const q = R.krag * (.05 + s * .07); R.cel = w(.5 + (R.gora ? q : -q)); R.mn = .7 + R.krag * .09; R.zmiana = los(.7, 1) * wolno; return; }
