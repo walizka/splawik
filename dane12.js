@@ -174,3 +174,37 @@ Object.assign(OZDOBY, {
   karuzela13(c, r, k, t) { for (let i = 0; i < 5; i++) { const A = t * 1.6 + i * 1.2566, x = Math.cos(A) * r * 1.15, y = -r * .2 + Math.sin(A) * r * .25; owal(c, x, y, r * .27, r * .35, ['#ff7f9f', '#ffc85f', '#8fe0a0', '#7fc8ff', '#c89fff'][i]); } wielokat(c, [[0, -r * 2], [r * 1.35, -r * .85], [-r * 1.35, -r * .85]], k); wielokat(c, [[0, -r * 2], [r * .45, -r * .85], [-r * .45, -r * .85]], '#fff4e0'); prost(c, -r * 1.4, -r * .92, r * 2.8, r * .2, r * .1, '#ffc85f'); owal(c, 0, -r * 2.05, r * .18, r * .18, '#ffc85f'); },
 });
 [['zar', 'mlot13', 15, 3], ['tecza', 'karuzela13', 16, 3], ['zloto', 'zegar13', 17, 4], ['krolewski', 'mlot13', 20, 4]].forEach((w, i) => { WYGLADY[NR13 + i] = w; });
+
+// ---------- wędki 190–192 i wyprawy o zachowaniach ryb (krok „styl”) ----------
+const POKAZY14 = {
+  poduszka: { n: 'Bitwa na poduszki', o: v => `co 6 s wielka poduszka spada na rybę: +${v}% postępu, a ryba zasypia na 2,5 s`, co: 6, T: 2.8, kiedy: [.9], ps: v => v, lod: 2.5, wstrzas: .3, tx: 'DOBRANOC!', k: '#c8b8ff', nuty: [392, 330, 262] },
+  trampolina: { n: 'Grzybowa trampolina', o: v => `co 5 s ryba odbija się 4 razy od wielkiego grzyba, po +${v}% postępu, i hol 2× szybszy przez 2 s`, co: 5, T: 2.6, kiedy: [.6, 1.05, 1.5, 1.95], ps: v => v, turbo: () => [2, 2], wstrzas: .25, tx: 'HOP!', k: '#ff8f7f', nuty: [330, 440, 554, 740] },
+};
+for (const k in POKAZY14) { POKAZY[k] = POKAZY14[k]; PASYWY[k] = [POKAZY[k].n, POKAZY[k].o]; }
+Object.assign(RYSUJ_POKAZ, {
+  poduszka(c, u, t, e) {
+    const q = u * 2.8, a = wjazd(u, .06, .88), p = Math.min(1, q / .9), y = -330 + p * p * 300, z = q > .9 ? Math.max(0, 1 - (q - .9) * 2.2) : 0, s = 1 + z * .3;
+    c.save(); c.globalAlpha = a; c.translate(e.x, y); c.rotate((1 - p) * .9); c.scale(s, 2 - s); wielokat(c, [[-104, -40], [-84, -52], [84, -52], [104, -40], [92, 0], [104, 40], [84, 52], [-84, 52], [-104, 40], [-92, 0]], '#8f7fd8'); prost(c, -88, -46, 176, 92, 34, '#d8ccff'); prost(c, -88, -46, 176, 40, 30, '#efe8ff'); for (let i = 0; i < 6; i++) owal(c, -62 + i * 25, i % 2 ? 16 : -8, 6, 6, '#b8a4f8'); c.restore();
+    if (q > .9) { const w = q - .9; for (let i = 0; i < 22; i++) { const A = losZ(e.s, i) * 6.28, d = 60 + w * (90 + losZ(e.s, i + 40) * 150), X = e.x + Math.cos(A) * d + Math.sin(t * 3 + i) * 10, Y = -40 + Math.sin(A) * d * .5 - 40 * Math.sin(Math.min(3.1, w * 2)) + w * 26; c.save(); c.globalAlpha = a * Math.max(0, 1 - w / 1.9); c.translate(X, Y); c.rotate(A + t * 1.5); owal(c, 0, 0, 13, 4.5, '#ffffff'); prost(c, -13, -.8, 26, 1.6, 0, '#c8b8ff'); c.restore(); }
+      c.strokeStyle = '#ffffff'; c.lineJoin = 'round'; for (let i = 0; i < 3; i++) { const v = (w * .7 + i / 3) % 1, r = 10 + v * 16, X = e.x + 70 + v * 60, Y = -90 - v * 110; c.globalAlpha = a * Math.sin(v * 3.14); c.lineWidth = 5; c.beginPath(); c.moveTo(X, Y); c.lineTo(X + r, Y); c.lineTo(X, Y + r); c.lineTo(X + r, Y + r); c.stroke(); } }
+  },
+  trampolina(c, u, t, e) {
+    const q = u * 2.6, a = wjazd(u, .08, .9), h = POKAZY.trampolina.kiedy, od = h.filter(x => x <= q), w = od.length ? q - od.at(-1) : 9, z = w < .3 ? Math.sin(w / .3 * 3.14) * .3 : 0, wst = Math.min(1, q * 3);
+    c.globalAlpha = a; prost(c, e.x - 26, -46 * wst, 52, 70, 16, '#ffe8d0'); c.save(); c.translate(e.x, -44 * wst); c.scale(1 + z * .5, (1 - z) * wst); c.fillStyle = '#e85f4f'; c.beginPath(); c.ellipse(0, 0, 112, 66, 0, 3.14, 6.29); c.fill(); owal(c, 0, 0, 112, 15, '#c8463a'); for (const [x, y, r] of [[-66, -24, 13], [-20, -44, 16], [34, -38, 12], [72, -18, 10]]) owal(c, x, y, r, r * .8, '#fff4e8'); c.restore();
+    const f = od.length < 4 && q > .15 ? Math.max(0, Math.min(1, od.length ? w / .45 : q / .6)) : 1, Y = -106 - Math.sin(f * 3.14) * (90 + od.length * 26); if (q < h[3] + .1) { c.save(); c.translate(e.x, Y); c.rotate(f * 6.28 * (od.length % 2 ? -1 : 1)); owal(c, 0, 0, 24, 14, '#ffd36f'); wielokat(c, [[-20, 0], [-40, -13], [-40, 13]], '#ffb04f'); owal(c, 11, -3, 3, 3, '#2a1a12'); c.restore(); }
+    if (w < .5) { const v = 1 - w / .5; c.globalAlpha = a * v; c.strokeStyle = '#ffd0a0'; c.lineWidth = 8 * v; c.beginPath(); c.ellipse(e.x, -96, 40 + w * 330, 12 + w * 90, 0, 0, 7); c.stroke(); for (let i = 0; i < 12; i++) { const A = -3.14 * losZ(e.s, i + od.length * 20), d = 30 + w * 340; owal(c, e.x + Math.cos(A) * d, -96 + Math.sin(A) * d * .8, 5 * v, 5 * v, i % 2 ? '#fff4e8' : '#ff8f7f'); } }
+  },
+});
+const NR14 = WEDKI.length;
+wyj('Budzik Śpiocha', null, [], [4.9, 3, .175, .64, 99999], '#c8b8ff', [['poduszka', 16], ['turbo', 55]], 'gwiazdy', 'Dzwoni tylko wtedy, gdy i tak już nie śpisz. Nagroda za wyprawę „Cicho, bo śpią”.');
+wyj('Skakanka z Lianowej Wyspy', null, [], [5.7, 3.3, .188, .68, 99999], '#ff8f7f', [['trampolina', 6], ['turbo', 75]], 'tecza', 'Kto skusi, ten pływa. Nagroda za wyprawę „Hop, hop, hop”.');
+wyj('Zawrót Głowy', null, [], [6.6, 3.6, .206, .745, 99999], '#7fe8d8', [['poduszka', 30], ['trampolina', 9], ['turbo', 105]], 'gwiazdy', 'Kręci się nawet wtedy, gdy stoi. Nagroda za wyprawę „W kółko Macieju”.');
+[['bambus', 'ksiezyc', 18, 3], ['zar', 'serce', 18, 3], ['gwiezdny', 'dysk', 21, 4]].forEach((w, i) => { WYGLADY[NR14 + i] = w; });
+WYPRAWY.push(
+  { id: 'spiochy', n: 'Cicho, bo śpią', kto: 'Żółw', po: 6, w: NR14, kroki: [
+    { tx: 'Są ryby, które drzemią na haczyku. Nie daj się nabrać, one się budzą.', t: 'styl', s: 'spioch', cel: 15 }, { tx: 'Teraz nocna zmiana. Kto śpi, ten nie łowi.', t: 'noc', cel: 40 }, { tx: 'Jeszcze trochę śpiochów i możesz iść się położyć.', t: 'styl', s: 'spioch', cel: 30 }] },
+  { id: 'skoczki', n: 'Hop, hop, hop', kto: 'Bóbr', po: 8, po2: 'spiochy', w: NR14 + 1, kroki: [
+    { tx: 'Skoczek zawsze zawraca przy krawędzi. Poczekaj tam na niego.', t: 'styl', s: 'skoczek', cel: 30 }, { tx: 'A teraz bez jednego potknięcia.', t: 'czysto', cel: 35 }, { tx: 'Sprinterzy obrazili się, że o nich zapomniałeś.', t: 'styl', s: 'sprinter', cel: 50 }] },
+  { id: 'spirale', n: 'W kółko Macieju', kto: 'Czapla', po: 8, po2: 'skoczki', w: NR14 + 2, kroki: [
+    { tx: 'Spirala buja się coraz szerzej. Trzymaj środek i nie patrz za długo.', t: 'styl', s: 'spirala', cel: 60 }, { tx: 'Oszust rusza w jedną stronę, a ucieka w drugą. Znam takich.', t: 'styl', s: 'oszust', cel: 60 }, { tx: 'Na koniec coś naprawdę rzadkiego.', t: 'rzad', r: 5, cel: 30 }] },
+);
