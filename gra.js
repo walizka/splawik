@@ -1063,7 +1063,7 @@ function rysujOgnisko(x, y, m, cn) {
   if (m > .02) for (let i = 0; i < 12; i++) { const u = (t * .32 + i * .618) % 1; c.globalAlpha = (1 - u) * m; owal(c, x + Math.sin(i * 5 + t * 1.4) * (6 + u * 26), y - 38 - u * 120, 1.9, 1.9, i % 2 ? '#ffd27f' : '#ff9a4f'); }
   c.restore();
 }
-const GESTY_G = ['macha', 'taniec', 'radosc', 'siad', 'salto', 'banki', 'lezak', 'lampion']; let gestW = null, bezRuchu = 0;
+const GESTY_G = ['macha', 'taniec', 'radosc', 'siad', 'salto', 'banki', 'lezak', 'lampion', 'zimne']; let gestW = null, bezRuchu = 0;
 const gest = () => gestW ? gestW.id : bezRuchu > 60 ? 'spi' : bezRuchu > 25 && bezRuchu < 28 ? 'ziewa' : '';
 function zrobGest(id) { if (R.st !== 'spokoj') return; gestW = gestW && gestW.id === id ? null : { id, do: t + GESTY[id].T }; bezRuchu = 0; }
 function ruchGestow(dt) { const rusza = klaw.l || klaw.p || (R.st !== 'spokoj' && R.st !== 'pokaz'); bezRuchu = rusza || panel ? 0 : bezRuchu + dt; if (gestW && (t > gestW.do || rusza || (gestW.id === 'pianka' && ogien() < .1))) gestW = null; }
@@ -1841,7 +1841,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyP' && !e.repeat) foto($('foto').hidden);
   else if (e.code === 'Escape' && !$('foto').hidden) foto(false);
   else if (e.code === 'KeyE' && !e.repeat) uzyj();
-  else if (/^Digit[1-8]$/.test(e.code) && !e.repeat) zrobGest(GESTY_G[e.code[5] - 1]);
+  else if (/^Digit[1-9]$/.test(e.code) && !e.repeat) zrobGest(GESTY_G[e.code[5] - 1]);
 });
 addEventListener('keyup', e => { if (KIER[e.code]) klaw[KIER[e.code]] = false; if (e.code === 'Space') pusc(); });
 addEventListener('blur', () => { klaw.l = klaw.p = klaw.g = klaw.d = false; if (N) N.wsk = null; if (R.st === 'laduj') zwin(); R.trzyma = false; });

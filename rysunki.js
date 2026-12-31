@@ -105,7 +105,7 @@ function rysujRybe(c, f, x, y, dl, t, o = {}) {
 // Gesty wydry: WYGLAD.gest ustawia ten, kto rysuje. ruch() przesuwa całe ciało, a łapy i dodatki rysuje dodatki().
 const GESTY = {
   macha: { n: 'Machanie', T: 3 }, taniec: { n: 'Taniec', T: 8 }, radosc: { n: 'Radość', T: 2.6 }, siad: { n: 'Siad', T: 600 }, ziewa: { n: '', T: 3 }, spi: { n: '', T: 1e9 }, pianka: { n: '', T: 600 },
-  salto: { n: 'Salto', T: 4.2 }, banki: { n: 'Bańki', T: 30 }, lezak: { n: 'Leżak', T: 600 }, lampion: { n: 'Lampion', T: 24 },
+  salto: { n: 'Salto', T: 4.2 }, banki: { n: 'Bańki', T: 30 }, lezak: { n: 'Leżak', T: 600 }, lampion: { n: 'Lampion', T: 24 }, zimne: { n: 'Zimne ognie', T: 24 },
 };
 function ruchGestu(c, g, t) {
   if (g === 'taniec') { const b = Math.sin(t * 6.3); c.translate(b * 6, -Math.abs(Math.cos(t * 6.3)) * 8); c.rotate(b * .16); if (Math.floor(t * 1.003) % 4 === 3) c.scale(-1, 1); }
@@ -131,6 +131,13 @@ function dodatkiGestu(c, g, t) {
   if (g === 'lampion') { // co 8 s nowy lampion: rośnie w łapach, odrywa się i odpływa w górę
     lapa(-18, -56); for (let i = 0; i < 3; i++) { const w = t - i * 8 / 3, nr = Math.floor(w / 8), u = (w / 8) - nr, s = Math.min(1, u * 6), l = Math.max(0, u - .16) / .84, x = -14 + Math.sin(l * 5 + nr * 2) * 26 * l + l * 34, y = -78 - l * l * 90 - l * 250, k = ['#ff9f4f', '#ff7fa0', '#ffd24f', '#8fd8ff'][((nr + i) % 4 + 4) % 4], m = Math.min(1, (1 - u) * 4) * s;
       c.save(); c.translate(x, y); c.rotate(Math.sin(t * 1.6 + i) * .09); c.scale(s, s); c.globalAlpha = m * .16; owal(c, 0, 0, 44, 44, k); c.globalAlpha = m * .22; owal(c, 0, 0, 28, 28, '#ffe9a0'); c.globalAlpha = m; wielokat(c, [[-11, -16], [11, -16], [15, 4], [9, 15], [-9, 15], [-15, 4]], k); wielokat(c, [[-5, -16], [5, -16], [6, 4], [4, 15], [-4, 15], [-6, 4]], '#fff0b8'); prost(c, -10, 14, 20, 3, 1, '#7f4a28'); owal(c, 0, 10 + Math.sin(t * 9 + i), 3, 5, '#ffffff'); c.restore(); } c.globalAlpha = 1;
+  }
+  if (g === 'zimne') { // dwa patyki z iskrami; prawy kreśli w powietrzu świetlne kółka
+    const A = t * 4.2, kol = ['#fff6c8', '#ffd24f', '#ff9fd0', '#8fe8ff'], P = [[-24 + Math.sin(t * 5) * 4, -76 + Math.cos(t * 5) * 3], [34 + Math.cos(A) * 13, -62 + Math.sin(A) * 13]];
+    lapa(-18, -52); c.strokeStyle = '#7b5033'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(8, -26); c.lineTo(18, -38); c.stroke(); owal(c, 18, -38, 4.4, 4.4, '#5b3a26');
+    for (let i = 1; i < 16; i++) { const B = A - i * .3; c.globalAlpha = .7 * (1 - i / 16); owal(c, 34 + Math.cos(B) * 13, -62 + Math.sin(B) * 13, 3.2 - i * .15, 3.2 - i * .15, '#ffe08f'); } c.globalAlpha = 1;
+    c.strokeStyle = '#9aa0a8'; c.lineWidth = 1.8; for (const [X, Y, i] of [[-18, -52, 0], [18, -38, 1]]) { c.beginPath(); c.moveTo(X, Y); c.lineTo(...P[i]); c.stroke(); }
+    P.forEach(([X, Y], j) => { c.globalAlpha = .2; owal(c, X, Y, 21, 21, '#ffd97a'); c.globalAlpha = .35; owal(c, X, Y, 11, 11, '#fff0b8'); for (let i = 0; i < 14; i++) { const u = (t * 2.6 + i * .37 + j * .2) % 1, B = i * 2.4 + Math.floor(t * 2.6 + i * .37 + j * .2) * 1.7, r0 = 3 + u * 15, r1 = r0 + 5 * (1 - u); c.globalAlpha = 1 - u; c.strokeStyle = kol[i % 4]; c.lineWidth = 1.7; c.beginPath(); c.moveTo(X + Math.cos(B) * r0, Y + Math.sin(B) * r0 + u * u * 7); c.lineTo(X + Math.cos(B) * r1, Y + Math.sin(B) * r1 + u * u * 7); c.stroke(); } c.globalAlpha = 1; owal(c, X, Y, 3.4, 3.4, '#ffffff'); });
   }
   if (g === 'lezak') { prost(c, 1, -51, 13, 7, 3, '#1b1a2c'); prost(c, 13, -50, 6, 3, 1, '#1b1a2c'); prost(c, 3, -50, 4, 2, 1, '#8fb8e8'); }
   if (g === 'spi') for (let i = 0; i < 3; i++) { const u = (t * .35 + i / 3) % 1, r = 5 + u * 7, x = 16 + u * 20 + Math.sin(u * 7) * 4, y = -62 - u * 34; c.globalAlpha = Math.sin(u * 3.14); c.strokeStyle = '#ffffff'; c.lineWidth = 2.6; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x + r, y + r); c.stroke(); c.globalAlpha = 1; }
