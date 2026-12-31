@@ -340,7 +340,13 @@ const BLASK = (() => {
     const n = Math.max(2, Math.round(d / 15)); for (let i = n; i > 0; i--) { const a = x0 - 3 + (d + 6) * i / n, q = x0 - 3 + (d + 6) * (i - 1) / n; c.quadraticCurveTo((a + q) / 2, y + 2 + (3 + (i * 7 % 5)) * m, q, y + 2); } c.fill(); c.fillStyle = '#c4dcf0'; c.fillRect(x0, y, d, 1.6);
   };
   // Gęsta mgła: szeroka zasłona i trzy pasma pełznące z różną prędkością
+  let mgCv, mgOk = false, mgNr = 0;
   const opar = (e, m) => {
+    // Kłęby mgły z karty graficznej; bez WebGL zostaje sama stara warstwa niżej
+    if (poziom() > 1 && m > .02) { const { c, szer, sy, t, kam, n } = e, h = Math.min(sy + 30, 330);
+      // mgła płynie wolno, więc liczy się co czwartą klatkę i czeka we własnym obrazku (zmiana rozmiaru wspólnego obrazka jest droga)
+      if (mgNr++ % 4 === 0 || !mgOk) { const q = SHADERY.mgla(szer / 5, h / 5, t, kam / 520, Math.min(1, m * 1.25), n > .5 ? ['#5f7298', '#8fa4c8'] : ['#a8b8b8', '#e8f0ec']); mgOk = !!q; if (q) { mgCv ||= document.createElement('canvas'); if (mgCv.width !== q.width || mgCv.height !== q.height) { mgCv.width = q.width; mgCv.height = q.height; } const k = mgCv.getContext('2d'); k.globalCompositeOperation = 'copy'; k.drawImage(q, 0, 0); } }
+      if (mgOk) dodaj(c, () => { c.globalAlpha = n > .5 ? .62 : .4; c.drawImage(mgCv, 0, sy + 30 - h, szer, h); }); }
     const { c, szer, sy, t, n, kam } = e, k = n > .5 ? '#8fa0b8' : '#e6eeee', g = c.createLinearGradient(0, sy * .2, 0, sy + 30); c.save();
     g.addColorStop(0, k + '00'); g.addColorStop(.72, k + '8c'); g.addColorStop(1, k + '00'); c.globalAlpha = Math.min(1, m * 1.5); c.fillStyle = g; c.fillRect(0, sy * .2, szer, sy * .8 + 30); c.globalAlpha = 1;
     for (const [ile, r, v, p, y0, al] of [[5, 330, 9, .15, .62, .5], [5, 270, 17, .4, .82, .6], [4, 230, 30, .8, .98, .5]]) for (let i = 0; i < ile; i++) { const s = szer + r * 2, x = mod(i * s / ile + los(i, r) * 140 + t * v - kam * p, s) - r; swiec(c, x, sy * y0 + Math.sin(t * .3 + i * 2) * 9, r, k, al * m * 1.6, r * .24); }
