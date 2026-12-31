@@ -321,3 +321,13 @@ const ALBUM_ZW = {
   ptaszek: ["Ptaszek", "Nakręcany kluczykiem. Kto go nakręca, nie wiadomo."],
   salamandra: ["Salamandra", "Ciepła jak kaloryfer i dwa razy milsza."],
 };
+
+// ---------- pogoda Bańkowa bryza: ryby i mutacja, które biorą tylko wtedy ----------
+POGODY.banki = { n: 'Bańkowa bryza', waga: 6, szcz: .3, tempo: 1.2, cena: 1.15 };
+WARUNKI.banki = 'w bańkowej bryzie';
+[
+  ['w10', 0, 2, 'Mydlik', 'kula', 20, ['#bfe8ff', '#ffd0f0', '#ffffff'], '', 'banki', 'Śliski z natury i bardzo z tego dumny.'],
+  ['w11', 3, 3, 'Pianogrzbiet', 'zolwryba', 23, ['#8fd8e8', '#ffffff', '#ffb0d8'], 'kropki', 'banki', 'Nosi na plecach całą kąpiel.'],
+  ['w12', 7, 4, 'Cesarz Baniek', 'plaszczka', 27, ['#a88ff0', '#d8fff4', '#ffb8e8'], 'pas1', 'banki', 'Rządzi, dopóki ktoś nie pęknie ze śmiechu.'],
+].forEach(q => nowaRyba(...q));
+MUTACJE.bankowa = { n: 'Bańkowa', x: 9, waga: 25, c: ['#a8e8ff', '#ffc8f0', '#ffffff'], w: 'banki' };

@@ -91,5 +91,5 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Gdy pracujesz dla kogoś innego, zrób osobną gałąź i otwórz pull request do `main`. Zatwierdza go właściciel.
 
 ## Stan
-- Gotowe: 208 wędek (4 tylko dla admina, najdroższa za 25 mld), 256 ryb, 32 łowiska (23 tajne), 72 mutacje, 32 władców, 16 bestii, 33 kompanów, 33 stroje, 28 łodzi, 19 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
+- Gotowe: 208 wędek (4 tylko dla admina, najdroższa za 25 mld), 259 ryb, 32 łowiska (23 tajne), 73 mutacje, 32 władców, 16 bestii, 33 kompanów, 33 stroje, 28 łodzi, 19 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
 - Do sprawdzenia: prawdziwy telefon, dźwięk na słuch, tempo zarabiania przy zwykłej grze.
