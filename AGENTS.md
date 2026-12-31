@@ -56,6 +56,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Ognisko na Przystani (`OGNISKO`, `ogien`, `rysujOgnisko` w `gra.js`): pali się nocą, w deszczu słabiej. Siadanie to gest `pianka`, więc widzą je inni gracze; nie daje żadnych nagród.
 - Pogody są w `POGODY` (`dane.js`, `dane2.js`, `dane12.js`), a rysunki w `blask.js` (`wiatr`, `zacmienie`, `przyplyw`...). Nowa pogoda sama trafia do losowania na serwerze i do panelu; potrzebuje jeszcze wpisu w `EN`.
 - Prognoza (`prognoza()` w `serwer/swiat.php`, `oknoPrognozy` w `gra.js`): serwer trzyma kolejkę następnych pogód w `swiat.prog` i z niej bierze każdą zmianę.
+- Pomoc w holu (`POMOC`, `pomocnicy` w `gra.js`): każdy gracz obok dodaje 10% do szybkości holu, najwyżej trzech. Liczy się samo z pozycji, bez zapisu.
 - Zwierzaki na wyspach (`ZYCIE`, `zycieWyspy` w `gra.js`): rodzaj zależy od typu wyspy, trasa idzie ze wspólnego zegara. To tylko ozdoba.
 - Krok wyprawy `styl` (`s`: klucz ze `STYLE`) liczy ryby o danym zachowaniu; styl każdej ryby trafia do `gra.json` jako `st`.
 - Krok wyprawy `pog` (`p`: klucz z `POGODY`) liczy ryby złowione podczas danej pogody.

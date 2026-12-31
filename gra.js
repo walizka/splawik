@@ -345,7 +345,17 @@ function pokazy(dt) {
   R.szal = Math.max(0, (R.szal || 0) - dt); for (const q of R.tur || []) q.t -= dt; if (R.tur) R.tur = R.tur.filter(q => q.t > 0);
   R.przysp = Math.max(1, 1 + R.szal / 2, ...(R.tur || []).map(q => q.m)) * (1 + pas('disco') * Math.floor(R.disco || 0) / 100);
 }
-const holX = () => 1 + (pas('turbo') + tal('szybkie') * 6) / 100 + ((RUNY[S.runy[S.wedka]] || {}).hol || 0) + ef('hol');
+// Pomoc: gracze stojący blisko dodają sił w holu, każdy po 10%, liczą się trzej najbliżsi
+const POMOC = { zasieg: 420, sila: .1, max: 3 };
+const pomocnicy = () => !SIEC.nick ? [] : [...SIEC.inni.values()].filter(q => q.st !== 'nurek' && Math.abs(q.px - S.x) < POMOC.zasieg).sort((a, b) => Math.abs(a.px - S.x) - Math.abs(b.px - S.x)).slice(0, POMOC.max);
+function rysujPomoc(x, y) {
+  pomocnicy().forEach((q, j) => {
+    const X = q.px, Y = (q.tryb === 'lodz' ? fala(q.px) - 9 : grunt(q.px, WYSPY[q.wyspa] || WYSPY[0])) - 30, mx = (X + x) / 2, my = Math.min(Y, y) - 90 - j * 18, k = ['#8fffd0', '#ffe08a', '#a8d8ff'][j];
+    c.lineCap = 'round'; c.strokeStyle = k; c.lineWidth = 2.5; c.globalAlpha = .3; c.beginPath(); c.moveTo(X, Y); c.quadraticCurveTo(mx, my, x, y); c.stroke();
+    for (let i = 0; i < (spokojnie ? 2 : 6); i++) { const u = spokojnie ? (i + 1) / 3 : (t * .7 + i / 6) % 1, v = 1 - u; c.globalAlpha = Math.sin(u * 3.14) * .95; owal(c, v * v * X + 2 * v * u * mx + u * u * x, v * v * Y + 2 * v * u * my + u * u * y, 4.5 - u * 1.5, 4.5 - u * 1.5, i % 2 ? '#ffffff' : k); }
+  }); c.globalAlpha = 1;
+}
+const holX = () => 1 + pomocnicy().length * POMOC.sila + (pas('turbo') + tal('szybkie') * 6) / 100 + ((RUNY[S.runy[S.wedka]] || {}).hol || 0) + ef('hol');
 // Pokazy innych graczy: tylko obraz, bez dźwięku i trzęsienia, u najwyżej 6 najbliższych naraz
 function rysujEfektyInnych() {
   if (S.ukryj || !S.efInni) return; const teraz = performance.now(), l = [...SIEC.inni.values()].filter(q => q.hx !== null && Math.abs(q.hx - kam) < W / Z / 2 + 400 && (q.st === 'hol' || q.pok.length)).sort((a, b) => Math.abs(a.px - S.x) - Math.abs(b.px - S.x)).slice(0, 6);
@@ -362,7 +372,7 @@ function rysujPokazy() {
   const g = pozGracza(), h = R.st === 'hol', x = h ? R.x + (R.ryba - .5) * 90 : 0;
   if (h && R.przysp > 1.05) rysujSzal(c, t, x, Math.min(1, (R.przysp - 1) / 1.2), R.szal > 0);
   if (h) for (const [id, v] of WEDKI[S.wedka].pas || []) if (STALE_POKAZY[id] && (id !== 'turbo' || !spokojnie)) { c.save(); STALE_POKAZY[id](c, t, v, { x, gx: S.x, gy: g.y, kier: S.kier, kat: katWedki().kat, poziom: Math.floor(R.disco || 0), perly: (R.perly || 0) % (pas('gwiazdozbior') || 1) }); c.restore(); }
-  if (h) rysujWyskok();
+  if (h && !S.ukryj) rysujPomoc(x, 6); if (h) rysujWyskok();
   for (const e of efekty) { c.save(); RYSUJ_POKAZ[e.id](c, e.t / e.T, t, { x: h ? x : e.x, gx: S.x, gy: g.y - 24, s: e.s, los: e.los }); c.restore(); }
   c.textAlign = 'center'; c.lineJoin = 'round'; for (const n of napisy) { const q = Math.min(1, n.t * 7), y = -214 - n.t * 22; c.save(); c.translate(n.x, y); c.scale(.5 + q * .5, .5 + q * .5); c.globalAlpha = Math.min(1, (1.2 - n.t) * 3); c.font = '800 54px "Baloo 2","Arial Black",sans-serif'; c.strokeStyle = '#10131f'; c.lineWidth = 11; c.strokeText(n.s, 0, 0); c.fillStyle = n.k; c.fillText(n.s, 0, 0); c.restore(); } c.globalAlpha = 1;
 }
@@ -1194,7 +1204,7 @@ function wskaznik() {
   const s = Math.min(W - 32, 640), h = 46, x = (W - s) / 2, y = H - Math.max(118, H * .2), rz = RZADKOSCI[R.f.r], wx = v => x + v * s;
   prost(c, x - 12, y - 46, s + 24, h + 104, 18, '#10333af2');
   c.font = '800 19px "Baloo 2","Arial Black",sans-serif'; c.textAlign = 'left'; c.fillStyle = rz.k; c.fillText(R.boss ? R.f.n + ', faza ' + R.faza + ' z 3' : rz.n + ', ' + STYLE[R.styl].n, x, y - 17);
-  c.textAlign = 'right'; c.fillStyle = '#fff'; c.fillText((R.przysp > 1.05 ? 'Hol ×' + (holX() * R.przysp).toFixed(1).replace('.', ',') + '   ' : '') + Math.round(ogr(R.ps, 0, 1) * 100) + '%', x + s, y - 17);
+  c.textAlign = 'right'; c.fillStyle = '#fff'; c.fillText((pomocnicy().length ? 'Pomoc +' + pomocnicy().length * 10 + '%   ' : '') + (R.przysp > 1.05 ? 'Hol ×' + (holX() * R.przysp).toFixed(1).replace('.', ',') + '   ' : '') + Math.round(ogr(R.ps, 0, 1) * 100) + '%', x + s, y - 17);
   c.save(); c.beginPath(); c.roundRect(x, y, s, h, 12); c.clip(); if (BLASK.poziom) wodaToru(x, y, s, h, rz.k); else { c.fillStyle = '#fff1d2'; c.fillRect(x, y, s, h); }
   const l = wx(R.pole - R.szer / 2), d = R.szer * s; if (R.przysp > 1.05) { const g = c.createLinearGradient(l, 0, l + d, 0); for (let i = 0; i < 7; i++) g.addColorStop(i / 6, TECZA[(i + Math.floor(t * 5)) % 7]); c.fillStyle = g; } else c.fillStyle = R.w_polu ? '#37c98b' : '#ff6a4d'; c.fillRect(l, y, d, h); c.fillStyle = '#ffffff55'; c.fillRect(l, y, d, 8);
   if (BLASK.poziom) { // wypukłe pole, cień pod górną krawędzią i smuga światła, gdy ryba jest w polu
@@ -1263,7 +1273,7 @@ function statystyki() {
   const l = [
     ['Szczęście', szczN(sz), 'rzadsze ryby', z(['wędka', szczN(w.szcz + u * (.05 + w.szcz * .025) + (r.szcz || 0))], ['perk', tal('fart') && '+' + tal('fart') * 12], ['poziom', S.poz > 1 && '+' + (S.poz - 1)], ['przynęta', p && szczN(p.szcz)], ['danie i wydarzenie', ef('szcz') && szczN(ef('szcz'))], ['fala', S.fala && '+' + S.fala * 30], ['pogoda', po.szcz && szczN(po.szcz)], ['event', mn.szcz && szczN(mn.szcz)])],
     ['Tempo brań', xN(m.tempo * (p ? p.tempo : .85) * po.tempo * (bon('tempo') || 1) * mn.tempo), 'krócej czekasz na branie', z(['wędka', xN(w.tempo)], ['runa', x(r.tempo || 1)], [p ? 'przynęta' : 'goły haczyk', x(p ? p.tempo : .85)], ['pogoda', x(po.tempo)], ['łowisko', x(bon('tempo') || 1)], ['danie i wydarzenie', d(ef('tempo'))], ['event', x(mn.tempo)])],
-    ['Szybkość holu', xN(holX()), 'szybciej wyciągasz rybę', z(['Turbo', d(pas('turbo') / 100)], ['perk', d(tal('szybkie') * .06)], ['runa', d(r.hol || 0)], ['danie i wydarzenie', d(ef('hol'))])],
+    ['Szybkość holu', xN(holX()), 'szybciej wyciągasz rybę', z(['Turbo', d(pas('turbo') / 100)], ['perk', d(tal('szybkie') * .06)], ['runa', d(r.hol || 0)], ['danie i wydarzenie', d(ef('hol'))], ['pomoc graczy obok', d(pomocnicy().length * POMOC.sila)])],
     ['Kontrola', poleN(m.kontr), 'szerokość pola w holu', z(['wędka', poleN(w.kontr)], ['ulepszenie', d(u * .0016)], ['runa', d((r.kontr || 0) * .8)], ['perk', d(tal('chwyt') * .0048)], ['danie i wydarzenie', d(ef('kontr') * .8)])],
     ['Spokój', prN((m.spok + bon('spok')) * 100), 'ryba mniej się rzuca', z(['wędka', prN(w.spok * 100)], ['ulepszenie', d(u * .01)], ['runa', d(r.spok || 0)], ['perk', d(tal('spokoj') * .025)], ['łowisko', d(bon('spok'))], ['danie i wydarzenie', d(ef('spok'))])],
     ['Udźwig', m.kg > 90000 ? 'bez limitu' : waga(m.kg), 'cięższa ryba walczy mocniej', z(['wędka', w.kg > 90000 ? 'bez limitu' : waga(w.kg)], ['ulepszenie', d(u * .15)], ['runa', x(r.kg || 1)], ['perk', d(tal('krzepa') * .15)])],

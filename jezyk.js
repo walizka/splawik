@@ -1987,6 +1987,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Pomoc +": "Help +",
+"pomoc graczy obok": "help from nearby players",
 "Naleśnik na Wietrze": "Pancake on the Wind",
 "brania o 50% i hol o 20% szybsze": "50% faster bites and 20% faster reeling",
 "Podrzucony wczoraj. Wciąż leci.": "Tossed yesterday. Still in the air.",
