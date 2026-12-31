@@ -320,6 +320,8 @@ const ALBUM_ZW = {
   slimak: ["Ślimak", "Nigdzie się nie spieszy i zawsze jest już w domu."],
   ptaszek: ["Ptaszek", "Nakręcany kluczykiem. Kto go nakręca, nie wiadomo."],
   salamandra: ["Salamandra", "Ciepła jak kaloryfer i dwa razy milsza."],
+  jez: ["Jeż", "Nosi jabłko na zapas. Nikt nie widział, żeby je zjadł."],
+  golab: ["Gołąb pocztowy", "Zna wszystkie adresy, tylko nie umie czytać."],
 };
 
 // ---------- pogoda Bańkowa bryza: ryby i mutacja, które biorą tylko wtedy ----------
