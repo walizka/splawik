@@ -2226,7 +2226,7 @@ const EN = {
 "Wiadomość do graczy": "Message to players",
 "Czat graczy": "Player chat",
 "Scena gry: wydra łowi ryby": "Game scene: an otter fishing",
-"Jedna wydra, jedna wędka i dziewięć mórz pełnych ryb.": "One otter, one rod and nine seas full of fish.",
+"Jedna wydra, jedna wędka i 25 łowisk pełnych ryb.": "One otter, one rod and 25 fishing grounds full of fish.",
 "Graj razem z innymi": "Play with others",
 "Serwer zapisuje adres IP, żeby blokować oszustów.": "The server stores your IP address to block cheaters.",
 "Spacja albo klik: łowienie. A i D: ruch. E: rozmowa i łódź.": "Space or click: fishing. A and D: move. E: talk and boat.",

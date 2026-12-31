@@ -233,3 +233,6 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 @keyframes polysk{from{background-position:130% 0}55%,to{background-position:-60% 0}}
 #panel .karta,#zdobycz .etykieta{animation:wejscie .26s cubic-bezier(.2,.9,.3,1.25)}
 #zOk,#start{animation:polysk 3.4s infinite}}
+/* mapa: pocztówka z każdego łowiska */
+.lowisko{flex:none;grid-auto-rows:max-content;align-content:start}.lowisko canvas{display:block;width:100%;aspect-ratio:3;border-radius:10px}.lowisko.tu{box-shadow:0 0 0 3px #ff6a4d}
+@media(min-width:761px){#pTresc:has(.lowisko){display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}#pTresc:has(.lowisko)>:not(.wiersz){grid-column:1/-1}#pTresc:has(.lowisko)>.wiersz{margin:0}}

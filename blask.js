@@ -167,6 +167,21 @@ const BLASK = (() => {
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .11 + n * .22; c.drawImage(maly, 0, 0, szer, wys); c.restore();
   }
 
+  // ---------- pocztówka łowiska na mapie ----------
+  function pocztowka(c, zi, w, h, t) {
+    const s = STREFY[zi], g0 = s.godz ?? 13, n = g0 < 5 || g0 > 21 ? 1 : 0, zm = !n && (g0 < 7.5 || g0 > 18), sy = h * .62, a = mieszaj(n ? '#101a48' : zm ? '#6f5fa8' : '#5fb4e8', s.nieb || (n ? '#101a48' : '#5fb4e8'), .3), b = mieszaj(n ? '#33407f' : zm ? '#ffa888' : '#d8f0e8', s.nieb || '#d8f0e8', .3);
+    let g = c.createLinearGradient(0, 0, 0, sy); g.addColorStop(0, a); g.addColorStop(1, b); c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, 0, w, h);
+    if (n) for (let i = 0; i < 40; i++) { c.globalAlpha = .3 + los(i, 330 + zi) * .7; owal(c, los(i, 331 + zi) * w, los(i, 332 + zi) * sy * .8, 1.3, 1.3, '#fff'); } c.globalAlpha = 1;
+    const sx = w * (.2 + los(zi, 333) * .6), y0 = zm ? sy * .78 : sy * .3; dodaj(c, () => swiec(c, sx, y0, 120, n ? '#9fb8ff' : zm ? '#ff9a5f' : '#ffe0a0', .8)); owal(c, sx, y0, 15, 15, n ? '#fff6d8' : '#ffe9a0');
+    for (let i = 0; i < 3; i++) { const q = 110 + los(i + zi, 334) * 90; c.globalAlpha = .75; c.drawImage(chmura(i + zi, gruby(mieszaj('#ffffff', b, n ? .75 : .2)), gruby(b)), los(i * 3 + zi, 335) * (w + 60) - 90, los(i + zi, 336) * sy * .45 - 8, q, q * .44); } c.globalAlpha = 1;
+    const k = mieszaj(s.gory, b, .2), f = DAL[KRAJ[zi]]; if (f) for (const [x, m, r] of [[.24, .62, .3], [.74, .74, .8]]) { c.save(); c.translate(w * x, sy + 2); c.scale(m, m); c.globalAlpha = .95; f(c, k, t, n, r, mieszaj(s.gory, b, .48)); c.restore(); } c.globalAlpha = 1;
+    c.fillStyle = mieszaj(s.gory, b, .35); c.beginPath(); c.moveTo(0, sy + 2); for (let x = 0; x <= w; x += 8) c.lineTo(x, sy - 8 - 9 * Math.sin(x * .02 + zi) - 5 * Math.sin(x * .05 + zi * 2)); c.lineTo(w, sy + 2); c.fill();
+    g = c.createLinearGradient(0, sy, 0, h); g.addColorStop(0, s.woda[0]); g.addColorStop(1, s.woda[1]); c.fillStyle = g; c.fillRect(0, sy, w, h - sy); c.globalAlpha = .8; c.fillStyle = '#ffffff'; c.fillRect(0, sy, w, 1.6);
+    for (let i = 0; i < 9; i++) { c.globalAlpha = .34 * (1 - i / 9); owal(c, sx + Math.sin(i * 2.1) * 5, sy + 5 + i * 5, 8 + i * 3, 1.3, n ? '#fff6d8' : '#ffeeb0'); } c.globalAlpha = 1;
+    const l = RYBY.filter(q => q.z === zi).slice(0, 3); l.forEach((q, i) => { c.globalAlpha = .9; rysujRybe(c, q, w * (.2 + i * .3), sy + (h - sy) * (.5 + (i % 2) * .16), 34, i, { lustro: i % 2 > 0 }); }); c.globalAlpha = 1;
+    const K = KLIMAT[zi][1]; dodaj(c, () => { for (let i = 0; i < 12; i++) swiec(c, los(i + zi, 337) * w, los(i + zi, 338) * h, 6 + los(i, 339) * 6, K[i % K.length], .6); });
+  }
+
   // ---------- deszcz i burza ----------
   function deszcz(e, burza, malo) {
     const { c, szer, sy, t, kam, w2, fala } = e, N = (malo ? .3 : 1) * (poziom() > 1 ? 1 : .6), w = burza ? .42 : .2; c.save(); c.lineCap = 'round'; c.strokeStyle = '#d9f1ff';
@@ -258,6 +273,6 @@ const BLASK = (() => {
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
-    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, slonca, deszcz, piorun, toniePod, blaskPod, koniec, wyskok, karta,
+    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, pocztowka, slonca, deszcz, piorun, toniePod, blaskPod, koniec, wyskok, karta,
   };
 })();
