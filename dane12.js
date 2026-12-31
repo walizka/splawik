@@ -34,7 +34,7 @@ RELIKTY.push(['Kokardka z ogona', 'Zawiązana na supeł, którego nie zna żaden
 
 // ---------- mutacje i pokazy ----------
 [
-  ['wietrzna', 'Wietrzna', 39, '#8fd8f8', '#ffffff', '#ff8f6f'], ['bursztynowa', 'Bursztynowa', 44, '#e88a1f', '#ffe4a0', '#6a3410'], ['sloikowa', 'Burzowa', 48, '#3a3f88', '#cfe4ff', '#ffe88f'],
+  ['wietrzna', 'Wietrzna', 39, '#8fd8f8', '#ffffff', '#ff8f6f'], ['bursztynowa', 'Prabursztynowa', 44, '#e88a1f', '#ffe4a0', '#6a3410'], ['sloikowa', 'Burzowa', 48, '#3a3f88', '#cfe4ff', '#ffe88f'],
 ].forEach(([k, n, x, a, b, d]) => { MUTACJE[k] = { n, x, waga: 0, c: [a, b, d], tylko: '' }; PASYWY['m_' + k] = ['Własna mutacja: ' + n, v => `${v}% szans na mutację ${n} ×${x}, której nie daje zwykłe łowienie`]; });
 const POKAZY12 = {
   eskadra: { n: 'Eskadra latawców', o: v => `co 5 s nadlatuje 6 latawców i każdy nurkuje w rybę: 6 trafień po +${v}% postępu`, co: 5, T: 2.4, kiedy: [.6, .82, 1.04, 1.26, 1.48, 1.7], ps: v => v, wstrzas: .2, tx: 'ESKADRA!', k: '#ff8f6f', nuty: [587, 784, 1175] },

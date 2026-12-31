@@ -42,7 +42,7 @@ const nowaRyba = (id, z, r, n, s, h, c, p, w, d, kg) => { const q = { id, n, z, 
   [5, 1, 'Śrubokręt', 'wegorz', 8, ['#8fa0b0', '#e0e8f0', '#d9452b'], 'pasy', 0, 'Spadł z łodzi podwodnej.'], [5, 3, 'Nurek Bez Nurka', 'latarnia', 26, ['#3f6f78', '#c8e0d8', '#ffd24f'], 'kropki', 0, 'Sam hełm. Reszta na urlopie.'],
   [6, 1, 'Kandelabr', 'kalmar', 16, ['#e8c0ff', '#ffffff', '#a86fd0'], '', 0, 'Świeci tylko przy gościach.'], [6, 3, 'Pani Zwierciadło', 'plaszczka', 25, ['#ffd0f0', '#ffffff', '#c080d8'], 'luski', 'dzien', 'Najpiękniejsza w lagunie. Pytała.'],
   [7, 1, 'Kaloszek', 'zolwryba', 19, ['#ffd23f', '#fff6c8', '#5f8f3f'], '', 0, 'Kocha kałuże.'], [7, 3, 'Czarownik z Bagna', 'latarnia', 25, ['#5f4a7f', '#c8e08f', '#b0ff6f'], 'kropki', 'deszcz', 'Zamienił się w rybę. Specjalnie.'],
-  [8, 1, 'Satelitka', 'krab', 18, ['#c8d4e8', '#ffffff', '#5f7fff'], 'pas1', 0, 'Gubi zasięg pod wodą.'], [8, 3, 'Zorzopłetw', 'ryba', 27, ['#4fe0b3', '#e0c8ff', '#ff8fd0'], 'luski', 'noc', 'Maluje niebo ogonem.'],
+  [8, 1, 'Satelitka', 'krab', 18, ['#c8d4e8', '#ffffff', '#5f7fff'], 'pas1', 0, 'Gubi zasięg pod wodą.'], [8, 3, 'Nieboskłonek', 'ryba', 27, ['#4fe0b3', '#e0c8ff', '#ff8fd0'], 'luski', 'noc', 'Maluje niebo ogonem.'],
 ].forEach(([z, r, n, s, h, c, p, w, d]) => { const m = r === 1 ? [4, 14, 26, 40, 70, 130, 90, 90, 90][z] : [45, 120, 260, 420, 700, 1300, 1600, 1700, 1800][z]; nowaRyba('n' + z + r, z, r, n, s, h, c, p, w, d, [m / 8, m]); });
 OSIAGNIECIA.find(o => o[0] === 'atlas')[2][4] = RYBY.length; OSIAGNIECIA.find(o => o[0] === 'mut')[2][4] = Object.values(MUTACJE).filter(m => m.waga).length;
 
@@ -205,7 +205,7 @@ for (const p of Object.values(PRZYNETY)) if (p.szcz) p.d += ` (+${szczN(p.szcz)}
 
 // ---------- wędki za setki milionów (numery 150–155) ----------
 [
-  ['przyplywowa', 'Przypływowa', 22, '#0f5f8f', '#5fe0e8', '#ffffff'], ['zorzowa', 'Zorzowa', 25, '#1f2f6f', '#6fffb0', '#c88fff'], ['rojowa', 'Rojowa', 27, '#2f3f1f', '#e8ff6f', '#ffb03f'],
+  ['przyplywowa', 'Przypływowa', 22, '#0f5f8f', '#5fe0e8', '#ffffff'], ['zorzowa', 'Dyrygencka', 25, '#1f2f6f', '#6fffb0', '#c88fff'], ['rojowa', 'Rojowa', 27, '#2f3f1f', '#e8ff6f', '#ffb03f'],
   ['ksiezycowa', 'Księżycowa', 31, '#39406f', '#e8ecff', '#fff2b8'], ['gwiazdorodna', 'Gwiazdorodna', 35, '#7f1f5f', '#ffb04f', '#ffffff'], ['ostateczna', 'Ostateczna', 40, '#08060f', '#ff5fa8', '#5fe8ff'],
 ].forEach(([k, n, x, a, b, d]) => { MUTACJE[k] = { n, x, waga: 0, c: [a, b, d], tylko: '' }; PASYWY['m_' + k] = ['Własna mutacja: ' + n, v => `${v}% szans na mutację ${n} ×${x}, której nie daje zwykłe łowienie`]; });
 const NOWE_POKAZY = {
