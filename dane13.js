@@ -238,6 +238,7 @@ RYSUJ_POKAZ.przeprowadzka = (c, u, t, e) => {
 };
 const NR19 = WEDKI.length;
 wyj('Klucz do Strychu', null, [], [6.92, 3.76, .216, .772, 99999], '#ffd890', [['przeprowadzka', 9], ['m_odnaleziona', 20], ['turbo', 95]], 'gwiazdy', 'Otwiera wszystko oprócz tego, co akurat trzeba.');
+RELIKT_OZDOBA.push('klucz19'); RELIKT_KOLOR.push('#ffd890');
 OZDOBY.klucz19 = (c, r, k, t) => { c.save(); c.rotate(Math.sin(t * 1.3) * .22); owal(c, 0, 0, r * 1.15, r * 1.15, 'rgba(255,216,144,.22)'); klucz14(c, 0, 0, r * .62, '#b87a3a'); klucz14(c, -r * .05, -r * .05, r * .6, '#ffd24f'); owal(c, 0, -r * .77, r * .16, r * .16, '#d86a6a'); c.restore(); };
 WYGLADY[NR19] = ['zloto', 'klucz19', 21, 4];
 WYPRAWY.push({ id: 'strych', n: 'Gdzie ja to położyłem', kto: 'Czapla', po: 8, po2: 'komety', w: NR19, kroki: [
