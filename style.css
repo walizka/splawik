@@ -252,3 +252,6 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 .m1 .medal{background:#b87a00;color:#fff;box-shadow:0 0 12px #ffc83d}.m2 .medal{background:#5f6f7c;color:#fff}.m3 .medal{background:#94542a;color:#fff}.rank.ja{outline:3px solid var(--koral);outline-offset:-3px}
 /* Zamknięta wyprawa: widać tylko cień nagrody */
 .zamk>.mala{filter:brightness(.32) saturate(.5)}
+/* telefon: otwarty czat zajmuje miejsce karty wyprawy, a komunikaty schodzą pod niego */
+@media(max-width:760px){body:has(#czat:not([hidden])) :is(#cel,#turniej){display:none}body:has(#czat:not([hidden])):not(:has(#panel:not([hidden]))) #toasty{top:calc(124px + min(210px,32vh))}}
+@media(max-height:560px){body:has(#czat:not([hidden])) :is(#cel,#turniej){display:none}}
