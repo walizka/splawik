@@ -64,6 +64,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Nowa mapa potrzebuje wpisu w każdej z tabel: `STREFY`, `WYSPY`, `KOLORY_WYSP`, `DRZEWA`, `WLADCY`, `RELIKTY`, `RELIKT_OZDOBA`, `RELIKT_KOLOR`, `KRAJ`, `KLIMAT`, `NASTROJ_MAPY`. Bez ozdoby reliktu gra się wywala przy jego rysowaniu.
 - Tryb zdjęć (`foto`, `zdjecie` w `gra.js`): klawisz P albo Opcje. Nowy stały element interfejsu dopisz do listy `body.foto` w `style.css`. Akcja z `AKCJE`, która zamyka okno, musi oddać `true`.
 - Wraki i ruiny na dnie (`ruina` w `gra.js`): pięć rodzajów, miejsce z `ziarno(...)`, sama ozdoba. Na głębokich łowiskach dna nie widać, więc się nie rysują.
+- Balony i klucze gęsi (`balony` w `gra.js`): latają nad horyzontem trasami ze wspólnego zegara, sama ozdoba.
 - Zwierzaki na wyspach (`ZYCIE`, `zycieWyspy` w `gra.js`): rodzaj zależy od typu wyspy, trasa idzie ze wspólnego zegara. To tylko ozdoba. Spokojnie stojąca wydra może zwierzaka pogłaskać (E, `glaszcz`): bez nagród, tylko gatunek trafia do Albumu Zwierzaków (`S.glask`, `ALBUM_ZW` w `dane13.js`). Nowy gatunek potrzebuje nazwy w `ZW_N`, wpisu w `ALBUM_ZW` i `EN`, a rysunek w `rysujZw`.
 - Krok wyprawy `styl` (`s`: klucz ze `STYLE`) liczy ryby o danym zachowaniu; styl każdej ryby trafia do `gra.json` jako `st`.
 - Styl `lustrzana` (`LUSTRZANE` w `dane13.js`, ruch w `nowyRuch`): ryba robi odwrotnie niż pole. Nie wzmacniaj odbicia (`.45`) bez próby botem: przy `.65` gracz, który tylko goni rybę, przegrywa zawsze.

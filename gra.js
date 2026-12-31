@@ -963,7 +963,7 @@ function rysuj() {
   if (bl && pogoda === 'upal') BLASK.miraze(e, spokojnie);
   if (pogoda === 'zacmienie' && slX >= 0) { if (bl) BLASK.zacmienie(e, slX, e.slY); else { owal(c, slX, e.slY, 46, 46, '#ffd9a0'); owal(c, slX, e.slY, 40, 40, '#0b0a16'); } }
   if (bl && blysk > .05) BLASK.piorun(e, blysk, ostGrzmot % 9973);
-  const gk = mix(s.gory, s2.gory); if (bl) BLASK.daleki(e, cn(gk));
+  balony(szer, sy, n, cn); const gk = mix(s.gory, s2.gory); if (bl) BLASK.daleki(e, cn(gk));
   for (const [pr, wy, bl] of [[.1, 118, .62], [.22, 72, .3]]) { c.fillStyle = mieszaj(cn(gk), mieszaj(g2, n > .5 ? '#2c3648' : '#73808a', chm), bl); c.beginPath(); c.moveTo(0, sy + 4); for (let x = 0; x <= szer + 16; x += 16) { const q = x + kam * pr; c.lineTo(x, sy - Math.max(3, wy * (.45 + .32 * Math.sin(q * .0061 + wy) + .22 * Math.sin(q * .015 + 2)))); } c.lineTo(szer, sy + 4); c.fill();
     if (wy === 72) { const ks = c.fillStyle, a = Math.floor(kam * pr / 19); for (let i = a; i < a + szer / 19 + 2; i++) { const o = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1; if (o < .3) continue; const q = i * 19, x = q - kam * pr, y = sy - Math.max(3, wy * (.45 + .32 * Math.sin(q * .0061 + wy) + .22 * Math.sin(q * .015 + 2))) + 3, h = 13 + o * 20; wielokat(c, [[x - h * .3, y], [x, y - h], [x + h * .3, y]], ks); wielokat(c, [[x - h * .22, y - h * .4], [x, y - h * 1.2], [x + h * .22, y - h * .4]], ks); } } }
   if (bl && n > .15 && sylwester()) BLASK.fajerwerki(e, zegar(), Math.min(1, n * 1.4) * (1 - ciemno));
@@ -1174,6 +1174,25 @@ function ruina(i, cn, n) {
     c.save(); c.translate(-30, -30); c.rotate(-.75); prost(c, 0, -20, 62, 20, [10, 10, 0, 0], d1); prost(c, 0, -4, 62, 4, 1, cn('#d8a84a')); c.restore(); prost(c, -32, -32, 64, 36, 4, d1); prost(c, -32, -32, 64, 5, 1, cn('#d8a84a')); prost(c, -6, -26, 12, 13, 2, cn('#e8bc5a')); for (let j = 0; j < 6; j++) owal(c, -22 + j * 9, -34 - j % 2 * 4, 6, 4, cn('#ffd86a')); swiatlo(0, -36, 58, '#ffd86a');
     for (let j = 0; j < 3; j++) { const u = (t * .22 + j / 3 + i * .31) % 1; c.globalAlpha = Math.sin(u * 3.14) * .7; owal(c, -16 + j * 15 + Math.sin(u * 8 + j) * 4, -38 - u * 60, 2.4 + u * 2, 2.4 + u * 2, '#e8fbff'); } c.globalAlpha = 1;
   } c.restore();
+}
+// Balony i klucze gęsi na niebie: trasy ze wspólnego zegara, sama ozdoba; w burzy i śniegu nie latają
+const BALONY = [['#e8604f', '#fff0d0', '#ffb84f'], ['#3f9fb8', '#e8fbff', '#ffd86a'], ['#8f6fd0', '#ffe0f0', '#ff9fb8']];
+function balony(szer, sy, n, cn) {
+  const m = Math.max(0, 1 - ciemno * 2.6) * (pogoda === 'burza' || pogoda === 'snieg' ? 0 : 1), T = zegar() % 1e6; if (m < .03) return; const S = 4200, mod = (a, b) => (a % b + b) % b; c.save(); c.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const x = mod(ziarno(i, 911) * 900 + i * 1400 + T * (5 + i * 1.6) - kam * .13, S) - 160; if (x > szer + 90) continue;
+    const r = 24 + ziarno(i, 912) * 15, y = sy * (.26 + ziarno(i, 913) * .2) + Math.sin(T * .22 + i * 2) * 9, K = BALONY[i], pal = Math.max(0, Math.sin(T * .7 + i * 2.3) - .35) / .65; c.save(); c.translate(x, y); c.rotate(Math.sin(T * .3 + i) * .04); c.globalAlpha = m * .92;
+    const ksztalt = () => { c.beginPath(); c.moveTo(-r * .3, r * 1.25); c.bezierCurveTo(-r * .5, r * .8, -r, r * .55, -r, 0); c.arc(0, 0, r, Math.PI, 0); c.bezierCurveTo(r, r * .55, r * .5, r * .8, r * .3, r * 1.25); c.closePath(); };
+    c.strokeStyle = cn('#6a4a34'); c.lineWidth = 1.2; c.beginPath(); for (const q of [-1, 1]) { c.moveTo(q * r * .28, r * 1.22); c.lineTo(q * r * .17, r * 1.72); } c.stroke(); prost(c, -r * .22, r * 1.7, r * .44, r * .34, r * .07, cn('#a8743f')); prost(c, -r * .25, r * 1.67, r * .5, r * .09, r * .04, cn('#7a4f2c'));
+    ksztalt(); c.fillStyle = cn(K[0]); c.fill(); c.save(); c.clip(); for (const q of [-.62, 0, .62]) owal(c, q * r, r * .1, r * .15 * (1.3 - Math.abs(q)), r * 1.3, cn(K[1])); c.fillStyle = cn(K[2]); c.fillRect(-r, -r * .08, r * 2, r * .2); c.globalAlpha = m * .22; owal(c, r * .55, r * .2, r * .6, r * 1.3, '#1a1430'); c.globalAlpha = m * .4; owal(c, -r * .42, -r * .5, r * .2, r * .3, '#ffffff', .5); c.restore();
+    if (pal > 0) { c.globalAlpha = m * pal; wielokat(c, [[-r * .08, r * 1.5], [0, r * (1.28 - pal * .16)], [r * .08, r * 1.5]], '#ffd86a'); if (BLASK.poziom) BLASK.dodaj(c, () => { BLASK.swiec(c, 0, r * .5, r * 1.7, K[2], pal * (.12 + n * .6)); BLASK.swiec(c, 0, r * 1.4, r * .5, '#ffb84f', pal * .8); }); }
+    c.restore();
+  }
+  if (n < .8) for (let i = 0; i < 2; i++) { // klucz gęsi: prowadzi jedna, reszta macha z opóźnieniem
+    const k = i ? -1 : 1, x0 = mod(ziarno(i, 921) * 2000 + i * 2100 + k * T * (26 + i * 5) - kam * .16, S) - 200; if (x0 > szer + 200) continue; const y0 = sy * (.17 + i * .13) + Math.sin(T * .25 + i) * 10;
+    c.strokeStyle = cn('#4a5262'); for (let j = 0; j < 9; j++) { const rz = Math.ceil(j / 2), st = j % 2 ? 1 : -1, x = x0 - k * rz * 17, y = y0 + st * rz * 8 + rz * 2 + Math.sin(T * 1.3 + j) * 1.6, w = Math.sin(T * 5.2 - rz * .7 + i); c.globalAlpha = m * (1 - n) * .8; c.lineWidth = 2; c.beginPath(); c.moveTo(x - k * 5, y + 1); c.lineTo(x + k * 7, y - 1); c.stroke(); c.lineWidth = 1.7; c.beginPath(); c.moveTo(x - k * 6, y - 6 * w - 1); c.quadraticCurveTo(x - k * 1, y - 4 * w - 2, x, y); c.quadraticCurveTo(x + k * 1, y - 5 * w - 3, x - k * 4, y - 8 * w - 1); c.stroke(); }
+  }
+  c.restore();
 }
 function rosliny(x, i, cn) {
   if (naLadzie(x)) return; const y = dno(x) + 4, z = flora(strefa(x)), q = Math.sin(t * 1.2 + i) * 6; if (y > H / Z * .5 + 60) return; c.lineCap = 'round';
