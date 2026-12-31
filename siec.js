@@ -5,7 +5,7 @@
 const $ = i => document.getElementById(i);
 let karta = '', hid = 0, od = 0, dziala = false, brudne = false, ostZapis = 0, trwa = false, znane = [], ja = 0, bledy = 0, najRtt = 1e9;
 async function api(a, d = {}, naKoniec) {
-  const tresc = JSON.stringify({ a, karta, hid, ...d }), r = await fetch('api.php', { method: 'POST', credentials: 'same-origin', keepalive: !!naKoniec && tresc.length < 60000, headers: { 'Content-Type': 'application/json', 'X-Splawik': '1' }, body: tresc });
+  SIEC.robi = a; const tresc = JSON.stringify({ a, karta, hid, ...d }), r = await fetch('api.php', { method: 'POST', credentials: 'same-origin', keepalive: !!naKoniec && tresc.length < 60000, headers: { 'Content-Type': 'application/json', 'X-Splawik': '1' }, body: tresc });
   if (!(r.headers.get('content-type') || '').includes('json')) { const e = new Error('Błąd serwera ' + r.status + '.'); if (r.status >= 500) e.kod = r.status; throw e; }
   const o = await r.json(); if (!o.ok) { const e = new Error(o.blad); e.kod = r.status; throw e; } return o;
 }
@@ -25,7 +25,7 @@ $('kForm').onsubmit = async e => {
 };
 // Serwer porównuje zapis z dziennikiem zarobków i oddaje świeże losy na kolejne ryby
 const noweLosy = l => { SIEC.losy = l.filter(q => q[0] > SIEC.losDo); };
-let wToku = null;
+let wToku = null, bladZapisu = null;
 async function zapiszNaSerwer(naKoniec) {
   if (wToku && !naKoniec) await wToku.catch(() => {});
   const l = znane.filter(i => SIEC.S.prez.includes(i)), n = SIEC.log.length; brudne = false; ostZapis = performance.now();
@@ -60,8 +60,10 @@ async function obieg() {
   if (SIEC.gra) { if (o.wynik && o.wynik.id !== hid) { SIEC.poWymianie(o.wynik); hid = o.wynik.id; SIEC.zapisz(); } SIEC.stanHandlu(o.handel || null); }
   SIEC.nowyPolow(o.polow); SIEC.nowyTurg(o.turg); SIEC.prognoza = [performance.now(), o.prognoza || []]; SIEC.tytuly = o.tytuly || {}; SIEC.przyjmij(o.gracze); for (const w of o.wiadomosci) { od = Math.max(od, +w.id); wiesc(w); }
   $('online').textContent = 'Online: ' + (o.gracze.length + 1); SIEC.czat = o.czat; pokazCzat();
-  if (SIEC.gra) { SIEC.zlapane(o.zlapane || []); SIEC.eventy(o.eventy); znane = o.prezenty.map(p => p.id); if (o.prezenty.length) { for (const p of o.prezenty) SIEC.dar(p); SIEC.zapisz(); await zapiszNaSerwer(); } }
-  if ((brudne || SIEC.losy.length < 6) && performance.now() - ostZapis > 5000) await zapiszNaSerwer();
+  if (SIEC.gra) { SIEC.zlapane(o.zlapane || []); SIEC.eventy(o.eventy); znane = o.prezenty.map(p => p.id); if (o.prezenty.length) { for (const p of o.prezenty) SIEC.dar(p); SIEC.zapisz(); } }
+  // Zapis idzie obok, żeby na jego czas nie stawały pozycje innych graczy. Odrzucenie zgłasza następny obieg.
+  if (bladZapisu) { const e = bladZapisu; bladZapisu = null; throw e; }
+  if (!wToku && (brudne || SIEC.losy.length < 6) && performance.now() - ostZapis > (o.prezenty.length ? 0 : 5000)) zapiszNaSerwer().catch(e => { if ([401, 403, 409, 422].includes(e.kod)) bladZapisu = e; });
 }
 // Polecenie handlu. Przed ofertą i zgodą serwer musi znać najnowszy zapis.
 SIEC.handluj = async (co, d = {}) => {

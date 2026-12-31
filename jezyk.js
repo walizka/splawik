@@ -1988,6 +1988,7 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Zacięcia: {}. Ostatnie: {}": "Freezes: {}. Latest: {}",
 "bez shaderów i odbić": "no shaders or reflections",
 "bez ozdób": "no decorations",
 "bez roślin i chmur": "no plants or clouds",
