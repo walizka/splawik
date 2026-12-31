@@ -68,7 +68,7 @@ function oczysc(d) {
 const ukonczona = (id, s = S) => { const w = WYPRAWY.find(q => q.id === id), q = s.wyp[id]; return !!q && q.k >= w.kroki.length; };
 const talMax = (s = S) => WYPRAWY.reduce((a, w) => w.perk && ukonczona(w.id, s) ? Math.max(a, w.perk) : a, TAL_MAX);
 const pktWyp = (s = S) => WYPRAWY.reduce((a, w) => a + (w.pkt && ukonczona(w.id, s) ? w.pkt : 0), 0);
-const zakres = i => [WYSPY[i].p0 ?? -40, WYSPY[i].p1];
+const zakres = i => [WYSPY[i].p0 ?? -520, WYSPY[i].p1];
 const konce = i => [WYSPY[i].p0 === null ? null : WYSPY[i].p0 - 60, WYSPY[i].p1 + 60].filter(v => v !== null);
 let S = nowy(), brudny = 0;
 function zapisz() { brudny = 0; if (bezZapisu) return; S.kiedy = Date.now(); if (SIEC.poZapisie) SIEC.poZapisie(); try { localStorage.setItem(KLUCZ, JSON.stringify(S)); } catch { /* tryb prywatny: gra działa bez zapisu */ } }
@@ -748,6 +748,7 @@ function bliskieSwoje() {
   if (R.st !== 'spokoj') return null;
   if (S.tryb === 'lodz') { for (let i = 0; i < WYSPY.length; i++) for (const p of konce(i)) if (Math.abs(S.x - p) < 85) return { t: 'wysiadz', i, p, e: 'Wysiądź: ' + WYSPY[i].n }; { const q = !gosc && S.wiec.find(w => Math.abs(w.x - S.x) < 75); if (q && wiecRyb(q)) return { t: 'wiec', nr: q.nr, e: 'Wyciągnij więcierz, ryby: ' + wiecRyb(q) }; } if (przyTargu() && Math.abs(vx) < 200) return { t: 'targ', s: 'rynek', e: 'Zajrzyj na Targ' }; return !tur && !przerwaN && S.zlowione > 4 && Math.abs(vx) < 120 && !naLadzie(S.x) ? { t: 'nurkuj', e: 'Nurkuj po skarby' } : null; }
   const s = WYSPY[S.wyspa].st.find(q => Math.abs(q[1] - S.x) < 62); if (s) return { t: 'stacja', s: s[0], e: STACJE[s[0]].e };
+  if (S.wyspa === 0 && ogien() > .3 && Math.abs(S.x - OGNISKO) < 110 && gest() !== 'pianka') return { t: 'ognisko', e: 'Usiądź przy ognisku' };
   if (Math.abs(S.x - S.lodzX) < 125) return { t: 'wsiadz', e: 'Wsiądź do łodzi' }; return null;
 }
 function uzyj() {
@@ -755,6 +756,7 @@ function uzyj() {
   if (!gra || panel) return; const b = bliskie(); if (!b) return; dz('klik');
   if (b.t === 'nurkuj') zanurz();
   else if (b.t === 'wiec') wyciagnijWiec(b.nr);
+  else if (b.t === 'ognisko') { S.kier = S.x < OGNISKO ? 1 : -1; if (Math.abs(S.x - OGNISKO) < 58) S.x = OGNISKO - S.kier * 58; gestW = null; zrobGest('pianka'); }
   else if (b.t === 'dosiadz') { gosc = b.id; S.tryb = 'lodz'; vx = 0; const k = SIEC.inni.get(b.id); if (k) S.x = S.lodzX = k.px; bryzg(S.x, 0, 8); toast('Płyniesz z: ' + (k ? k.nick : '') + '. Możesz łowić!', 'dobrze'); }
   else if (b.t === 'wyjdz') { gosc = 0; vx = 0; S.x = S.lodzX = ogr(S.x, ...morze(S.x)); bryzg(S.x, 0, 8); }
   else if (b.t === 'wsiadz') { S.tryb = 'lodz'; S.x = S.lodzX; vx = 0; bryzg(S.x, 0, 8); if (S.samouczek === 3) S.samouczek = 4; }
@@ -914,6 +916,16 @@ function rysuj() {
   c.setTransform(D, 0, 0, D, 0, 0); if (R.st === 'hol') wskaznik();
 }
 // Gest wybrany przez gracza albo sam z siebie: po 25 s bez ruchu wydra się przeciąga, po minucie zasypia
+// Ognisko na Przystani pali się nocą, u każdego tak samo; w deszczu tylko się żarzy
+const OGNISKO = -330, ogien = () => Math.max(0, Math.min(1, (noc() - .3) * 2.5)) * (pogoda === 'deszcz' || pogoda === 'burza' ? .4 : 1);
+function rysujOgnisko(x, y, m, cn) {
+  c.save(); for (const [X, w] of [[-104, 58], [46, 58]]) { prost(c, x + X, y - 15, w, 13, 6, cn('#7a5236')); owal(c, x + X + w - 2, y - 8.5, 4, 6.5, cn('#c89a6a')); }
+  if (m > .02 && BLASK.poziom) BLASK.dodaj(c, () => { const d = 1 + Math.sin(t * 9) * .04 + Math.sin(t * 23) * .03; BLASK.swiec(c, x, y - 26, 230 * d, '#ff9a3f', m * .6); BLASK.swiec(c, x, y - 20, 90 * d, '#ffd98f', m * .8); c.globalAlpha = 1; });
+  for (let i = 0; i < 7; i++) owal(c, x - 27 + i * 9, y - 3 + (i % 2) * 2, 7, 5, cn(i % 2 ? '#8a8f98' : '#6f757f')); for (const a of [-.42, .42]) { c.save(); c.translate(x, y - 8); c.rotate(a); prost(c, -24, -4, 48, 8, 4, cn('#5a3a26')); c.restore(); }
+  if (m > .02) for (const [s, k] of [[1, '#ff6a2f'], [.7, '#ffa83f'], [.4, '#fff0a8']]) for (let i = -1; i < 2; i++) { const h = (46 - Math.abs(i) * 16) * s * m * (1 + Math.sin(t * (8 + i * 2) + i * 2) * .14), X = x + i * 11 * s, w = 11 * s, q = Math.sin(t * 6 + i) * 5 * s; c.globalAlpha = .92; c.fillStyle = k; c.beginPath(); c.moveTo(X - w, y - 9); c.quadraticCurveTo(X - w, y - 9 - h * .55, X + q, y - 9 - h); c.quadraticCurveTo(X + w, y - 9 - h * .55, X + w, y - 9); c.fill(); }
+  if (m > .02) for (let i = 0; i < 12; i++) { const u = (t * .32 + i * .618) % 1; c.globalAlpha = (1 - u) * m; owal(c, x + Math.sin(i * 5 + t * 1.4) * (6 + u * 26), y - 38 - u * 120, 1.9, 1.9, i % 2 ? '#ffd27f' : '#ff9a4f'); }
+  c.restore();
+}
 const GESTY_G = ['macha', 'taniec', 'radosc', 'siad']; let gestW = null, bezRuchu = 0;
 const gest = () => gestW ? gestW.id : bezRuchu > 60 ? 'spi' : bezRuchu > 25 && bezRuchu < 28 ? 'ziewa' : '';
 function zrobGest(id) { if (R.st !== 'spokoj') return; gestW = gestW && gestW.id === id ? null : { id, do: t + GESTY[id].T }; bezRuchu = 0; }
@@ -1090,6 +1102,7 @@ function wyspa(w, nr, L, P, cn, n, wg, cg, dol) {
   for (const [q, x] of w.st) if (x > L - 120 && x < P + 120) { if (q !== 'mistrz') rysujBudynek(c, q, x + 22, -51, t, n); else { prost(c, x - 6, -122, 5, 72, 2, cn('#5a3f2b')); prost(c, x + 66, -122, 5, 72, 2, cn('#5a3f2b')); prost(c, x - 14, -126, 92, 50, 5, cn('#a87748')); for (let i = 0; i < 3; i++) prost(c, x - 6 + i * 27, -119, 22, 30 + i % 2 * 6, 2, cn('#fff1d2')); } rysujSprzedawce(c, STACJE[q].kto, x - 54, -51, t); }
   if (bl && biel > .03 && w.typ !== 'lawa') for (const [q, x] of w.st) if (x > L - 160 && x < P + 120) { if (q === 'oltarz') BLASK.czapa(c, x - 2, x + 44, -147, 9, biel); else if (q === 'mistrz') BLASK.czapa(c, x - 14, x + 78, -126, 10, biel); else { BLASK.czapa(c, x - 30, x + 68, -179, 13, biel); if (q !== 'sklep') BLASK.czapa(c, x + 40, x + 61, -200, 7, biel); } }
   if (bl) girlandy(c, w, L, P, cn, n);
+  if (w === WYSPY[0] && OGNISKO > L - 260 && OGNISKO < P + 260) rysujOgnisko(OGNISKO, -51, ogien(), cn);
   // latarnie na pomoście
   for (const x of [w.p0, w.p1]) if (x !== null) { c.fillStyle = cn('#33434a'); c.fillRect(x - 3, -92, 5, 58); if (n > .1) { if (BLASK.poziom) BLASK.dodaj(c, () => BLASK.swiec(c, x, -98, 78, '#ffc05f', n * .8)); else { c.globalAlpha = n * .28; owal(c, x, -98, 40, 40, '#ffd977'); } c.globalAlpha = 1; } prost(c, x - 8, -107, 15, 17, 4, n > .1 ? '#ffd977' : '#dfe9e4'); }
 }

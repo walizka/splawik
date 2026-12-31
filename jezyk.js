@@ -1987,6 +1987,7 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Usiądź przy ognisku": "Sit by the campfire",
 "Złów ryby o stylu {}": "Catch fish with the style: {}",
 "Bitwa na poduszki": "Pillow Fight",
 "co 6 s wielka poduszka spada na rybę: +{}% postępu, a ryba zasypia na 2,5 s": "every 6 s a giant pillow drops on the fish: +{}% progress and the fish sleeps for 2.5 s",

@@ -104,18 +104,22 @@ function rysujRybe(c, f, x, y, dl, t, o = {}) {
 // Bohater: wydra w koralowej czapce. (0,0) to łapy.
 // Gesty wydry: WYGLAD.gest ustawia ten, kto rysuje. ruch() przesuwa całe ciało, a łapy i dodatki rysuje dodatki().
 const GESTY = {
-  macha: { n: 'Machanie', T: 3 }, taniec: { n: 'Taniec', T: 8 }, radosc: { n: 'Radość', T: 2.6 }, siad: { n: 'Siad', T: 600 }, ziewa: { n: '', T: 3 }, spi: { n: '', T: 1e9 },
+  macha: { n: 'Machanie', T: 3 }, taniec: { n: 'Taniec', T: 8 }, radosc: { n: 'Radość', T: 2.6 }, siad: { n: 'Siad', T: 600 }, ziewa: { n: '', T: 3 }, spi: { n: '', T: 1e9 }, pianka: { n: '', T: 600 },
 };
 function ruchGestu(c, g, t) {
   if (g === 'taniec') { const b = Math.sin(t * 6.3); c.translate(b * 6, -Math.abs(Math.cos(t * 6.3)) * 8); c.rotate(b * .16); if (Math.floor(t * 1.003) % 4 === 3) c.scale(-1, 1); }
   else if (g === 'radosc') { const h = Math.abs(Math.sin(t * 7)); c.translate(0, -h * 20); c.scale(1 - h * .05, 1 + h * .08); }
-  else if (g === 'siad') { c.translate(0, 5); c.scale(1.08, .86); }
+  else if (g === 'siad' || g === 'pianka') { c.translate(0, 5); c.scale(1.08, .86); }
   else if (g === 'spi') { c.translate(0, 6); c.scale(1.1, .8 + Math.sin(t * 1.5) * .02); c.rotate(.07); }
   else if (g === 'ziewa') { const u = Math.sin(Math.min(1, t % 3 / 2.6) * 3.14); c.scale(1 - u * .06, 1 + u * .13); }
 }
 function dodatkiGestu(c, g, t) {
   const lapa = (x, y) => { c.strokeStyle = '#7b5033'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-8, -28); c.quadraticCurveTo(-17, -36, x, y); c.stroke(); owal(c, x, y, 4.4, 4.4, '#5b3a26'); };
   if (g === 'macha') lapa(-20 + Math.sin(t * 13) * 7, -58); else if (g === 'radosc') lapa(-19 + Math.sin(t * 20) * 3, -60); else if (g === 'taniec') lapa(-22, -44 + Math.sin(t * 12.6) * 12); else if (g === 'ziewa') { lapa(-20, -54); owal(c, 14, -38, 3.2, 3 + Math.sin(t * 2), '#4a1f1a'); }
+  if (g === 'pianka') { // patyk z pianką: biała, złota, a na końcu trochę przypalona
+    const u = t % 14 / 14, k = u < .35 ? '#fff8f0' : u < .75 ? '#f0c07a' : '#a8683a', y = -27 + Math.sin(t * 1.8) * 2; c.strokeStyle = '#6a4630'; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(10, -22); c.lineTo(48, y); c.stroke(); owal(c, 11, -22, 4.4, 4.4, '#5b3a26'); prost(c, 44, y - 5, 12, 10, 4, k); prost(c, 46, y - 4, 7, 2.5, 1, '#ffffff');
+    for (let i = 0; i < 2; i++) { const v = (t * .5 + i / 2) % 1; c.globalAlpha = Math.sin(v * 3.14) * .5; owal(c, 50 + Math.sin(v * 6 + i) * 3, y - 9 - v * 20, 2.5 + v * 3, 2.5 + v * 3, '#ffffff'); } c.globalAlpha = 1;
+  }
   if (g === 'spi') for (let i = 0; i < 3; i++) { const u = (t * .35 + i / 3) % 1, r = 5 + u * 7, x = 16 + u * 20 + Math.sin(u * 7) * 4, y = -62 - u * 34; c.globalAlpha = Math.sin(u * 3.14); c.strokeStyle = '#ffffff'; c.lineWidth = 2.6; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x + r, y + r); c.stroke(); c.globalAlpha = 1; }
   if (g === 'taniec' || g === 'radosc') for (let i = 0; i < 4; i++) { const u = (t * .7 + i / 4) % 1, x = Math.sin(i * 2.4) * 34, y = -48 - u * 34, k = ['#ffd24f', '#ff8fb0', '#8fe8ff', '#b8f08f'][i]; c.globalAlpha = Math.sin(u * 3.14); owal(c, x, y, 3.4, 2.7, k, -.3); prost(c, x + 2, y - 11, 1.7, 11, 1, k); c.globalAlpha = 1; }
 }
