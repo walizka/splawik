@@ -221,3 +221,15 @@ body:has(#panel:not([hidden])) #bCzat,.podwoda #bCzat,.podwoda #czat{display:non
 .glosy>div{display:grid;grid-template-columns:minmax(110px,220px) 1fr 48px 92px;gap:6px 12px;align-items:center}.glosy label small{display:block;font-size:13px;line-height:1.3}.glosy input{width:100%;height:32px;accent-color:var(--koral);cursor:pointer}.glosy output{text-align:right;font-variant-numeric:tabular-nums}.glosy button{padding:6px 8px;font-size:14px}
 @media(max-width:600px){.glosy>div{grid-template-columns:1fr 48px 84px}.glosy label{grid-column:1/-1}}
 html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}html[lang=en] #hud nav button{font-size:12px;padding-left:2px;padding-right:2px}
+
+/* okna i przyciski: połysk, miękki cień i płynne wejście */
+#panel,#zdobycz{background:radial-gradient(90vmax 70vmax at 50% 40%,#0b3a42a6,#04161ce0);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#panel .karta,#zdobycz .etykieta{box-shadow:0 0 0 3px #ffffff2e,0 24px 70px #000a}
+.poz{transition:transform .16s,box-shadow .16s}.poz:hover{transform:translateY(-3px);box-shadow:0 10px 22px #10333a38}
+#hud nav button{transition:transform .14s}#hud nav button:hover{transform:translateY(-2px)}
+#zOk,#start{background-image:linear-gradient(100deg,#fff0 42%,#ffffff70 50%,#fff0 58%);background-size:260% 100%}
+@media(prefers-reduced-motion:no-preference){
+@keyframes wejscie{from{opacity:0;transform:translateY(18px) scale(.965)}}
+@keyframes polysk{from{background-position:130% 0}55%,to{background-position:-60% 0}}
+#panel .karta,#zdobycz .etykieta{animation:wejscie .26s cubic-bezier(.2,.9,.3,1.25)}
+#zOk,#start{animation:polysk 3.4s infinite}}

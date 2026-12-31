@@ -1,6 +1,10 @@
 'use strict';
 // Angielski: polski tekst z gry i jego tłumaczenie.
 const EN = {
+"Efekty: automatyczne": "Effects: automatic",
+"Efekty: pełne": "Effects: full",
+"Efekty: lekkie": "Effects: light",
+"Efekty: wyłączone": "Effects: off",
 "Spokojna Zatoka": "Quiet Bay",
 "Ogrody Muszli": "Shell Gardens",
 "Zamglone Wody": "Misty Waters",

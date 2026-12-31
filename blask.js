@@ -1,0 +1,194 @@
+'use strict';
+// Światło i klimat: gwiazdy, chmury, krajobrazy w oddali, odbicia w wodzie, blask, drobinki każdej mapy i pokaz przy złowieniu.
+// Rysuje tylko obraz: nie zmienia zapisu ani łowienia. Poziom 2: pełne efekty, 1: lżejsze, 0: bez efektów.
+const BLASK = (() => {
+  const spok = matchMedia('(prefers-reduced-motion:reduce)').matches, TRYBY = { auto: 'automatyczne', pelne: 'pełne', lekkie: 'lekkie', brak: 'wyłączone' };
+  let tryb = 'auto', auto = 2; try { const q = localStorage.getItem('splawik-efekty'); if (Object.hasOwn(TRYBY, q)) tryb = q; } catch { /* bez pamięci przeglądarki */ }
+  const poziom = () => tryb === 'auto' ? auto : { pelne: 2, lekkie: 1, brak: 0 }[tryb];
+  const L1 = (a, b, u) => a + (b - a) * u, los = (a, b = 0) => losZ(a, b), mod = (a, b) => ((a % b) + b) % b;
+  const plotno = (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; };
+  const pam = new Map(), raz = (k, f) => { if (!pam.has(k)) { if (pam.size > 60) pam.delete(pam.keys().next().value); pam.set(k, f()); } return pam.get(k); };
+  // Miękka plama światła, raz narysowana i potem tylko powiększana
+  const plama = k => raz('p' + k, () => { const q = plotno(128, 128), g = q.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, k + 'ff'); r.addColorStop(.25, k + '88'); r.addColorStop(.6, k + '22'); r.addColorStop(1, k + '00'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return q; });
+  const swiec = (c, x, y, r, k, a = 1, r2 = r) => { const m = c.globalAlpha; c.globalAlpha = Math.max(0, Math.min(1, m * a)); c.drawImage(plama(k), x - r, y - r2, r * 2, r2 * 2); c.globalAlpha = m; };
+  const dodaj = (c, f) => { c.save(); c.globalCompositeOperation = 'lighter'; f(); c.restore(); };
+  // Promień, który gaśnie na końcu i na brzegach
+  const smuga = (c, a, b, w0, w1, k) => { const q = raz('s' + k, () => { const q = plotno(128, 64), g = q.getContext('2d'); for (let x = 0; x < 128; x++) { const u = x / 127, h = (.12 + u * .88) * 32, r = g.createLinearGradient(0, 32 - h, 0, 32 + h), m = Math.round((1 - u) ** 1.4 * 255).toString(16).padStart(2, '0'); r.addColorStop(0, k + '00'); r.addColorStop(.5, k + m); r.addColorStop(1, k + '00'); g.fillStyle = r; g.fillRect(x, 32 - h, 1.2, h * 2); } return q; }); c.drawImage(q, a, -w1 / 2, b - a, w1); };
+  const gruby = k => '#' + [1, 3, 5].map(i => Math.min(255, Math.round(parseInt(k.slice(i, i + 2), 16) / 12) * 12).toString(16).padStart(2, '0')).join('');
+
+  // ---------- niebo ----------
+  const niebo = () => raz('gwiazdy', () => {
+    const w = 1400, h = 420, q = plotno(w, h), g = q.getContext('2d');
+    for (let i = 0; i < 150; i++) { const x = los(i, 1) * w, y = h * .62 - x * .27 + (los(i, 2) + los(i, 3) - 1) * 120, r = 26 + los(i, 4) * 60; g.globalAlpha = .035 + los(i, 5) * .045; g.drawImage(plama(['#8f9fff', '#c8a0ff', '#6fd0ff', '#ffb8d8'][i % 4]), x - r, y - r * .6, r * 2, r * 1.2); }
+    for (let i = 0; i < 620; i++) { const pas = i < 330, x = los(i, 6) * w, y = pas ? h * .62 - x * .27 + (los(i, 7) + los(i, 8) - 1) * 95 : los(i, 9) * h, r = .4 + los(i, 10) ** 5 * 1.7; g.globalAlpha = .25 + los(i, 11) * .75; owal(g, x, y, r, r, ['#ffffff', '#ffffff', '#cfe0ff', '#ffe6c8'][i % 4]); }
+    return q;
+  });
+  function gwiazdy(e) {
+    const { c, szer, sy, t, n, ciemno } = e, a = n * Math.max(0, 1 - ciemno * 2); if (a < .03) return; const q = niebo(), w = Math.max(szer, 1400), h = Math.max(sy, 360);
+    c.globalAlpha = a; c.drawImage(q, 0, 0, w, h);
+    for (let i = 0; i < 26; i++) { const x = los(i, 21) * szer, y = los(i, 22) * sy * .7, b = Math.max(0, Math.sin(t * (.6 + los(i, 23)) + i * 2)) ** 3; if (b < .05) continue; c.globalAlpha = a * b; const r = 3 + los(i, 24) * 5; wielokat(c, [[x, y - r], [x + r * .14, y - r * .14], [x + r, y], [x + r * .14, y + r * .14], [x, y + r], [x - r * .14, y + r * .14], [x - r, y], [x - r * .14, y - r * .14]], '#ffffff'); }
+    // spadająca gwiazda co kilkanaście sekund
+    const nr = Math.floor(t / 11), u = (t / 11 - nr) * 11; if (u < 1.1 && !spok) { const x = L1(.15, .85, los(nr, 31)) * szer + u * 330, y = L1(.05, .35, los(nr, 32)) * sy + u * 120, g = c.createLinearGradient(x - 130, y - 47, x, y); g.addColorStop(0, '#ffffff00'); g.addColorStop(1, '#ffffff'); c.globalAlpha = a * Math.sin(u / 1.1 * 3.14); c.strokeStyle = g; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 130, y - 47); c.lineTo(x, y); c.stroke(); swiec(c, x, y, 13, '#ffffff'); }
+    c.globalAlpha = 1;
+  }
+  // Zorza z pionowych zasłon światła
+  function zorza(e, K, sila = 1) {
+    const { c, szer, sy, t } = e; dodaj(c, () => { for (let k = 0; k < K.length; k++) { const g = raz('z' + K[k], () => { const q = plotno(4, 128), h = q.getContext('2d'), r = h.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, K[k] + '00'); r.addColorStop(.72, K[k] + 'aa'); r.addColorStop(.9, K[k] + 'ff'); r.addColorStop(1, K[k] + '00'); h.fillStyle = r; h.fillRect(0, 0, 4, 128); return q; });
+      for (let x = -12; x < szer + 12; x += 12) { const y = sy * (.38 + k * .1) + Math.sin(x * .006 + t * .22 + k * 2) * 34 + Math.sin(x * .017 - t * .31 + k) * 13, h = sy * (.34 + .12 * Math.sin(x * .011 + t * .4 + k)); c.globalAlpha = sila * (.14 + .12 * Math.sin(x * .023 + t * .9 + k * 3) + .05 * Math.sin(x * .09 - t * 2)); if (c.globalAlpha > 0) c.drawImage(g, x, y - h, 12.5, h); } } });
+  }
+  function slonce(e, x, y, noc) {
+    const { c, t, ciemno, szer, sy } = e, a = 1 - Math.min(1, ciemno * 1.6); if (a <= 0) return;
+    dodaj(c, () => { c.globalAlpha = a; const nisko = Math.max(0, Math.min(1, (y / sy - .45) * 2)); swiec(c, x, y, noc ? 150 : 210 + nisko * 130, noc ? '#9fb8ff' : nisko > .4 ? '#ff9a5f' : '#ffd98a', noc ? .4 : .5);
+      if (!noc) { swiec(c, x, sy, szer * .55, '#ff9a5f', nisko * .5, 90); c.translate(x, y); c.rotate(t * .025); for (let i = 0; i < 12; i++) { c.rotate(.5236); c.globalAlpha = a * (.2 + .1 * Math.sin(t * .7 + i * 2)); smuga(c, 30, 300 + i % 3 * 110, 6, 50, '#fff0c0'); } } });
+  }
+  const chmura = (nr, k, cien) => raz('c' + nr + k + cien, () => {
+    const q = plotno(340, 150), g = q.getContext('2d'), n = 26;
+    for (let i = 0; i < n; i++) { const u = i / (n - 1), x = 52 + u * 236, gora = Math.sin(u * 3.14) * (44 + los(nr, 40) * 22), y = 104 - los(nr * 31 + i, 41) * gora, r = 19 + Math.sin(u * 3.14) * 22 * (.55 + los(nr * 31 + i, 42) * .6), s = g.createRadialGradient(x - r * .2, y - r * .3, 0, x, y, r); s.addColorStop(0, k + 'f2'); s.addColorStop(.55, k + 'b8'); s.addColorStop(1, k + '00'); g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    g.globalCompositeOperation = 'source-atop'; const d = g.createLinearGradient(0, 45, 0, 135); d.addColorStop(0, cien + '00'); d.addColorStop(1, cien + 'cc'); g.fillStyle = d; g.fillRect(0, 0, 340, 150); return q;
+  });
+  function chmury(e, jasna, cien) {
+    const { c, szer, sy, t, kam, ciemno } = e, a = gruby(jasna), b = gruby(cien);
+    for (const [ile, sk, y0, v, p, al] of [[5, .62, .1, 3, .02, .55], [4, 1, .05, 6, .05, .85], [3, 1.55, -.06, 11, .1, .7]]) for (let i = 0; i < ile + (ciemno > .3 ? 2 : 0); i++) { const s = szer + 640, x = mod(i * s / ile + los(i, ile) * 170 + t * v - kam * p, s) - 320, w = 340 * sk; c.globalAlpha = al; c.drawImage(chmura(i + ile * 7, a, b), x - w / 2, sy * (y0 + los(i, ile + 50) * .3), w, 150 * sk); }
+    c.globalAlpha = 1;
+  }
+
+  function mgla(e, m) {
+    const { c, szer, sy, t, kam } = e, S = szer + 900; for (let i = 0; i < 11; i++) { const w = 520 + los(i, 45) * 420, x = mod(i * S / 11 + t * (9 + i % 4 * 5) - kam * (.15 + i % 3 * .15), S) - 450; c.globalAlpha = m * (.34 + los(i, 46) * .3); c.drawImage(plama('#e3ecea'), x - w / 2, sy - 78 + (i % 4) * 32 - 60, w, 150); } c.globalAlpha = 1;
+  }
+
+  // ---------- krajobraz w oddali: (c, k: kolor sylwetki, t, n: noc, r: liczba losowa, j: jaśniejszy kolor) ----------
+  const okna = (c, x, y, w, h, n, r, K) => { for (let i = 0; i < w / 11 - 1; i++) for (let j = 0; j < h / 15 - 1; j++) if (los(i + r * 91 | 0, j) > .45) { c.globalAlpha = .35 + n * .65; c.fillStyle = K[(i + j) % K.length]; c.fillRect(x + 5 + i * 11, y + 7 + j * 15, 5, 7); } c.globalAlpha = 1; };
+  const DAL = {
+    latarnia(c, k, t, n, r, j) { if (r < .45) { wielokat(c, [[-46, 3], [-26, -22], [30, -20], [52, 3]], k); wielokat(c, [[-9, -20], [-6, -108], [6, -108], [9, -20]], j); prost(c, -8, -72, 16, 13, 0, k); prost(c, -9, -122, 18, 15, 3, '#ffe9a8'); wielokat(c, [[-12, -122], [0, -137], [12, -122]], k); if (n > .1) dodaj(c, () => { swiec(c, 0, -115, 60, '#ffd98a', n); const a = Math.sin(t * .5); c.translate(0, -115); c.scale(a < 0 ? -1 : 1, 1); c.globalAlpha = n * .75 * Math.abs(a); smuga(c, 0, 80 + Math.abs(a) * 400, 0, 120, '#ffe9a8'); }); } else { const y = Math.sin(t * .8 + r * 9) * 2; c.translate(Math.sin(t * .05 + r * 20) * 90, y); wielokat(c, [[-24, -8], [24, -8], [16, 3], [-16, 3]], k); wielokat(c, [[-2, -12], [-2, -66], [-27, -14]], '#fff4e0'); wielokat(c, [[2, -12], [2, -58], [22, -14]], '#ffd8c0'); } },
+    muszla(c, k, t, n, r, j) { for (let i = 0; i < 9; i++) { const a = -2.9 + i * .33, l = 82 + r * 46; wielokat(c, [[0, 4], [Math.cos(a - .15) * l, Math.sin(a - .15) * l], [Math.cos(a) * l * 1.1, Math.sin(a) * l * 1.1], [Math.cos(a + .15) * l, Math.sin(a + .15) * l]], i % 2 ? k : j); } if (r > .5) { owal(c, 0, -16, 15, 15, '#fff6fb'); dodaj(c, () => swiec(c, 0, -16, 60, '#ffd0e8', .5 + Math.sin(t + r * 9) * .2)); } },
+    maszty(c, k, t, n, r) { c.rotate((r - .5) * .4); prost(c, -4, -132, 7, 138, 1, k); prost(c, -44, -104, 88, 5, 1, k); prost(c, -30, -70, 60, 4, 1, k); c.globalAlpha = .55; c.fillStyle = k; c.beginPath(); c.moveTo(-40, -100); c.quadraticCurveTo(-24 + Math.sin(t + r * 8) * 7, -80, -34, -56); c.lineTo(-6, -64); c.lineTo(-4, -100); c.fill(); },
+    lod(c, k, t, n, r, j) { const h = 90 + r * 80; wielokat(c, [[-84, 4], [-46, -h * .55], [-20, -h * .48], [2, -h], [20, 4]], j); wielokat(c, [[2, -h], [34, -h * .42], [58, -h * .5], [92, 4], [20, 4]], k); c.globalAlpha = .5; wielokat(c, [[2, -h], [-8, -h * .6], [6, -h * .4], [0, 4], [20, 4]], '#ffffff'); },
+    wulkan(c, k, t, n, r) { const h = 96 + r * 56; wielokat(c, [[-150, 4], [-24, -h], [24, -h], [150, 4]], k); dodaj(c, () => { swiec(c, 0, -h, 95, '#ff6a2f', .75 + Math.sin(t * 2 + r * 9) * .2); c.globalAlpha = .85; lamana(c, [[2, -h], [-9, -h * .72], [6, -h * .45], [-14, -h * .16]], '#ff8f3f', 5); for (let i = 0; i < 6; i++) { const u = (t * .35 + i / 6 + r) % 1; swiec(c, Math.sin(i * 9) * 46 * u, -h - u * 95 + u * u * 60, 6, '#ffc06f', 1 - u); } }); for (let i = 0; i < 6; i++) { const u = (t * .06 + i / 6 + r) % 1; c.globalAlpha = (1 - u) * .4; owal(c, u * 76, -h - 14 - u * 118, 16 + u * 42, 13 + u * 26, '#4f3f48'); } },
+    obelisk(c, k, t, n, r) { const h = 104 + r * 90; wielokat(c, [[-15, 4], [-10, -h], [0, -h - 19], [10, -h], [15, 4]], k); dodaj(c, () => { for (let i = 0; i < 4; i++) swiec(c, 0, -h * .85 + i * h * .22, 13, '#7f5fff', .55 + .45 * Math.sin(t * 1.4 + i + r * 9)); }); },
+    krysztaly(c, k, t, n, r, j) { for (const [x, h, w, a] of [[-36, 78, 15, -.3], [32, 92, 16, .26], [0, 142 + r * 40, 22, 0]]) { c.save(); c.translate(x, 4); c.rotate(a); wielokat(c, [[-w, 0], [-w, -h + w], [0, -h], [0, 0]], j); wielokat(c, [[0, 0], [0, -h], [w, -h + w], [w, 0]], k); c.restore(); } dodaj(c, () => swiec(c, 0, -76, 110, '#ff9fe8', .22 + .1 * Math.sin(t + r * 9))); },
+    grzyby(c, k, t, n, r, j) { for (const [x, h, w] of [[-52, 62, 36], [44, 84, 42], [0, 128 + r * 36, 68]]) { wielokat(c, [[x - 9, 4], [x - 6, -h], [x + 6, -h], [x + 10, 4]], j); c.fillStyle = k; c.beginPath(); c.moveTo(x - w, -h + 4); c.bezierCurveTo(x - w * .8, -h - w, x + w * .8, -h - w, x + w, -h + 4); c.quadraticCurveTo(x, -h + 15, x - w, -h + 4); c.fill(); if (n > .2) dodaj(c, () => swiec(c, x, -h, w, '#b8ff6f', n * .45)); } },
+    planeta(c, k, t, n, r) { const R = 34 + r * 44, y = -150 - r * 90, K = ['#ff9fc0', '#8fd0ff', '#ffd08a', '#b8a0ff'][Math.floor(r * 4)]; c.translate(0, y); dodaj(c, () => swiec(c, 0, 0, R * 2.2, K, .4)); const g = c.createRadialGradient(-R * .4, -R * .4, R * .1, 0, 0, R); g.addColorStop(0, '#ffffff'); g.addColorStop(.3, K); g.addColorStop(1, '#241c50'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill(); if (r > .4) { c.rotate(-.35); c.strokeStyle = K; c.lineWidth = 5; c.globalAlpha = .75; c.beginPath(); c.ellipse(0, 0, R * 1.75, R * .4, 0, -.35, 3.5); c.stroke(); } },
+    lampiony(c, k, t, n, r) { for (let i = 0; i < 4; i++) { const x = (los(i, r * 99 | 0) - .5) * 270, y = -44 - i * 44 - Math.sin(t * .4 + i * 2 + r * 9) * 9; prost(c, x - 9, y - 12, 18, 23, 6, '#ffb06f'); prost(c, x - 6, y - 15, 12, 4, 1, k); dodaj(c, () => swiec(c, x, y, 42, '#ff9a4f', .55 + .15 * Math.sin(t * 2 + i))); } },
+    odlamki(c, k, t, n, r) { for (let i = 0; i < 5; i++) { c.save(); c.translate((i - 2) * 52, -58 - los(i, r * 99 | 0) * 120 + Math.sin(t * .6 + i) * 8); c.rotate(Math.sin(t * .2 + i * 3) * .5); const h = 26 + i * 6; wielokat(c, [[0, -h], [h * .42, -h * .1], [h * .1, h], [-h * .36, h * .2]], '#cfeaf6'); c.globalAlpha = .8 * Math.max(0, Math.sin(t * .8 + i * 2)); wielokat(c, [[0, -h], [h * .42, -h * .1], [0, h * .2]], '#ffffff'); c.restore(); } },
+    dziuple(c, k, t, n, r) { const h = 156 + r * 40; c.fillStyle = k; c.beginPath(); c.moveTo(-44, 4); c.quadraticCurveTo(-18, -60, -26, -h); c.lineTo(24, -h); c.quadraticCurveTo(16, -60, 46, 4); c.fill(); for (const [x, y, w] of [[-46, -h, 52], [40, -h - 8, 56], [0, -h - 34, 66]]) owal(c, x, y, w, 35, k); for (let i = 0; i < 4; i++) { const x = (i % 2 ? 1 : -1) * 8, y = -36 - i * 28; owal(c, x, y, 6, 8, '#fff0a0'); dodaj(c, () => swiec(c, x, y, 32, '#d8ff6f', .6 + .3 * Math.sin(t * 1.5 + i * 2))); } },
+    kolumny(c, k, t, n, r, j) { for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 44, h = i === 2 && r > .5 ? 58 : 116; prost(c, x - 9, -h, 18, h + 4, 1, j); prost(c, x - 14, -h - 8, 28, 9, 1, k); c.globalAlpha = .3; for (const q of [-4, 3]) prost(c, x + q, -h, 2, h, 0, k); c.globalAlpha = 1; } if (r <= .5) { prost(c, -94, -138, 188, 16, 1, k); wielokat(c, [[-98, -138], [0, -178], [98, -138]], j); } },
+    lody(c, k, t, n, r, j) { wielokat(c, [[-40, -52], [40, -52], [0, 6]], '#e0a868'); for (const [x, y, q, a] of [[-22, -66, 31, '#ffc0d8'], [22, -66, 31, '#fff0d0'], [0, -98, 34, '#c8a0f0']]) owal(c, x, y, q, q * .9, mieszaj(a, k, .25)); owal(c, 3, -134, 9, 9, '#ff4f6f'); },
+    kadlub(c, k, t, n, r) { c.rotate(-.32 + r * .2); c.fillStyle = k; c.beginPath(); c.moveTo(-120, -48); c.quadraticCurveTo(-90, 36, 40, 30); c.lineTo(98, -66); c.lineTo(60, -40); c.closePath(); c.fill(); prost(c, -26, -160, 6, 126, 1, k); prost(c, 24, -128, 5, 96, 1, k); prost(c, -64, -126, 84, 4, 1, k); dodaj(c, () => { for (let i = 0; i < 3; i++) swiec(c, -62 + i * 40, -14, 17, '#8fffd8', .45 + .4 * Math.sin(t + i * 2)); }); },
+    czajnik(c, k, t, n, r, j) { owal(c, 0, -46, 58, 48, j); prost(c, -30, -5, 60, 9, 3, k); c.strokeStyle = k; c.lineWidth = 10; c.beginPath(); c.arc(-58, -50, 24, 1.4, 4.9); c.stroke(); wielokat(c, [[46, -34], [96, -84], [84, -92], [40, -62]], j); prost(c, -28, -98, 56, 10, 5, k); owal(c, 0, -104, 8, 8, k); for (let i = 0; i < 5; i++) { const u = (t * .13 + i / 5 + r) % 1; c.globalAlpha = (1 - u) * .45; owal(c, 92 + Math.sin(u * 7 + i) * 13, -96 - u * 100, 8 + u * 22, 7 + u * 13, '#fff4e4'); } },
+    zebatki(c, k, t, n, r, j) { const kolo = (x, y, R, z, v, q) => { c.save(); c.translate(x, y); c.rotate(t * v); for (let i = 0; i < z; i++) { c.rotate(6.2832 / z); prost(c, -R * .13, -R * 1.18, R * .26, R * .3, 1, q); } owal(c, 0, 0, R, R, q); owal(c, 0, 0, R * .62, R * .62, k); for (let i = 0; i < 3; i++) { c.rotate(2.0944); prost(c, -R * .08, -R * .7, R * .16, R * .7, 0, q); } owal(c, 0, 0, R * .16, R * .16, q); c.restore(); }; kolo(-34, -44, 58, 14, .16, j); kolo(52, -98 - r * 20, 38, 10, -.23, mieszaj(j, '#ffcf6f', .4)); },
+    wyspy(c, k, t, n, r, j) { const y = -92 - r * 90 + Math.sin(t * .5 + r * 9) * 7; wielokat(c, [[-62, y], [-24, y + 36], [4, y + 72], [30, y + 32], [66, y]], '#b8a898'); owal(c, 2, y, 66, 13, '#9fdc8f'); owal(c, -18, y - 26, 19, 21, '#6fc088'); prost(c, 14, y - 32, 23, 27, 2, '#fff4e0'); wielokat(c, [[9, y - 31], [26, y - 49], [42, y - 31]], '#ff8f6f'); c.globalAlpha = .7; for (let i = 0; i < 7; i++) prost(c, -34 + Math.sin(i + t) * 2, y + 14 + i * 13, 3, 9, 1, '#e8fbff'); },
+    ksiezyc(c, k, t, n, r) { const y = -168 - r * 50 + Math.sin(t * .4 + r * 9) * 8; if (r < .5) { c.translate(0, y); dodaj(c, () => swiec(c, 0, 0, 120, '#ffe9a8', .4)); c.fillStyle = '#ffeeb8'; c.beginPath(); c.arc(0, 0, 45, .7, 5.4); c.quadraticCurveTo(-18, -2, 34, 29); c.fill(); c.strokeStyle = '#8f7048'; c.lineWidth = 2.5; c.beginPath(); c.arc(-20, -6, 6, .3, 2.8); c.stroke(); } else { c.translate(Math.sin(t * .06 + r * 9) * 100, y); c.globalAlpha = .75; const f = Math.sin(t * .9) * 13; owal(c, 0, 0, 66, 27, '#a898f0'); owal(c, 8, 9, 50, 15, '#e0d8ff'); wielokat(c, [[-54, -4], [-104, -26 + f], [-88, 0], [-106, 20 + f]], '#a898f0'); wielokat(c, [[6, 10], [-20, 44 - f], [26, 14]], '#8f7ee0'); owal(c, 42, -4, 3, 3, '#241c50'); } },
+    miasto(c, k, t, n, r) { for (let i = 0; i < 5; i++) { const h = 70 + los(i, r * 99 | 0) * 145, w = 38 + los(i, 7 + r * 9 | 0) * 22, x = (i - 2.5) * 54; prost(c, x, -h, w, h + 4, 2, mieszaj(k, '#120a30', .55)); okna(c, x, -h, w, h, 1, r + i, ['#ff8fe0', '#6fe8ff', '#ffe08f']); if (i % 2) { c.globalAlpha = .7 + .3 * Math.sin(t * 5 + i); prost(c, x + w / 2 - 2, -h - 26, 4, 26, 1, ['#ff4fc8', '#4fe8ff'][i >> 1 & 1]); dodaj(c, () => swiec(c, x + w / 2, -h - 27, 28, ['#ff4fc8', '#4fe8ff'][i >> 1 & 1])); c.globalAlpha = 1; } } },
+    karuzela(c, k, t, n, r, j) { if (r < .5) { const y = -104; wielokat(c, [[-42, 4], [-3, y], [3, y], [42, 4], [33, 4], [0, y + 18], [-33, 4]], k); c.save(); c.translate(0, y); for (let i = 0; i < 10; i++) { const a = i * .6283 + t * .18; lamana(c, [[0, 0], [Math.cos(a) * 82, Math.sin(a) * 82]], j, 2.5); owal(c, Math.cos(a) * 82, Math.sin(a) * 82 + 8, 10, 9, TECZA[i % 7]); } c.strokeStyle = j; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, 82, 0, 7); c.stroke(); c.restore(); } else for (const [x, h, q] of [[-66, 78, '#ef6f6f'], [-22, 112, '#6fa8ef'], [24, 88, '#ffd05f'], [66, 64, '#7fd08f']]) { prost(c, x - 20, -h, 40, h + 4, 3, mieszaj(q, k, .35)); wielokat(c, [[x - 23, -h], [x, -h - 33], [x + 23, -h]], mieszaj('#ffffff', q, .4)); } },
+    traba(c, k, t, n, r) { for (let i = 0; i < 16; i++) { const u = i / 15, w = 10 + u * u * 96; c.globalAlpha = .42; owal(c, Math.sin(t * 1.4 + u * 5 + r * 9) * 13 * (1 + u), -u * 235, w, 9 + u * 9, i % 3 ? k : '#b8c8d4'); } },
+  };
+  const KRAJ = ['latarnia', 'muszla', 'maszty', 'lod', 'wulkan', 'obelisk', 'krysztaly', 'grzyby', 'planeta', 'lampiony', 'odlamki', 'dziuple', 'kolumny', 'lody', 'kadlub', 'czajnik', 'zebatki', 'wyspy', 'ksiezyc', 'miasto', 'karuzela', 'traba'];
+  function daleki(e, gory) {
+    const { c, szer, sy, t, n, kam, zi, g2 } = e, f = DAL[KRAJ[zi]]; if (!f) return; const pr = .16, od = kam * pr, kr = 430, k = mieszaj(gory, g2, .2), j = mieszaj(gory, g2, .48);
+    for (let i = Math.floor((od - 200) / kr); i <= (od + szer + 200) / kr; i++) { const r = los(i + zi * 131, 61); if (r < .12) continue; c.save(); c.translate(i * kr + (los(i, 62) - .5) * 170 - od, sy + 3); const s = .72 + los(i, 63) * .4; c.scale(s, s); c.globalAlpha = .88; f(c, k, t, n, los(i + zi * 17, 64), j); c.restore(); } c.globalAlpha = 1;
+  }
+
+  // ---------- woda ----------
+  // Niebo i góry odbite w wodzie: paski obrazu znad tafli, odwrócone i lekko rozkołysane
+  let lustro = null, lg = null;
+  function odbicie(e) {
+    const { c, szer, sy, t, D, Z, cv } = e, p = D * Z, N = poziom() > 1 ? 26 : 13, WY = 104, b = 66 / N; if (sy < 110) return;
+    // jedna mała kopia nieba nad taflą; kopiowanie ekranu dla każdego paska z osobna zatykało grę
+    if (!lustro) { lustro = plotno(640, 104); lg = lustro.getContext('2d'); } lg.globalCompositeOperation = 'copy'; lg.drawImage(cv, 0, Math.max(0, Math.round((sy - WY) * p)), cv.width, Math.round(WY * p), 0, 0, 640, 104);
+    for (let i = 0; i < N; i++) { const u = i / N, w = Math.sin(t * 2.1 + i * 1.1) * (1 + u * 7) + Math.sin(t * 1.2 + i * .5) * u * 5, h = 104 / N; c.save(); c.globalAlpha = .62 * (1 - u) ** 1.3; c.translate(0, sy + i * b); c.scale(1, -1); c.drawImage(lustro, 0, 104 - (i + 1) * h, 640, h, w - 6, -b - .6, szer + 12, b + 1.2); c.restore(); }
+  }
+  // Siatka światła na dnie: krawędzie komórek, kafelek łączy się ze sobą z każdej strony
+  const siatka = () => raz('kaust', () => {
+    const n = 192, q = plotno(n, n), g = q.getContext('2d'), d = g.createImageData(n, n), P = Array.from({ length: 17 }, (_, i) => [los(i, 71) * n, los(i, 72) * n]);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const X = x + Math.sin(y / n * 12.566) * 7, Y = y + Math.sin(x / n * 12.566) * 7; let a = 1e9, b = 1e9; for (const [px, py] of P) { let dx = Math.abs(X - px) % n, dy = Math.abs(Y - py) % n; if (dx > n / 2) dx = n - dx; if (dy > n / 2) dy = n - dy; const o = Math.hypot(dx, dy); if (o < a) { b = a; a = o; } else if (o < b) b = o; } const v = Math.exp(-(b - a) * .28), i = (y * n + x) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; d.data[i + 3] = v * v * 235; }
+    g.putImageData(d, 0, 0); return q;
+  });
+  function kaustyka(e, k) {
+    const { c, L, P, t, n, dol, ciemno } = e, sila = (1 - n * .72) * (1 - ciemno * .8); if (sila < .05) return; const q = siatka(), r = 250;
+    c.save(); c.globalCompositeOperation = 'overlay'; for (let w = 0; w < (poziom() > 1 ? 2 : 1); w++) { const px = Math.sin(t * .13 + w * 2) * 60 + t * (w ? -9 : 7), s = r * (w ? 1.35 : 1); c.globalAlpha = sila * (w ? .1 : .15); for (let x = Math.floor((L - px) / s) * s + px; x < P; x += s) for (let y = 14; y < dol; y += s * .62) c.drawImage(q, x, y, s + .5, s * .62 + .5); } c.restore();
+  }
+  function promienie(e, sx) {
+    const { c, L, P, t, n, dol, ciemno, kam } = e, a = Math.max(.12, 1 - n) * (1 - ciemno * .9), K = n > .5 ? '#9fc0ff' : '#fff4c8'; if (a < .05) return;
+    const g = raz('pr' + K, () => { const q = plotno(64, 256), h = q.getContext('2d'); for (let x = 0; x < 64; x++) { const r = h.createLinearGradient(0, 0, 0, 256), m = Math.round(Math.sin(x / 63 * 3.14159) ** 2 * 255); r.addColorStop(0, K + m.toString(16).padStart(2, '0')); r.addColorStop(1, K + '00'); h.fillStyle = r; h.fillRect(x, 0, 1, 256); } return q; }), ox = kam + sx;
+    dodaj(c, () => { for (let i = Math.floor(L / 118); i < P / 118 + 1; i++) { const x = i * 118 + Math.sin(t * .2 + i) * 22, s = (x - ox) * .0011; c.save(); c.globalAlpha = a * (.13 + .11 * Math.sin(t * .55 + i * 2.3)); c.transform(1, 0, s, 1, x, 0); c.drawImage(g, -30 - i % 3 * 12, 2, 60 + i % 3 * 24, dol * 1.02); c.restore(); } });
+  }
+  // Wielkie stworzenia daleko w głębi. Tylko tło: nie da się ich złowić.
+  function glebia(e, wd) {
+    const { c, szer, sy, wys, t, kam } = e, h = wys - sy; if (h < 200) return; const k = mieszaj(wd, '#02070f', .22);
+    for (let i = 0; i < 2; i++) { const s = szer + 900, x = mod(i * 760 + t * (9 + i * 5) - kam * .22, s) - 450, y = sy + h * (.5 + i * .17) + Math.sin(t * .3 + i * 2) * 13, r = 1.15 - i * .35, f = Math.sin(t * .8 + i) * 12; c.save(); c.translate(x, y); c.scale(r, r); c.globalAlpha = .26; c.fillStyle = k; c.beginPath(); c.moveTo(150, 0); c.bezierCurveTo(120, -58, -30, -56, -128, -8 + f * .3); c.lineTo(-196, -34 + f); c.lineTo(-172, f); c.lineTo(-198, 30 + f); c.lineTo(-126, 10 + f * .3); c.bezierCurveTo(-40, 46, 110, 42, 150, 0); c.fill(); wielokat(c, [[40, 24], [-6, 74 - f], [72, 28]], k); c.restore(); }
+    // ławica maleńkich ryb skręca razem
+    for (let s = 0; s < (poziom() > 1 ? 3 : 1); s++) { const w = szer + 420, X = mod(s * 470 + t * (24 + s * 7) - kam * .42, w) - 210, Y = sy + h * (.24 + s * .17) + Math.sin(t * .5 + s * 3) * 24; c.fillStyle = mieszaj(wd, '#ffffff', .3); c.globalAlpha = .36; c.beginPath(); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 9 + i * 2.7, x = X + Math.cos(a + t * .3) * r * 1.8, y = Y + Math.sin(a + t * .3) * r * .6, o = Math.sin(t * 9 + i) * 1.4; c.moveTo(x + 6, y); c.quadraticCurveTo(x, y - 3.4, x - 5, y); c.lineTo(x - 9, y - 3 + o); c.lineTo(x - 9, y + 3 + o); c.lineTo(x - 5, y); c.quadraticCurveTo(x, y + 3.4, x + 6, y); } c.fill(); } c.globalAlpha = 1;
+  }
+  function tafla(e, slX, noc) {
+    const { c, L, P, t, kam, w2, fala, ciemno } = e; c.save(); c.globalCompositeOperation = 'lighter';
+    // iskry na falach, najgęściej pod słońcem albo księżycem
+    const sx = slX >= 0 ? slX + kam - w2 : kam; for (let i = Math.floor(L / 13); i < P / 13; i++) { const x = i * 13 + los(i, 81) * 13, b = Math.sin(t * (2 + los(i, 82) * 3) + i * 1.7); if (b < .55) continue; const o = Math.exp(-(((x - sx) / 170) ** 2)), a = (b - .55) * 2.2 * (.22 + o) * (1 - ciemno * .8), y = fala(x) + 3 + los(i, 83) * (8 + o * 44); if (a < .06) continue; c.globalAlpha = Math.min(1, a); const r = 2 + los(i, 84) * 4 + o * 3; c.fillStyle = noc ? '#dfe8ff' : '#fff2c0'; c.fillRect(x - r * 1.6, y - .7, r * 3.2, 1.4); if (o > .3 && b > .85) c.fillRect(x - .7, y - r * 1.3, 1.4, r * 2.6); }
+    c.restore();
+  }
+
+  // ---------- drobinki w powietrzu i w wodzie ----------
+  const KLIMAT = [
+    ['puch', ['#ffffff', '#fff4c8'], 16], ['platki', ['#ffc0d8', '#ffe0ec', '#ffffff'], 24], ['pyl', ['#dfe8e8'], 18], ['snieg', ['#ffffff', '#d8f0ff'], 46], ['iskry', ['#ff8f3f', '#ffcf6f', '#ff5f2f'], 40], ['pyl', ['#9f7fff', '#5f8fff'], 30], ['odblaski', ['#ffb8f0', '#c8b0ff', '#ffffff'], 28], ['pyl', ['#d8ff8f', '#ffe88f'], 34], ['odblaski', ['#ffffff', '#a0b8ff', '#ffd8f0'], 40],
+    ['platki', ['#ffb8c8', '#ffd8d8', '#f090b0'], 34], ['odblaski', ['#ffffff', '#b8f0ff'], 26], ['pyl', ['#e8ff7f', '#a8ff9f'], 40], ['kartki', ['#fff4d8', '#ffe4b0'], 14], ['konfetti', ['#ff8fb8', '#ffe07f', '#8fe0ff', '#ffffff'], 30], ['pyl', ['#8fffd8', '#c8fff0'], 26], ['puch', ['#ffe8c0', '#fff6e4'], 22], ['iskry', ['#ffd86f', '#ffb84f'], 18], ['puch', ['#ffffff', '#ffffff'], 30], ['odblaski', ['#ffe9a8', '#c8b8ff', '#ffffff'], 36], ['krople', ['#ff6fd8', '#6fe8ff'], 44], ['konfetti', ['#ef5f5f', '#5fa8ef', '#ffd04f', '#6fd08f'], 24], ['krople', ['#c8e0ec', '#e8f6ff'], 40],
+  ];
+  function klimat(e) {
+    const { c, szer, sy, t, kam, zi, n } = e, q = KLIMAT[zi]; if (!q) return; const [typ, K, ile0] = q, ile = Math.round(ile0 * (poziom() > 1 ? 1 : .5) * (spok ? .4 : 1)), S = szer + 80; c.save(); if (['pyl', 'iskry', 'odblaski', 'krople'].includes(typ)) c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < ile; i++) {
+      const a = los(i, 91), b = los(i, 92), d = los(i, 93), k = K[i % K.length], gl = .5 + d * .9; let x = mod(a * S - kam * gl * .7 + Math.sin(t * .5 + i) * 26, S) - 40, y, u;
+      if (typ === 'platki' || typ === 'puch' || typ === 'snieg') { u = (t * (typ === 'puch' ? .025 : .05) * (.6 + d) + b) % 1; x = mod(x + 40 + u * 130, S) - 40; y = u * (sy + 6); c.globalAlpha = Math.min(1, (1 - u) * 6, u * 8) * .85; if (typ === 'platki') { c.save(); c.translate(x, y); c.rotate(t * (.8 + d) + i); c.scale(1, .35 + .65 * Math.abs(Math.sin(t * 1.7 + i))); c.fillStyle = k; c.beginPath(); c.moveTo(-6 * gl, 0); c.quadraticCurveTo(0, -6 * gl, 7 * gl, 0); c.quadraticCurveTo(0, 6 * gl, -6 * gl, 0); c.fill(); c.restore(); } else swiec(c, x, y, (typ === 'puch' ? 7 : 5) * gl, k, .95); }
+      else if (typ === 'iskry') { u = (t * .11 * (.6 + d) + b) % 1; y = sy * (1.02 - u * .95); x += Math.sin(u * 9 + i) * 20; c.globalAlpha = Math.sin(u * 3.14); swiec(c, x, y, 9 * gl, k); owal(c, x, y, 1.5 * gl, 1.5 * gl, '#fff4d8'); }
+      else if (typ === 'pyl') { y = sy * (.16 + b * .8) + Math.sin(t * .6 + i * 2) * 22; c.globalAlpha = .25 + .75 * Math.max(0, Math.sin(t * (.6 + d) + i * 3)); swiec(c, x, y, 13 * gl, k, .8); owal(c, x, y, 1.7 * gl, 1.7 * gl, '#ffffff'); }
+      else if (typ === 'odblaski') { y = sy * (.06 + b * .9) + Math.sin(t * .4 + i) * 12; const s = Math.max(0, Math.sin(t * (.7 + d) + i * 4)) ** 4, r = (6 + d * 9) * s; if (r < .6) continue; c.globalAlpha = s; swiec(c, x, y, r * 1.7, k, .7); wielokat(c, [[x, y - r], [x + r * .12, y - r * .12], [x + r, y], [x + r * .12, y + r * .12], [x, y + r], [x - r * .12, y + r * .12], [x - r, y], [x - r * .12, y - r * .12]], '#ffffff'); }
+      else if (typ === 'kartki') { u = (t * .035 * (.6 + d) + b) % 1; y = u * sy; x += Math.sin(u * 14 + i) * 44; c.globalAlpha = Math.min(1, (1 - u) * 6, u * 8) * .9; c.save(); c.translate(x, y); c.rotate(Math.sin(t + i) * .7); c.scale(1, .3 + .7 * Math.abs(Math.cos(t * .9 + i))); prost(c, -9 * gl, -12 * gl, 18 * gl, 24 * gl, 1, k); c.globalAlpha *= .5; for (let j = 0; j < 4; j++) prost(c, -6 * gl, (-8 + j * 5) * gl, (12 - j % 2 * 4) * gl, 1.4 * gl, 0, '#8f7050'); c.restore(); }
+      else if (typ === 'konfetti') { u = (t * .06 * (.6 + d) + b) % 1; y = u * sy; c.globalAlpha = Math.min(1, (1 - u) * 6, u * 8) * .9; c.save(); c.translate(x, y); c.rotate(t * 2 + i); c.scale(1, Math.cos(t * 3 + i)); prost(c, -4 * gl, -2.4 * gl, 8 * gl, 4.8 * gl, 1, k); c.restore(); }
+      else { u = (t * (.55 + d * .4) + b) % 1; y = u * (sy + 20) - 10; c.globalAlpha = .4; c.strokeStyle = k; c.lineWidth = 1.3 * gl; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4, y + 20 * gl); c.stroke(); if (u > .93) { c.globalAlpha = (1 - u) * 9; c.beginPath(); c.ellipse(x, sy + 3 + d * 10, (u - .93) * 230, (u - .93) * 42, 0, 0, 7); c.stroke(); } }
+    }
+    // świecący plankton: im głębiej i ciemniej, tym więcej
+    const wys = e.wys, sila = .25 + n * .6; if (typ !== 'krople') c.globalCompositeOperation = 'lighter'; for (let i = 0; i < (poziom() > 1 ? 34 : 14); i++) { const gl = .5 + los(i, 95) * .9, x = mod(los(i, 96) * S - kam * gl + Math.sin(t * .4 + i) * 18, S) - 40, y = sy + 26 + mod(los(i, 97) * (wys - sy) - t * 5 * gl, Math.max(60, wys - sy - 30)); c.globalAlpha = sila * Math.max(0, Math.sin(t * (.7 + los(i, 98)) + i * 2)); swiec(c, x, y, 7 * gl, K[i % K.length]); }
+    c.restore();
+  }
+
+  // ---------- na koniec klatki: poświata i kolor ----------
+  let maly = null, mg = null, mini = null, ng = null;
+  function koniec(e) {
+    const { c, szer, wys, cv, n, slX, slY, sy, ciemno } = e; if (poziom() < 2) return;
+    if (!maly) { maly = plotno(192, 108); mg = maly.getContext('2d'); mini = plotno(48, 27); ng = mini.getContext('2d'); }
+    mg.globalAlpha = 1; mg.globalCompositeOperation = 'copy'; mg.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, 192, 108);
+    // obraz pomnożony przez siebie zostawia tylko jasne miejsca
+    mg.globalCompositeOperation = 'multiply'; mg.drawImage(maly, 0, 0); mg.drawImage(maly, 0, 0); if (n < .5) mg.drawImage(maly, 0, 0);
+    // szeroka poświata i ciepłe światło od słońca (albo chłodne od księżyca) liczą się w małym obrazku, a na ekran idzie jedna warstwa
+    ng.globalCompositeOperation = 'copy'; ng.drawImage(maly, 0, 0, 48, 27); mg.globalCompositeOperation = 'lighter'; mg.globalAlpha = .9; mg.drawImage(mini, 0, 0, 192, 108);
+    if (slX >= 0) { const x = slX / szer * 192, y = slY / wys * 108; mg.globalAlpha = (n > .5 ? .3 : slY > sy * .6 ? .5 : .2) * (1 - ciemno); mg.drawImage(plama(n > .5 ? '#5f7fd0' : slY > sy * .6 ? '#ff8f4f' : '#ffe0a0'), x - 130, y - 85, 260, 170); }
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .11 + n * .22; c.drawImage(maly, 0, 0, szer, wys); c.restore();
+  }
+
+  // ---------- pokaz przy złowieniu ----------
+  // r: rzadkość 0–6, k: jej kolor, u: 0–1, (x, y): miejsce ryby, x0: gdzie wyskoczyła z wody
+  function wyskok(c, t, u, x, y, x0, r, k) {
+    dodaj(c, () => {
+      const a = Math.sin(Math.min(1, u * 1.1) * 3.14); for (let i = 0; i < 2 + Math.min(3, r); i++) { const q = u * 1.5 - i * .13; if (q < 0 || q > 1) continue; c.globalAlpha = (1 - q) * .8; c.strokeStyle = i % 2 ? '#ffffff' : k; c.lineWidth = 7 * (1 - q) + 1; c.beginPath(); c.ellipse(x0, 2, 30 + q * (150 + r * 55), 5 + q * (14 + r * 5), 0, 0, 7); c.stroke(); }
+      if (r > 1) { swiec(c, x, y, 90 + r * 34, k, a * .75); c.save(); c.translate(x, y); c.rotate(t * .5); for (let i = 0; i < 14; i++) { c.rotate(.4488); c.globalAlpha = a * (.13 + .1 * (i % 2)); c.globalAlpha *= 2.6; smuga(c, 8, 150 + r * 48 + i % 3 * 40, 4, 34 + r * 5, i % 3 ? k : '#ffffff'); } c.restore(); }
+      if (r > 2) { const w = (24 + r * 11) * Math.sin(Math.min(1, u * 2) * 1.57) * (1 - Math.max(0, u - .7) * 3.3); if (w > 0) for (const [m, z] of [[2.2, .2], [1.2, .35], [.4, .8]]) { c.globalAlpha = z; const g = c.createLinearGradient(0, -900, 0, 10); g.addColorStop(0, k + '00'); g.addColorStop(1, m < 1 ? '#ffffff' : k); c.fillStyle = g; c.fillRect(x0 - w * m / 2, -900, w * m, 905); } }
+      const ile = Math.min(64, 10 + r * 11); for (let i = 0; i < ile; i++) { const q = 1 - (1 - u) ** 2, kat = -1.57 + (los(i, 101) - .5) * 2.5, v = (90 + los(i, 102) * 210) * (.6 + r * .13), X = x0 + Math.cos(kat) * v * q, Y = Math.sin(kat) * v * q * 1.25 + 330 * u * u * (.4 + los(i, 103) * .7), s = (2 + los(i, 104) * 4) * (1 - u * .6); if (Y > 6) continue; c.globalAlpha = Math.min(1, (1 - u) * 2.4); swiec(c, X, Y, s * 3.4, r > 4 ? TECZA[i % 7] : i % 3 ? k : '#ffffff'); owal(c, X, Y, s * .5, s * .5, '#ffffff'); }
+    }); c.globalAlpha = 1;
+  }
+  // Tło karty ze złowioną rybą: im rzadsza, tym więcej się dzieje
+  function karta(c, t, r, k, woda, boss) {
+    const W = 840, H = 440; let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mieszaj(woda[0], k, r > 2 || boss ? .3 : .08)); g.addColorStop(1, mieszaj(woda[1], '#04101c', .2)); c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, 0, W, H); const m = spok ? 0 : t;
+    dodaj(c, () => {
+      c.save(); c.translate(W / 2, H / 2); c.rotate(m * .1); for (let i = 0; i < 16; i++) { c.rotate(.3927); c.globalAlpha = .06 + r * .014 + .03 * (i % 2); c.globalAlpha *= 3; smuga(c, 0, 560, 0, 120 + i % 3 * 40, i % 4 && k || '#ffffff'); } c.restore();
+      swiec(c, W / 2, H / 2, 300 + Math.sin(m * 1.6) * 16, k, .5 + r * .06, 210);
+      if (r > 2 || boss) for (let i = 0; i < 3; i++) { const u = (m * .28 + i / 3) % 1; c.globalAlpha = (1 - u) * .5; c.strokeStyle = i % 2 ? '#ffffff' : k; c.lineWidth = 9 * (1 - u) + 1; c.beginPath(); c.ellipse(W / 2, H / 2, 110 + u * 420, 70 + u * 250, 0, 0, 7); c.stroke(); }
+      if (r > 4 || boss) for (let j = 0; j < 7; j++) { c.globalAlpha = .13; c.strokeStyle = TECZA[j]; c.lineWidth = 20; c.beginPath(); for (let x = 0; x <= W; x += 28) c.lineTo(x, 54 + j * 17 + Math.sin(x * .009 + m * .8 + j * .3) * 34); c.stroke(); }
+      for (let i = 0; i < 22 + r * 9; i++) { const u = (m * .09 * (.6 + los(i, 111)) + los(i, 112)) % 1, x = los(i, 113) * W + Math.sin(m + i) * 14, y = H * (1.04 - u * 1.1), s = 4 + los(i, 114) * 10; c.globalAlpha = Math.sin(u * 3.14) * (.35 + .6 * Math.abs(Math.sin(m * 2 + i))); swiec(c, x, y, s, r > 4 ? TECZA[i % 7] : i % 3 ? k : '#ffffff'); }
+    }); c.globalAlpha = 1;
+  }
+
+  return {
+    get poziom() { return poziom(); }, get tryb() { return tryb; }, TRYBY, DAL, KRAJ, KLIMAT, swiec, dodaj,
+    ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
+    // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
+    zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
+    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, koniec, wyskok, karta,
+  };
+})();
