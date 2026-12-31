@@ -40,6 +40,7 @@ const P = {
   atlas: zListy('Ryba, która ma być odkryta', 'Cały Atlas', () => RYBY.map(r => [r.id, r.n])), muty: zListy('Mutacja, która ma być odkryta', 'Wszystkie mutacje', () => Object.entries(MUTACJE).map(([k, m]) => [k, m.n])),
   fabula: [() => wybor('p1', 'Ile ukończyć (z nagrodami)', [['1', 'Obecny rozdział'], ['*', 'Całą fabułę']]), () => $('p1').value === '*' ? { wsz: true } : { n: 1 }, () => $('p1').value === '*' ? 'cała fabuła' : 'rozdział fabuły'],
   zwierzaki: zListy('Zwierzak do albumu', 'Wszystkie zwierzaki', () => Object.entries(ALBUM_ZW).map(([k, q]) => [k, q[0]])),
+  znaczki: zListy('Znaczek do albumu', 'Wszystkie znaczki', () => ZNACZKI.map((q, i) => [i, q[0]])),
   zguby: zListy('Zguba do gabloty', 'Wszystkie zguby', () => ZGUBY.map((q, i) => [i, q[0]])),
   listy: zListy('List z butelki', 'Wszystkie listy', () => LISTY.map((q, i) => [i, (i + 1) + '. ' + q[0]])),
   skarb: [() => '<p>Gracz dostanie mapę do skrzyni na swoim najlepszym odkrytym łowisku. Zastąpi ona mapę, którą już ma.</p>', () => ({}), () => 'mapa skarbu'],

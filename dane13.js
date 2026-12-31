@@ -467,3 +467,12 @@ LODZIE.push({ n: 'Kuter Pocztowy', cena: 18000000000, v: 2150, k: '#d8483f', k2:
 STYLE.kurier = { n: 'kurier', d: 'Koperta pokazuje, dokąd zaraz popłynie. Bądź tam pierwszy.' };
 const KURIERZY = new Set(['q320', 'q323', 'q324', 'q326', 't32', ...RYBY.filter(r => r.n === 'Listonosz').map(r => r.id)]);
 { const stara = stylRyby; stylRyby = f => KURIERZY.has(f.id) ? 'kurier' : stara(f); }
+
+// ---------- Album Znaczków: numer = wyspa * 2, a złoty (za ekspres) o jeden więcej; bez nagród, więc kontrola ich nie liczy ----------
+const ZNACZKI = ['Pierwszy pomost, z którego każdy kiedyś wpadł do wody.', 'Klej smakuje lekko solą.', 'Obrazek jest wyraźny, to mgła jest prawdziwa.', 'Przykleja się sam, bo przymarza.', 'Trzymać z dala od innych listów.', 'Nocą widać na nim drugie światło.', 'Pod lupą widać drugi znaczek. Na nim trzeci.', 'Pachnie lasem po deszczu.', 'Dalej poczta już nie chodzi. Podobno.'].flatMap((d, i) => [[WYSPY[i].n, d], [WYSPY[i].n + ', złoty', d]]);
+function rysujZnaczek(c, nr, w, h, t) {
+  const zl = nr % 2, X = w * .2, Y = h * .06, W = w * .6, H = h * .88, k = zl ? '#ffd24f' : '#fff6e0', r = 5; prost(c, X, Y, W, H, 2, k);
+  for (let x = X + 6; x < X + W; x += 14) for (const y of [Y, Y + H]) owal(c, x, y, r, r, '#2f5a5e'); for (let y = Y + 6; y < Y + H; y += 14) for (const x of [X, X + W]) owal(c, x, y, r, r, '#2f5a5e');
+  t(X + 13, Y + 12, W - 26, H - 24); c.strokeStyle = zl ? '#b8862a' : '#c8a880'; c.lineWidth = 2; c.strokeRect(X + 13, Y + 12, W - 26, H - 24);
+  c.save(); c.translate(X + W - 26, Y + 30); c.rotate(-.3); c.globalAlpha = .7; c.strokeStyle = '#d8483f'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 21, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, 14, 0, 7); c.stroke(); for (let i = -1; i < 2; i++) { c.beginPath(); c.moveTo(-46, i * 7); c.quadraticCurveTo(-36, i * 7 - 4, -24, i * 7); c.stroke(); } c.restore();
+}
