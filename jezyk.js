@@ -1988,6 +1988,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Szperacz Strychowy": "Attic Rummager",
+"Latarka świeci dokładnie tam, gdzie tego nie ma.": "The torch shines exactly where the thing isn't.",
 "Druga rękawiczka": "The other glove",
 "Czeka na pierwszą od czterech zim.": "Has been waiting for the first one for four winters.",
 "Parasol bez deszczu": "Umbrella without rain",

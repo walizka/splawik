@@ -300,3 +300,13 @@ const ZGUBY = [
   ["Latarka na jedną noc", "Świeci tylko wtedy, gdy ktoś opowiada historię."],
   ["Pudełko po wszystkim", "Puste, a i tak nikt nie umie go wyrzucić."],
 ];
+
+// ---------- strój ze Strychu Świata ----------
+STROJE.szperacz = { n: 'Szperacz Strychowy', cena: 5000000000, cz: 'szperacz', k: ['#7a5038', '#d86a6a', '#ffd890'], sz: ['#d86a6a', '#fff0d8'], d: 'Latarka świeci dokładnie tam, gdzie tego nie ma.' };
+{ const stara = rysujCzapke; rysujCzapke = (c, t) => {
+  const { cz, k } = STROJE[WYGLAD.id]; if (cz !== 'szperacz') return stara(c, t); const [a, b, d] = k, m = c.globalAlpha;
+  c.globalAlpha = m * (.2 + .05 * Math.sin(t * 5)); wielokat(c, [[25, -69], [96, -90], [96, -44]], d); c.globalAlpha = m;
+  c.fillStyle = a; c.beginPath(); c.moveTo(-20, -60); c.quadraticCurveTo(-22, -84, 2, -84); c.quadraticCurveTo(26, -84, 24, -60); c.closePath(); c.fill();
+  prost(c, -22, -66, 48, 9, 4, b); for (let i = 0; i < 6; i++) prost(c, -17 + i * 7.4, -65, 2, 7, 1, '#ffffff44'); prost(c, -13, -79, 11, 10, 2, '#4f7a78'); lamana(c, [[-13, -74], [-2, -74]], '#fff0d8', 1.2); owal(c, 1, -86, 5.5, 5.5, b);
+  prost(c, 13, -74, 13, 10, 3, '#3a3a44'); owal(c, 26, -69, 3.4, 5.4, '#fff6d0'); c.save(); c.translate(-21, -58); c.rotate(Math.sin(t * 2.4) * .3); prost(c, -.6, 0, 1.2, 8, 0, '#fff0d8'); klucz14(c, 0, 15, 4.4, '#ffd24f'); c.restore();
+}; }
