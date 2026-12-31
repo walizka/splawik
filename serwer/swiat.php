@@ -80,3 +80,15 @@ function swiat(float $t): void {
         ustaw('swiat', $s);
     });
 }
+
+/** Najlepsi gracze w kilku konkurencjach. Liczone najwyżej raz na minutę, bo czyta zapisy wszystkich. */
+function ranking(): array {
+    $r = ustawienie('ranking', []); if (($r['t'] ?? 0) > time() - 60) return ['l' => $r['l']];
+    $w = ['poz' => [], 'kasa' => [], 'atlas' => [], 'bestie' => [], 'zlow' => []];
+    foreach (pytaj('SELECT id FROM gracze WHERE ban = 0 AND zapis IS NOT NULL ORDER BY widziany DESC LIMIT 500')->fetchAll(PDO::FETCH_COLUMN) as $id) {
+        $g = wiersz('SELECT nick, zapis FROM gracze WHERE id = ?', [(int)$id]); $z = json_decode((string)($g['zapis'] ?? ''), true); if (!is_array($z)) continue; $l = fn($q) => is_array($q) ? $q : [];
+        foreach (['poz' => $z['poz'] ?? 1, 'kasa' => $z['kasa'] ?? 0, 'atlas' => count($l($z['atlas'] ?? [])), 'bestie' => array_sum(array_filter($l($z['bestie'] ?? []), 'is_numeric')), 'zlow' => $z['zlowione'] ?? 0] as $k => $v) if (is_numeric($v) && $v > 0) $w[$k][] = ['id' => (int)$id, 'nick' => $g['nick'], 'n' => floor((float)$v)];
+    }
+    foreach ($w as $k => $l) { usort($l, fn($a, $b) => $b['n'] <=> $a['n']); $w[$k] = array_slice($l, 0, 10); }
+    ustaw('ranking', ['t' => time(), 'l' => $w]); return ['l' => $w];
+}

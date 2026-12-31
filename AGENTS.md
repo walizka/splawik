@@ -13,10 +13,12 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Wędkę usuwa się przez `WYCOFANE` w `dane8.js`, nigdy przez skasowanie wpisu. Zwrot robi `wycofaj()` w `serwer/swiat.php`, raz na konto.
 - Własne mutacje mają tylko dobre wędki.
 - Mocne pasywy (pokazy, duże Turbo) tylko na drogich wędkach (od ok. 400 tys.) albo z trudnych wypraw i bestii, nigdy na tanich.
+- Wędki z `admin: true` (`dane10.js`) daje się tylko imiennie z panelu: nie wchodzą do „wszystkich wędek”, sklepu ani handlu. Eventy z `admin: true` w `WYDARZENIA` nie losują się same.
+- Tytuły graczy (`TYTULY` w `dane10.js` i `serwer/baza.php`) to ozdoba bez żadnych praw. Leżą w `ustawienia` pod kluczem `tytuly`.
 - Szczęście pokazujemy wszędzie w jednej skali: 0.12 w kodzie to „+12” na ekranie (`szczN`).
 
 ## Pliki, w kolejności ładowania
-`dane.js`, `dane2.js`, `dane3.js`, `rysunki.js`, `dane4.js`, `dane5.js`, `dane6.js`, `dane7.js`, `pokazy.js`, `wyglad.js`, `dane8.js`, `dane9.js`, `gra.js`, `siec.js`.
+`dane.js`, `dane2.js`, `dane3.js`, `rysunki.js`, `dane4.js`, `dane5.js`, `dane6.js`, `dane7.js`, `pokazy.js`, `wyglad.js`, `dane8.js`, `dane9.js`, `dane10.js`, `gra.js`, `siec.js`.
 - `dane*.js`: tabele (WEDKI, RYBY, STREFY, WYSPY, MUTACJE, PASYWY, WYPRAWY, FABULA, BESTIE, WLADCY...). Nowe rzeczy dopisuj na końcu.
 - `pokazy.js`: `POKAZY` (działanie) i `RYSUJ_POKAZ` (rysunek) pasywów z efektami. Silnik jest w `gra.js`: `odpal`, `trafienie`, `pokazy`, `rysujPokazy`.
 - `wyglad.js`: `WYGLADY[numer wędki] = [trzon, ozdoba, rozmiar, poziom]`. Każda nowa wędka potrzebuje wpisu.
@@ -59,5 +61,5 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Gdy pracujesz dla kogoś innego, zrób osobną gałąź i otwórz pull request do `main`. Zatwierdza go właściciel.
 
 ## Stan
-- Gotowe: 155 wędek (najdroższe za 100 mln–1 mld, numery 150–155 w `dane9.js`), 146 ryb, 19 łowisk (10 tajnych), 51 mutacji, 19 władców, 6 bestii, 18 kompanów, 22 stroje, 20 łodzi, 16 dań, 13 wydarzeń, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
+- Gotowe: 168 wędek (4 tylko dla admina, najdroższa za 2 mld), 164 ryby, 22 łowiska (13 tajnych), 57 mutacji, 22 władców, 9 bestii, 22 kompanów, 26 strojów, 23 łodzie, 16 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
 - Do sprawdzenia: prawdziwy telefon, dźwięk na słuch, tempo zarabiania przy zwykłej grze.

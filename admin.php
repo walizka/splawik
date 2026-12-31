@@ -60,8 +60,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
             if (strlen($h) < 8 || strlen($h) > 72) blad('Hasło admina musi mieć od 8 do 72 znaków.'); ustaw('admin_haslo', password_hash($h, PASSWORD_DEFAULT)); pytaj('DELETE FROM sesje WHERE admin = 1'); nowaSesja('splawik_admin', null, true, 12 * 3600); dziennik('Zmieniono hasło admina'); return [];
 
         case 'stan':
-            $t = microtime(true); $bany = array_column(pytaj('SELECT ip, czas FROM bany_ip ORDER BY czas DESC')->fetchAll(), 'czas', 'ip');
-            return ['bany' => array_map(fn($i, $c) => ['ip' => (string)$i, 'czas' => (int)$c], array_keys($bany), $bany), 'gracze' => array_map(function ($g) use ($t, $bany) { $s = json_decode((string)$g['stan'], true) ?: []; return ['id' => (int)$g['id'], 'nick' => $g['nick'], 'poziom' => (int)$g['poziom'], 'kasa' => $g['kasa'], 'online' => $g['widziany'] > $t - ONLINE_S && !$g['ban'], 'ban' => (bool)$g['ban'], 'pisze' => (bool)$g['pisze'], 'czeka' => (int)$g['czeka'], 'ip' => $g['ip'], 'ileIp' => (int)$g['ile_ip'], 'banIp' => $g['ip'] !== null && isset($bany[kluczIp($g['ip'])]), 'x' => $s['x'] ?? null]; },
+            $t = microtime(true); $tyt = ustawienie('tytuly', []); $bany = array_column(pytaj('SELECT ip, czas FROM bany_ip ORDER BY czas DESC')->fetchAll(), 'czas', 'ip');
+            return ['bany' => array_map(fn($i, $c) => ['ip' => (string)$i, 'czas' => (int)$c], array_keys($bany), $bany), 'gracze' => array_map(function ($g) use ($t, $bany, $tyt) { $s = json_decode((string)$g['stan'], true) ?: []; return ['id' => (int)$g['id'], 'nick' => $g['nick'], 'poziom' => (int)$g['poziom'], 'kasa' => $g['kasa'], 'online' => $g['widziany'] > $t - ONLINE_S && !$g['ban'], 'ban' => (bool)$g['ban'], 'pisze' => (bool)$g['pisze'], 'tytul' => $tyt[$g['id']] ?? '', 'czeka' => (int)$g['czeka'], 'ip' => $g['ip'], 'ileIp' => (int)$g['ile_ip'], 'banIp' => $g['ip'] !== null && isset($bany[kluczIp($g['ip'])]), 'x' => $s['x'] ?? null]; },
                     pytaj('SELECT g.*, (SELECT COUNT(*) FROM prezenty p WHERE p.gracz = g.id) AS czeka, (SELECT a.ip FROM adresy a WHERE a.gracz = g.id ORDER BY a.ostatni DESC, a.pierwszy DESC LIMIT 1) AS ip, (SELECT COUNT(*) FROM adresy a WHERE a.gracz = g.id) AS ile_ip FROM gracze g ORDER BY widziany DESC, nick LIMIT 1000')->fetchAll()),
                 'eventy' => array_map(fn($q) => ['id' => (int)$q['id'], 'typ' => $q['typ'], 'dane' => json_decode($q['dane'], true), 'zostalo' => (int)($q['koniec'] - $t)], pytaj('SELECT * FROM eventy WHERE koniec > ? ORDER BY id DESC', [$t])->fetchAll()),
                 'dziennik' => pytaj('SELECT czas, opis FROM dziennik ORDER BY id DESC LIMIT 25')->fetchAll(),
@@ -84,6 +84,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') obsluz(function (array $d): a
             $db = baza(); $db->beginTransaction(); foreach ($l as $id) pytaj('INSERT INTO prezenty (gracz, typ, dane, czas) VALUES (?, ?, ?, ?)', [$id, $typ, $dane, time()]); $db->commit();
             $kto = count($l) <= 8 ? implode(', ', pytaj('SELECT nick FROM gracze WHERE id IN (' . implode(',', array_map('intval', $l)) . ')')->fetchAll(PDO::FETCH_COLUMN)) : count($l) . ' graczy';
             dziennik('Prezent: ' . tekst($d['opis'] ?? $typ, 120) . ' dla: ' . $kto); return ['info' => 'Wysłane do: ' . $kto];
+
+        case 'tytul': // tytuł przy nicku to tylko ozdoba, nie daje żadnych praw
+            $g = isset($d['id']) ? wiersz('SELECT id, nick FROM gracze WHERE id = ?', [(int)liczba($d['id'], 0, 1e15, 0)]) : graczNick($d); if (!$g) blad('Nie ma takiego gracza.'); $n = $d['tytul'] ?? ''; if ($n !== '' && !in_array($n, TYTULY, true)) blad('Nie ma takiego tytułu.');
+            razem(function () use ($g, $n) { $l = ustawienie('tytuly', []); unset($l[$g['id']]); if ($n !== '') $l[$g['id']] = $n; ustaw('tytuly', (object)$l); }); dziennik($n === '' ? 'Zabrano tytuł: ' . $g['nick'] : 'Tytuł ' . $n . ' dla: ' . $g['nick']); return ['info' => 'Zrobione: ' . $g['nick']];
 
         case 'wiadomosc':
             $s = tekst($d['tekst'] ?? '', 200); $n = tekst($d['nadawca'] ?? '', 24) ?: 'Admin'; $sek = (int)liczba($d['sekundy'] ?? 5, 1, 60, 5); if ($s === '') blad('Wpisz treść wiadomości.');
@@ -159,7 +163,7 @@ const f = document.getElementById('log'); if (f) f.onsubmit = async e => { e.pre
 <header><h1>Spławik: panel admina</h1><b id="ile"></b><button class="c" id="wyloguj">Wyloguj</button></header>
 <main>
 <section><h2>Eventy</h2>
-  <label>Rodzaj<select id="eTyp"><option value="wydarzenie">Wydarzenie świata</option><option value="mutacja">Mutacja dla wszystkich</option><option value="mnoznik">Mnożniki</option><option value="lowy">Wielkie Łowy (bestia)</option><option value="wladca">Władca łowiska</option><option value="pogoda">Pogoda</option></select></label>
+  <label>Rodzaj<select id="eTyp"><option value="wydarzenie">Wydarzenie świata</option><option value="mutacja">Mutacja dla wszystkich</option><option value="szczescie">Szczęście (własna liczba)</option><option value="mnoznik">Mnożniki</option><option value="lowy">Wielkie Łowy (bestia)</option><option value="wladca">Władca łowiska</option><option value="pogoda">Pogoda</option></select></label>
   <div id="ePola"></div><label>Ile minut<input id="eMin" type="number" min="0.5" max="1440" step="0.5" value="5"></label><button id="eStart">Odpal event</button>
   <h2 style="margin-top:18px">Teraz działa</h2><div id="eLista"></div><button class="c" id="eStop">Zatrzymaj wszystkie</button></section>
 <section><h2>Rozdaj</h2>
@@ -180,7 +184,7 @@ const f = document.getElementById('log'); if (f) f.onsubmit = async e => { e.pre
 <section><h2>Dziennik</h2><ul id="dziennik"></ul></section>
 <section><h2>Zmień hasło admina</h2><form id="zmiana"><label>Stare hasło<input type="password" name="stare" required autocomplete="current-password"></label><label>Nowe hasło<input type="password" name="nowe" required minlength="8" maxlength="72" autocomplete="new-password"></label><button>Zmień</button></form></section>
 </main><div id="info" role="status" hidden></div>
-<?php foreach (['dane', 'dane2', 'dane3', 'rysunki', 'dane4', 'dane5', 'dane6', 'dane7', 'pokazy', 'wyglad', 'dane8', 'dane9'] as $p) echo "<script src=\"$p.js?v=" . @filemtime(__DIR__ . "/$p.js") . "\"></script>\n"; ?>
+<?php foreach (['dane', 'dane2', 'dane3', 'rysunki', 'dane4', 'dane5', 'dane6', 'dane7', 'pokazy', 'wyglad', 'dane8', 'dane9', 'dane10'] as $p) echo "<script src=\"$p.js?v=" . @filemtime(__DIR__ . "/$p.js") . "\"></script>\n"; ?>
 <script src="panel.js?v=<?= @filemtime(__DIR__ . '/panel.js') ?>"></script>
 <script nonce="<?= $los ?>">
 // Aktualizacja działa sama, bez panel.js, i zawsze pokazuje wynik albo dokładny błąd

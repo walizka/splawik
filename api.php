@@ -18,7 +18,7 @@ function nickHaslo(array $d): array {
 }
 function otworzKarte(int $id): array {
     $k = bin2hex(random_bytes(12)); [$g, $l] = razem(function () use ($k, $id) { $g = wiersz('SELECT * FROM gracze WHERE id = ?' . (mysql() ? ' FOR UPDATE' : ''), [$id]); $q = json_decode((string)$g['kontrola'], true) ?: []; $l = losy($q, zegar()); pytaj('UPDATE gracze SET karta = ?, kontrola = ? WHERE id = ?', [$k, json_encode($q), $id]); return [$g, $l]; }); zapiszAdres($id);
-    return ['zalogowany' => true, 'id' => $id, 'nick' => $g['nick'], 'karta' => $k, 'hid' => (int)((json_decode((string)$g['kontrola'], true) ?: [])['hid'] ?? 0), 'losy' => $l, 'zapis' => $g['zapis'] ? json_decode($g['zapis']) : null, 'czat' => array_reverse(pytaj('SELECT gracz, nadawca, tekst FROM wiadomosci WHERE gracz IS NOT NULL ORDER BY id DESC LIMIT 40')->fetchAll()), 'od' => (int)wartosc('SELECT COALESCE(MAX(id), 0) FROM wiadomosci')];
+    return ['zalogowany' => true, 'tytuly' => (object)ustawienie('tytuly', []), 'id' => $id, 'nick' => $g['nick'], 'karta' => $k, 'hid' => (int)((json_decode((string)$g['kontrola'], true) ?: [])['hid'] ?? 0), 'losy' => $l, 'zapis' => $g['zapis'] ? json_decode($g['zapis']) : null, 'czat' => array_reverse(pytaj('SELECT gracz, nadawca, tekst FROM wiadomosci WHERE gracz IS NOT NULL ORDER BY id DESC LIMIT 40')->fetchAll()), 'od' => (int)wartosc('SELECT COALESCE(MAX(id), 0) FROM wiadomosci')];
 }
 
 obsluz(function (array $d): array {
@@ -81,8 +81,9 @@ obsluz(function (array $d): array {
             $ev = array_map(fn($q) => ['id' => (int)$q['id'], 'typ' => $q['typ'], 'dane' => json_decode($q['dane'], true), 'zostalo' => round($q['koniec'] - $t, 1)], array_filter($wsz, fn($q) => $q['koniec'] > $t)); $ev = array_values($ev);
             $zl = []; foreach ($wsz as $q) if (!empty(($c = json_decode($q['dane'], true) ?: [])['kto'])) $zl[] = ['id' => (int)$q['id'], 'typ' => $q['typ'], 'kto' => $c['kto'], 'nick' => $c['nick'] ?? '', 'co' => $c['id'] ?? '', 'z' => $c['z'] ?? 0, 'temu' => round($t - $q['koniec'], 1)];
             $pr = array_map(fn($q) => ['id' => (int)$q['id'], 'typ' => $q['typ'], 'dane' => json_decode($q['dane'], true)], pytaj('SELECT id, typ, dane FROM prezenty WHERE gracz = ? ORDER BY id LIMIT 50', [$g['id']])->fetchAll());
-            return ['t' => microtime(true), 'gracze' => $inni, 'wiadomosci' => $wiad, 'eventy' => $ev, 'zlapane' => $zl, 'prezenty' => $pr, 'czat' => mozePisac($g), 'handel' => widokHandlu((int)$g['id']), 'wynik' => wynikHandlu($g, $d['hid'] ?? 0)];
+            return ['t' => microtime(true), 'gracze' => $inni, 'wiadomosci' => $wiad, 'eventy' => $ev, 'zlapane' => $zl, 'prezenty' => $pr, 'czat' => mozePisac($g), 'handel' => widokHandlu((int)$g['id']), 'wynik' => wynikHandlu($g, $d['hid'] ?? 0), 'tytuly' => (object)ustawienie('tytuly', [])];
 
+        case 'ranking': gracz(); return ranking();
         case 'zaczep': $g = gracz(); karta($g, $d); return zaczep((int)$g['id'], (int)liczba($d['nr'] ?? 0, 0, 1e15, 0));
         case 'upoluj': $g = gracz(); karta($g, $d); return upoluj((int)$g['id'], (int)liczba($d['nr'] ?? 0, 0, 1e15, 0));
         case 'handel': $g = gracz(); karta($g, $d); return handel($g, $d);
