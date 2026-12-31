@@ -33,7 +33,7 @@ const BLASK = (() => {
   }
   // Zorza z pionowych zasłon światła
   function zorza(e, K, sila = 1) {
-    const { c, szer, sy, t } = e; dodaj(c, () => { for (let k = 0; k < K.length; k++) { const g = raz('z' + K[k], () => { const q = plotno(4, 128), h = q.getContext('2d'), r = h.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, K[k] + '00'); r.addColorStop(.72, K[k] + 'aa'); r.addColorStop(.9, K[k] + 'ff'); r.addColorStop(1, K[k] + '00'); h.fillStyle = r; h.fillRect(0, 0, 4, 128); return q; });
+    const { c, szer, sy, t } = e; if (poziom() > 1) { const q = SHADERY.zorza(szer / 2.5, sy / 2.5, t, 0, Math.min(1.5, sila * .95), [K[0], K[1 % K.length], K.at(-1)]); if (q) { dodaj(c, () => c.drawImage(q, -szer * .16, 0, szer * 1.32, sy + 4)); return; } } dodaj(c, () => { for (let k = 0; k < K.length; k++) { const g = raz('z' + K[k], () => { const q = plotno(4, 128), h = q.getContext('2d'), r = h.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, K[k] + '00'); r.addColorStop(.72, K[k] + 'aa'); r.addColorStop(.9, K[k] + 'ff'); r.addColorStop(1, K[k] + '00'); h.fillStyle = r; h.fillRect(0, 0, 4, 128); return q; });
       for (let x = -12; x < szer + 12; x += 12) { const y = sy * (.38 + k * .1) + Math.sin(x * .006 + t * .22 + k * 2) * 34 + Math.sin(x * .017 - t * .31 + k) * 13, h = sy * (.34 + .12 * Math.sin(x * .011 + t * .4 + k)); c.globalAlpha = sila * (.14 + .12 * Math.sin(x * .023 + t * .9 + k * 3) + .05 * Math.sin(x * .09 - t * 2)); if (c.globalAlpha > 0) c.drawImage(g, x, y - h, 12.5, h); } } });
   }
   // Ile słońca przebija się przez chmury: deszcz zostawia piątą część, burza nic
@@ -113,13 +113,17 @@ const BLASK = (() => {
   });
   let fale = null, fg = null;
   function kaustyka(e, k) {
-    const { c, L, P, t, n, dol, ciemno } = e, sila = (1 - n * .72) * (1 - ciemno * .8); if (sila < .05) return; const q = siatka(), r = 250;
+    const { c, L, P, t, n, dol, ciemno } = e, sila = (1 - n * .72) * (1 - ciemno * .8); if (sila < .05) return;
+    // z WebGL światło i snopy liczy karta graficzna, a promienie() nie rysuje ich drugi raz
+    e.gl = false; if (poziom() > 1 && dol > 40) { const q = SHADERY.woda((P - L) / 3, (dol - 6) / 3, t, L / 90, sila, [n > .5 ? '#a8c8ff' : '#e8fff0', n > .5 ? '#7f9fe0' : '#fff0c0', '#9fe8ff']); if (q) { dodaj(c, () => { c.globalAlpha = .42; c.drawImage(q, L, 6, P - L, dol - 6); }); e.gl = true; return; } }
+    const q = siatka(), r = 250;
     // obie warstwy fal składają się w małym obrazku, a na wodę idzie jeden: zamalowanie całej wody dwa razy było najdroższe
     const W2 = Math.ceil((P - L) / 2), H2 = Math.ceil((dol - 14) / 2); if (W2 < 1 || H2 < 1) return; if (!fale) { fale = plotno(W2, H2); fg = fale.getContext('2d'); } if (fale.width < W2 || fale.height < H2) { fale.width = Math.max(W2, fale.width); fale.height = Math.max(H2, fale.height); }
     fg.clearRect(0, 0, W2, H2); for (let w = 0; w < (poziom() > 1 ? 2 : 1); w++) { const px = Math.sin(t * .13 + w * 2) * 60 + t * (w ? -9 : 7), s = r * (w ? 1.35 : 1); fg.globalAlpha = w ? .67 : 1; for (let x = Math.floor((L - px) / s) * s + px; x < P; x += s) for (let y = 0; y < dol - 14; y += s * .62) fg.drawImage(q, (x - L) / 2, y / 2, s / 2 + .5, s * .31 + .5); }
     c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = sila * .15; c.drawImage(fale, 0, 0, W2, H2, L, 14, W2 * 2, H2 * 2); c.restore();
   }
   function promienie(e, sx) {
+    if (e.gl) return;
     const { c, L, P, t, n, dol, ciemno, kam } = e, a = Math.max(.12, 1 - n) * (.1 + slonca(ciemno) * .9), K = n > .5 ? '#9fc0ff' : '#fff4c8'; if (a < .05) return;
     const g = raz('pr' + K, () => { const q = plotno(64, 256), h = q.getContext('2d'); for (let x = 0; x < 64; x++) { const r = h.createLinearGradient(0, 0, 0, 256), m = Math.round(Math.sin(x / 63 * 3.14159) ** 2 * 255); r.addColorStop(0, K + m.toString(16).padStart(2, '0')); r.addColorStop(1, K + '00'); h.fillStyle = r; h.fillRect(x, 0, 1, 256); } return q; }), ox = kam + sx;
     dodaj(c, () => { for (let i = Math.floor(L / 118); i < P / 118 + 1; i++) { const x = i * 118 + Math.sin(t * .2 + i) * 22, s = (x - ox) * .0011; c.save(); c.globalAlpha = a * (.13 + .11 * Math.sin(t * .55 + i * 2.3)); c.transform(1, 0, s, 1, x, 0); c.drawImage(g, -30 - i % 3 * 12, 2, 60 + i % 3 * 24, dol * 1.02); c.restore(); } });

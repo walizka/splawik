@@ -19,11 +19,12 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Szczęście pokazujemy wszędzie w jednej skali: 0.12 w kodzie to „+12” na ekranie (`szczN`).
 
 ## Pliki, w kolejności ładowania
-`dane.js`, `dane2.js`, `dane3.js`, `rysunki.js`, `dane4.js`, `dane5.js`, `dane6.js`, `dane7.js`, `pokazy.js`, `wyglad.js`, `dane8.js`, `dane9.js`, `dane10.js`, `dane11.js`, `dane12.js`, `blask.js`, `jezyk.js`, `gra.js`, `siec.js`.
+`dane.js`, `dane2.js`, `dane3.js`, `rysunki.js`, `dane4.js`, `dane5.js`, `dane6.js`, `dane7.js`, `pokazy.js`, `wyglad.js`, `dane8.js`, `dane9.js`, `dane10.js`, `dane11.js`, `dane12.js`, `shadery.js`, `blask.js`, `jezyk.js`, `gra.js`, `siec.js`.
 - `dane*.js`: tabele (WEDKI, RYBY, STREFY, WYSPY, MUTACJE, PASYWY, WYPRAWY, FABULA, BESTIE, WLADCY...). Nowe rzeczy dopisuj na końcu.
 - `pokazy.js`: `POKAZY` (działanie) i `RYSUJ_POKAZ` (rysunek) pasywów z efektami. Silnik jest w `gra.js`: `odpal`, `trafienie`, `pokazy`, `rysujPokazy`.
 - `wyglad.js`: `WYGLADY[numer wędki] = [trzon, ozdoba, rozmiar, poziom]`. Każda nowa wędka potrzebuje wpisu.
 - `jezyk.js`: angielski. Gra pisze po polsku, a `tl()` podmienia napis tuż przed pokazaniem (strona i canvas). Każdy nowy tekst dopisz w `EN`; `{}` to miejsce na liczbę albo nazwę. Nicków i czatu nie tłumaczymy, panel admina jest tylko po polsku.
+- `shadery.js`: WebGL, światło pod wodą i zorza. Gdy WebGL nie działa, `woda()` i `zorza()` dają `null` i `blask.js` rysuje po staremu, więc zawsze zostaw starą ścieżkę.
 - `blask.js`: światło i klimat (kolory wydarzeń w `NASTROJ`: nowe wydarzenie potrzebuje tam wpisu; niebo, chmury, odbicia, poświata, pokaz przy złowieniu), tylko obraz. Każda mapa ma krajobraz w `DAL`/`KRAJ` i drobinki w `KLIMAT`, w kolejności łowisk: nowa mapa potrzebuje obu wpisów. Fajerwerki (`fajerwerki`) strzelają nocą 31 grudnia i 1 stycznia (`sylwester()` w `gra.js`). Cały ekran (`cv`) wolno kopiować najwyżej dwa razy na klatkę, bo to najdroższa rzecz w rysowaniu.
 - `rysunki.js`: postacie, ryby, budynki, łodzie. Późniejsze pliki rozszerzają te funkcje przez podmianę.
 - `gra.js`: zapis, dźwięk, łowienie, świat, obraz, panele i akcje.
