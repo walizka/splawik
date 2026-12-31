@@ -264,3 +264,5 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 .osi{grid-template-columns:120px minmax(0,1fr);padding-block:8px;row-gap:8px}.osi>canvas{width:120px;grid-row:1/span 2}.osi>b{align-self:end}.osi>.post{align-self:start}
 /* wybrany filtr w sklepie */
 #pTresc>.chipy button:disabled{background:var(--morze);color:#fff;opacity:1;box-shadow:none}
+/* komunikat przed zniknięciem blednie i unosi się */
+#toasty div{transition:opacity .35s,transform .35s}#toasty .znika{opacity:0;transform:translateY(-8px)}
