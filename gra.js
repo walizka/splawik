@@ -804,7 +804,7 @@ function zKapitanem(d) {
 function bliskieSwoje() {
   if (R.st !== 'spokoj') return null;
   if (S.tryb === 'lodz' && S.skarb && Math.abs(S.x - skarbX()) < 75) return { t: 'skarb', e: 'Wyłów skarb' };
-  if (S.tryb === 'lodz') { for (let i = 0; i < WYSPY.length; i++) for (const p of konce(i)) if (Math.abs(S.x - p) < 85) return { t: 'wysiadz', i, p, e: 'Wysiądź: ' + WYSPY[i].n }; { const q = !gosc && S.wiec.find(w => Math.abs(w.x - S.x) < 75); if (q && wiecRyb(q)) return { t: 'wiec', nr: q.nr, e: 'Wyciągnij więcierz, ryby: ' + wiecRyb(q) }; } if (przyTargu() && Math.abs(vx) < 200) return { t: 'targ', s: 'rynek', e: 'Zajrzyj na Targ' }; return !tur && !przerwaN && S.zlowione > 4 && Math.abs(vx) < 120 && !naLadzie(S.x) ? { t: 'nurkuj', e: 'Nurkuj po skarby' } : null; }
+  if (S.tryb === 'lodz') { for (let i = 0; i < WYSPY.length; i++) for (const p of konce(i)) if (Math.abs(S.x - p) < 85) return { t: 'wysiadz', i, p, e: 'Wysiądź: ' + WYSPY[i].n }; { const q = !gosc && S.wiec.find(w => Math.abs(w.x - S.x) < 75); if (q && wiecRyb(q)) return { t: 'wiec', nr: q.nr, e: 'Wyciągnij więcierz, ryby: ' + wiecRyb(q) }; } if (!gosc && przyZolwicy()) return { t: 'zolw', e: 'Zawołaj Żółwicę' }; if (przyTargu() && Math.abs(vx) < 200) return { t: 'targ', s: 'rynek', e: 'Zajrzyj na Targ' }; return !tur && !przerwaN && S.zlowione > 4 && Math.abs(vx) < 120 && !naLadzie(S.x) ? { t: 'nurkuj', e: 'Nurkuj po skarby' } : null; }
   const s = WYSPY[S.wyspa].st.find(q => Math.abs(q[1] - S.x) < 62); if (s) return { t: 'stacja', s: s[0], e: STACJE[s[0]].e };
   if (S.wyspa === 0 && ogien() > .3 && Math.abs(S.x - OGNISKO) < 110 && gest() !== 'pianka') return { t: 'ognisko', e: 'Usiądź przy ognisku' };
   if (Math.abs(S.x - S.lodzX) < 125) return { t: 'wsiadz', e: 'Wsiądź do łodzi' }; return null;
@@ -815,6 +815,7 @@ function uzyj() {
   if (b.t === 'nurkuj') zanurz();
   else if (b.t === 'wiec') wyciagnijWiec(b.nr);
   else if (b.t === 'glask') glaszcz(b.z);
+  else if (b.t === 'zolw') zawolajZolwice();
   else if (b.t === 'skarb') wylowSkarb();
   else if (b.t === 'ognisko') { S.kier = S.x < OGNISKO ? 1 : -1; if (Math.abs(S.x - OGNISKO) < 58) S.x = OGNISKO - S.kier * 58; gestW = null; zrobGest('pianka'); }
   else if (b.t === 'dosiadz') { gosc = b.id; S.tryb = 'lodz'; vx = 0; const k = SIEC.inni.get(b.id); if (k) S.x = S.lodzX = k.px; bryzg(S.x, 0, 8); toast('Płyniesz z: ' + (k ? k.nick : '') + '. Możesz łowić!', 'dobrze'); }
@@ -951,7 +952,7 @@ function rysuj() {
   if (lowy && lowy.x > L - 700 && lowy.x < P + 700 && !(R.boss && R.f.bestia)) { const X = lowy.x + Math.sin(t * .4) * 70, q = Math.cos(t * .4) < 0; c.globalAlpha = .22 + Math.sin(t * 3) * .08; for (const m of [1, .65, .35]) owal(c, X, 4, 250 * m, 15 * m, '#ff3f2f'); for (let i = 0; i < 12; i++) { const u = (t * .7 + i / 12) % 1; c.globalAlpha = (1 - u) * .7; owal(c, X + Math.sin(i * 5) * 190, 6 - u * 26, 5 * (1 - u) + 2, 5 * (1 - u) + 2, '#e9fbf6'); } c.globalAlpha = .88; rysujRybe(c, lowy.b, X, 150, 430, t * .5, { cien: '#050c14', lustro: q }); c.globalAlpha = 1; owal(c, X + (q ? -140 : 140), 128, 8, 8, '#ff4f3f'); }
   if (R.st === 'hol' && (R.boss || R.f.r > 2)) { const k = R.boss ? '#ff8a4f' : RZADKOSCI[R.f.r].k, q = 26 + Math.sin(t * 6) * 5; c.fillStyle = k; for (const u of [2.4, 1.5, .7]) { c.globalAlpha = .15; c.fillRect(R.x - q * u, -900, q * u * 2, 900); } c.globalAlpha = 1; }
   if (R.st === 'hol' && R.skok) { /* ryba jest w powietrzu: rysuje ją rysujWyskok() */ } else if (R.boss && R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 110, 130 - R.ps * 50, R.f.bestia ? 380 : 230, t * 1.6, { lustro: R.cel < R.ryba }); else if (R.st === 'hol') rysujRybe(c, R.f, R.x + (R.ryba - .5) * 90, 74 - R.ps * 48, 72, t * 1.8, { cien: '#06161c', lustro: R.cel < R.ryba });
-  rysujTarg(L, P, cn, n);
+  rysujTarg(L, P, cn, n); rysujZolwice(L, P, cn, n);
   for (const q of S.wiec) if (q.x > L - 60 && q.x < P + 60) rysujWiec(q.x, wiecRyb(q), cn, n, true); if (!S.ukryj) for (const k of SIEC.inni.values()) for (const x of k.wiec || []) if (x > L - 60 && x < P + 60) rysujWiec(x, 2, cn, n, false);
   if (SIEC.inni.size && !S.ukryj) rysujInnych(L, P);
   // łódź i wydra
@@ -1124,6 +1125,34 @@ function komin(c, x, y, cn, nr) {
 }
 // Pływający Targ: barka w Spokojnej Zatoce. Na ladach leżą cztery najnowsze oferty z rynku.
 const TARG = 2250, przyTargu = () => S.tryb === 'lodz' && Math.abs(S.x - TARG) < 230; let targOd = -1e9;
+// Wędrowna Żółwica: co 10 minut wynurza się na innym zwykłym łowisku; miejsce wynika ze wspólnego zegara. Bez nagród i bez zapisu.
+const ZOLW_T = 600, zolwM = new Map(); let zolwOd = -1e9;
+function zolwica() {
+  const T = zegar(), i = Math.floor(T / ZOLW_T), u = T - i * ZOLW_T;
+  if (!zolwM.has(i)) { let x = null; for (let j = 0; j < 40 && x === null; j++) { const s = STREFY[Math.floor(ziarno(i, j, 881) * TAJNE)], q = lerp(s.od + 700, s.do - 700, ziarno(i, j, 882)); let wolne = Math.abs(q - TARG) > 1000; for (let d = -520; d <= 520; d += 80) if (naLadzie(q + d)) wolne = false; if (wolne) x = q; } zolwM.set(i, x); if (zolwM.size > 6) zolwM.delete(zolwM.keys().next().value); }
+  const x0 = zolwM.get(i); if (x0 === null) return null;
+  return { x: x0 + Math.sin(T * .045) * 210, kier: Math.cos(T * .045) >= 0 ? 1 : -1, w: ogr(Math.min(u, ZOLW_T - u) / 14, 0, 1), T };
+}
+const przyZolwicy = () => { const q = S.tryb === 'lodz' && zolwica(); return q && q.w > .9 && Math.abs(S.x - q.x) < 210 && Math.abs(vx) < 160; };
+function zawolajZolwice() { const q = zolwica(); if (!q) return; S.kier = q.x < S.x ? -1 : 1; zolwOd = t; for (let i = 0; i < 6; i++) serca.push({ kl: -1, x: q.x + q.kier * 150, t0: t + .5 + i * .14, s: i }); if (S.dzwiek) { ton(98, 1.1, .16, 'sine', 0, 147); ton(147, 1.4, .12, 'sine', .55, 110); } toast('Żółwica pamięta cię jeszcze z czasów, gdy byłeś małą wydrą.', 'dobrze', 4000); }
+function rysujZolwice(L, P, cn, n) {
+  const q = zolwica(); if (!q || q.w <= 0 || q.x < L - 330 || q.x > P + 330) return; const T = q.T, d = t - zolwOd, wita = d > 0 && d < 5 ? Math.sin(d / 5 * 3.14) : 0, y = (1 - q.w) * 170 + Math.sin(T * .7) * 4, sk = cn('#5f9a72'), sk2 = cn('#79b588'), pan = cn('#4a7a58');
+  c.save(); c.globalAlpha = 1; c.beginPath(); c.rect(q.x - 330, -420, 660, 424 + Math.sin(T) * 1.5); c.clip(); c.translate(q.x, y); c.scale(q.kier, 1);
+  // szyja i głowa
+  const gx = 158 + wita * 8, gy = -40 - wita * 34 + Math.sin(T * .9) * 3; c.lineCap = 'round'; c.strokeStyle = sk; c.lineWidth = 38; c.beginPath(); c.moveTo(96, 10); c.quadraticCurveTo(136, 4, gx - 6, gy + 6); c.stroke(); owal(c, gx + 6, gy - 4, 31, 24, sk); owal(c, gx + 18, gy + 3, 21, 14, sk2);
+  if (T % 5.3 < .16 || wita > .75) { c.strokeStyle = cn('#24402f'); c.lineWidth = 2.6; c.beginPath(); c.arc(gx + 11, gy - 9, 5, 3.5, 5.9); c.stroke(); } else { owal(c, gx + 11, gy - 9, 5, 5.6, '#ffffff'); owal(c, gx + 12.6, gy - 8.6, 3, 3.8, '#1a1412'); owal(c, gx + 13.6, gy - 10.4, 1.1, 1.1, '#ffffff'); }
+  c.strokeStyle = cn('#24402f'); c.lineWidth = 2.4; c.beginPath(); c.arc(gx + 21, gy - 2, 9, .5, 2); c.stroke(); owal(c, gx + 3, gy + 3, 4.6, 3, cn('#e89a8a'));
+  // skorupa
+  c.fillStyle = pan; c.beginPath(); c.moveTo(-138, 14); c.bezierCurveTo(-130, -104, 118, -112, 132, 14); c.closePath(); c.fill(); c.fillStyle = cn('#a8743f'); c.beginPath(); c.moveTo(-126, 8); c.bezierCurveTo(-116, -90, 106, -98, 120, 8); c.closePath(); c.fill();
+  for (const [X, Y, r] of [[-76, -26, 21], [-28, -44, 25], [26, -46, 25], [74, -28, 21], [-2, -8, 21], [-50, 2, 16], [48, 2, 16]]) { wielokat(c, Array.from({ length: 6 }, (_, k) => [X + Math.cos(k * 1.047) * r, Y + Math.sin(k * 1.047) * r * .72]), cn('#c8925a')); wielokat(c, Array.from({ length: 6 }, (_, k) => [X + Math.cos(k * 1.047) * r * .6, Y + Math.sin(k * 1.047) * r * .43]), cn('#dcae78')); }
+  // wysepka: trawa, krzywe drzewo, namiocik i latarnia
+  c.fillStyle = cn('#6fb35c'); c.beginPath(); c.moveTo(-84, -56); c.quadraticCurveTo(-50, -88, 0, -86); c.quadraticCurveTo(54, -90, 82, -60); c.quadraticCurveTo(40, -70, 0, -69); c.quadraticCurveTo(-44, -70, -84, -56); c.fill(); for (let i = 0; i < 9; i++) { const X = -62 + i * 15, w = Math.sin(T * 1.6 + i) * 3; lamana(c, [[X, -74 - (4 - Math.abs(i - 4)) * 2.4], [X + w, -87 - (4 - Math.abs(i - 4)) * 2.4]], cn('#8fd070'), 2.4); }
+  const ch = Math.sin(T * .8) * 4; c.strokeStyle = cn('#7a5234'); c.lineWidth = 9; c.beginPath(); c.moveTo(-34, -78); c.quadraticCurveTo(-46, -112, -26 + ch * .4, -142); c.stroke(); for (const [X, Y, r, k] of [[-50, -146, 24, '#e88fa8'], [-24, -162, 28, '#f4a8bc'], [2, -146, 23, '#e88fa8'], [-26, -140, 22, '#ffc4d2']]) owal(c, X + ch, Y, r, r * .8, cn(k)); for (let i = 0; i < 4; i++) { const u = (T * .16 + i / 4) % 1; c.globalAlpha = 1 - u; owal(c, -30 - u * 60 + Math.sin(T * 2 + i * 2) * 9, -138 + u * 120, 3.4, 2, cn('#ffc4d2'), T + i); } c.globalAlpha = 1;
+  wielokat(c, [[18, -82], [40, -118], [64, -80]], cn('#e8683f')); wielokat(c, [[40, -118], [64, -80], [46, -82]], cn('#f4c04f')); wielokat(c, [[33, -82], [40, -102], [47, -82]], n > .4 ? '#ffe08f' : cn('#5a2f28')); prost(c, 74, -102, 3.4, 34, 1, cn('#5a4030')); owal(c, 75.6, -106, 5.4, 6.4, n > .3 ? '#ffe9a0' : cn('#d8c890')); if (n > .2 && BLASK.poziom) BLASK.dodaj(c, () => { BLASK.swiec(c, 75.6, -106, 70, '#ffcf6f', n * .8); BLASK.swiec(c, 40, -92, 46, '#ffb04f', n * .5); });
+  // przywitanie: fontanna ze skorupy
+  if (wita) for (let i = 0; i < 26; i++) { const u = (d * .9 + i / 26) % 1, A = (ziarno(i, 3, 883) - .5) * 1.5; c.globalAlpha = wita * (1 - u); owal(c, -92 + A * u * 74, -46 - Math.sin(u * 3.14) * 118, 3.6, 4.6, i % 3 ? '#c8f4ff' : '#ffffff'); }
+  c.restore(); c.save(); c.globalAlpha = .55 * q.w; c.strokeStyle = '#f2fffb'; c.lineWidth = 2.4; for (let i = 0; i < 3; i++) { const u = (T * .3 + i / 3) % 1; c.globalAlpha = .5 * (1 - u) * q.w; c.beginPath(); c.ellipse(q.x, 4, 146 + u * 90, 5 + u * 6, 0, 0, 3.14); c.stroke(); } c.restore();
+}
 function rysujTarg(L, P, cn, n) {
   if (TARG + 420 < L || TARG - 420 > P) return;
   if (SIEC.nick && gra && !rynekTrwa && panel !== 'rynek' && performance.now() - targOd > 25000) { targOd = performance.now(); rynekZrob('lista'); }
@@ -1962,5 +1991,5 @@ Object.defineProperties(SIEC, Object.getOwnPropertyDescriptors({
 window.SIEC = SIEC;
 
 // Do testów w konsoli
-window.SPLAWIK = { bliskie, zdjecie, skarbX, uzyj, muzyka, get dzwiekStan() { return A ? A.state : 'brak'; }, get cienWladcy() { return wladca; }, get jakosc() { return jakosc; }, pilnujPlynnosci, ustawObraz, set jakosc(v) { jakosc = v; stala = true; rozmiar(); }, get N() { return N; }, get tur() { return tur; }, get wyd() { return wydL[0] || null; }, get wydL() { return wydL; }, zacznijWyd, skladniki, nowaFala, moc, zanurz, wypusc, odpal, zacznijLowy, get lowy() { return lowy; }, talMax, punkty, holX, szczescie, startTur, get S() { return S; }, get R() { return R; }, krok: d => { t += d; krok(d); }, wcisnij, pusc, schowajZdobycz, otworz, zamknij, oczysc, losujRybe, uzyj, BESTIA, WLADCA, glosy: () => A && { szum: szum.gain.value, muzyka: szyna.gain.value, dzwiek: wyEf.gain.value, tik: wyTik.gain.value }, wladca: z => { wladca = z ? { x: S.x + z, z: strefa(S.x + z), t: 100 } : wladca; return wladca; }, ustaw: p => { pogoda = p; nastPog = 999; }, zegar, swiat: () => ({ lawica, butelka, cienie, monetyN, skoki, czas: S.czas, pogoda }), klaw, rysuj };
+window.SPLAWIK = { zolwica, bliskie, zdjecie, skarbX, uzyj, muzyka, get dzwiekStan() { return A ? A.state : 'brak'; }, get cienWladcy() { return wladca; }, get jakosc() { return jakosc; }, pilnujPlynnosci, ustawObraz, set jakosc(v) { jakosc = v; stala = true; rozmiar(); }, get N() { return N; }, get tur() { return tur; }, get wyd() { return wydL[0] || null; }, get wydL() { return wydL; }, zacznijWyd, skladniki, nowaFala, moc, zanurz, wypusc, odpal, zacznijLowy, get lowy() { return lowy; }, talMax, punkty, holX, szczescie, startTur, get S() { return S; }, get R() { return R; }, krok: d => { t += d; krok(d); }, wcisnij, pusc, schowajZdobycz, otworz, zamknij, oczysc, losujRybe, uzyj, BESTIA, WLADCA, glosy: () => A && { szum: szum.gain.value, muzyka: szyna.gain.value, dzwiek: wyEf.gain.value, tik: wyTik.gain.value }, wladca: z => { wladca = z ? { x: S.x + z, z: strefa(S.x + z), t: 100 } : wladca; return wladca; }, ustaw: p => { pogoda = p; nastPog = 999; }, zegar, swiat: () => ({ lawica, butelka, cienie, monetyN, skoki, czas: S.czas, pogoda }), klaw, rysuj };
 }
