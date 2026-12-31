@@ -36,8 +36,10 @@ const BLASK = (() => {
     const { c, szer, sy, t } = e; dodaj(c, () => { for (let k = 0; k < K.length; k++) { const g = raz('z' + K[k], () => { const q = plotno(4, 128), h = q.getContext('2d'), r = h.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, K[k] + '00'); r.addColorStop(.72, K[k] + 'aa'); r.addColorStop(.9, K[k] + 'ff'); r.addColorStop(1, K[k] + '00'); h.fillStyle = r; h.fillRect(0, 0, 4, 128); return q; });
       for (let x = -12; x < szer + 12; x += 12) { const y = sy * (.38 + k * .1) + Math.sin(x * .006 + t * .22 + k * 2) * 34 + Math.sin(x * .017 - t * .31 + k) * 13, h = sy * (.34 + .12 * Math.sin(x * .011 + t * .4 + k)); c.globalAlpha = sila * (.14 + .12 * Math.sin(x * .023 + t * .9 + k * 3) + .05 * Math.sin(x * .09 - t * 2)); if (c.globalAlpha > 0) c.drawImage(g, x, y - h, 12.5, h); } } });
   }
+  // Ile słońca przebija się przez chmury: deszcz zostawia piątą część, burza nic
+  const slonca = ciemno => 1 - Math.min(1, ciemno * 3.6);
   function slonce(e, x, y, noc) {
-    const { c, t, ciemno, szer, sy } = e, a = 1 - Math.min(1, ciemno * 1.6); if (a <= 0) return;
+    const { c, t, ciemno, szer, sy } = e, a = slonca(ciemno); if (a <= 0) return;
     dodaj(c, () => { c.globalAlpha = a; const nisko = Math.max(0, Math.min(1, (y / sy - .45) * 2)); swiec(c, x, y, noc ? 150 : 210 + nisko * 130, noc ? '#9fb8ff' : nisko > .4 ? '#ff9a5f' : '#ffd98a', noc ? .4 : .5);
       if (!noc) { swiec(c, x, sy, szer * .55, '#ff9a5f', nisko * .5, 90); c.translate(x, y); c.rotate(t * .025); for (let i = 0; i < 12; i++) { c.rotate(.5236); c.globalAlpha = a * (.2 + .1 * Math.sin(t * .7 + i * 2)); smuga(c, 30, 300 + i % 3 * 110, 6, 50, '#fff0c0'); } } });
   }
@@ -111,7 +113,7 @@ const BLASK = (() => {
     c.save(); c.globalCompositeOperation = 'overlay'; for (let w = 0; w < (poziom() > 1 ? 2 : 1); w++) { const px = Math.sin(t * .13 + w * 2) * 60 + t * (w ? -9 : 7), s = r * (w ? 1.35 : 1); c.globalAlpha = sila * (w ? .1 : .15); for (let x = Math.floor((L - px) / s) * s + px; x < P; x += s) for (let y = 14; y < dol; y += s * .62) c.drawImage(q, x, y, s + .5, s * .62 + .5); } c.restore();
   }
   function promienie(e, sx) {
-    const { c, L, P, t, n, dol, ciemno, kam } = e, a = Math.max(.12, 1 - n) * (1 - ciemno * .9), K = n > .5 ? '#9fc0ff' : '#fff4c8'; if (a < .05) return;
+    const { c, L, P, t, n, dol, ciemno, kam } = e, a = Math.max(.12, 1 - n) * (.1 + slonca(ciemno) * .9), K = n > .5 ? '#9fc0ff' : '#fff4c8'; if (a < .05) return;
     const g = raz('pr' + K, () => { const q = plotno(64, 256), h = q.getContext('2d'); for (let x = 0; x < 64; x++) { const r = h.createLinearGradient(0, 0, 0, 256), m = Math.round(Math.sin(x / 63 * 3.14159) ** 2 * 255); r.addColorStop(0, K + m.toString(16).padStart(2, '0')); r.addColorStop(1, K + '00'); h.fillStyle = r; h.fillRect(x, 0, 1, 256); } return q; }), ox = kam + sx;
     dodaj(c, () => { for (let i = Math.floor(L / 118); i < P / 118 + 1; i++) { const x = i * 118 + Math.sin(t * .2 + i) * 22, s = (x - ox) * .0011; c.save(); c.globalAlpha = a * (.13 + .11 * Math.sin(t * .55 + i * 2.3)); c.transform(1, 0, s, 1, x, 0); c.drawImage(g, -30 - i % 3 * 12, 2, 60 + i % 3 * 24, dol * 1.02); c.restore(); } });
   }
@@ -161,8 +163,23 @@ const BLASK = (() => {
     mg.globalCompositeOperation = 'multiply'; mg.drawImage(maly, 0, 0); mg.drawImage(maly, 0, 0); if (n < .5) mg.drawImage(maly, 0, 0);
     // szeroka poświata i ciepłe światło od słońca (albo chłodne od księżyca) liczą się w małym obrazku, a na ekran idzie jedna warstwa
     ng.globalCompositeOperation = 'copy'; ng.drawImage(maly, 0, 0, 48, 27); mg.globalCompositeOperation = 'lighter'; mg.globalAlpha = .9; mg.drawImage(mini, 0, 0, 192, 108);
-    if (slX >= 0) { const x = slX / szer * 192, y = slY / wys * 108; mg.globalAlpha = (n > .5 ? .3 : slY > sy * .6 ? .5 : .2) * (1 - ciemno); mg.drawImage(plama(n > .5 ? '#5f7fd0' : slY > sy * .6 ? '#ff8f4f' : '#ffe0a0'), x - 130, y - 85, 260, 170); }
+    if (slX >= 0) { const x = slX / szer * 192, y = slY / wys * 108; mg.globalAlpha = (n > .5 ? .3 : slY > sy * .6 ? .5 : .2) * slonca(ciemno); mg.drawImage(plama(n > .5 ? '#5f7fd0' : slY > sy * .6 ? '#ff8f4f' : '#ffe0a0'), x - 130, y - 85, 260, 170); }
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .11 + n * .22; c.drawImage(maly, 0, 0, szer, wys); c.restore();
+  }
+
+  // ---------- deszcz i burza ----------
+  function deszcz(e, burza, malo) {
+    const { c, szer, sy, t, kam, w2, fala } = e, N = (malo ? .3 : 1) * (poziom() > 1 ? 1 : .6), w = burza ? .42 : .2; c.save(); c.lineCap = 'round'; c.strokeStyle = '#d9f1ff';
+    // trzy warstwy: daleki drobny deszcz, środek i grube krople z przodu
+    for (const [ile, v, dl, gr, al, p] of [[90, 520, 11, .9, .24, .2], [70, 760, 20, 1.4, .36, .5], [26, 1050, 36, 2.2, .3, .9]]) { c.globalAlpha = al * (burza ? 1.25 : 1); c.lineWidth = gr; c.beginPath(); for (let i = 0; i < ile * N; i++) { const y = mod(los(i, 300) * 900 + t * v, sy + 50) - 40, x = mod(los(i, 301 + ile) * szer * 3 - y * w - kam * p, szer + 60) - 30; c.moveTo(x, y); c.lineTo(x - dl * w, y + dl); } c.stroke(); }
+    // kręgi i odpryski na wodzie
+    c.strokeStyle = '#eafaff'; for (let i = 0; i < 34 * N; i++) { const q = t * 1.5 + los(i, 310), u = q % 1, nr = Math.floor(q), x = mod(los(i * 7 + nr, 311) * (szer + 80) - kam, szer + 80) - 40, y = sy + fala(x - w2 + kam) + los(i + nr, 312) * 13; c.globalAlpha = (1 - u) * .6; c.lineWidth = 1.3; c.beginPath(); c.ellipse(x, y, 2 + u * 15, .7 + u * 3.6, 0, 0, 7); c.stroke(); if (u < .4) for (const s of [-1, 1]) owal(c, x + s * u * 16, y - Math.sin(u * 7.85) * 9, 1.4, 1.4, '#ffffff'); }
+    c.restore();
+  }
+  // nr to sekunda wspólnego zegara, więc każdy widzi ten sam piorun
+  function piorun(e, moc, nr) {
+    const { c, szer, sy } = e, x0 = szer * (.12 + los(nr, 320) * .76), p = [[x0, -10]], g = []; let x = x0; for (let i = 1; i < 11; i++) { x += (los(nr + i, 321) - .5) * 66; const y = i * (sy - 26) / 10; p.push([x, y]); if (i === 3 || i === 5 || i === 7) { const s = los(nr + i, 322) < .5 ? -1 : 1; g.push([[x, y], [x + s * 34, y + 26], [x + s * 50, y + 62], [x + s * 88, y + 88]]); } }
+    dodaj(c, () => { c.globalAlpha = moc; swiec(c, x0, sy * .12, 340, '#a8c0ff', moc * .9); swiec(c, x, sy - 26, 130, '#dfe8ff', moc * .8); c.lineJoin = 'round'; for (const [w, k, a] of [[16, '#5f7fff', .22], [7, '#a8c4ff', .5], [2.6, '#ffffff', 1]]) { c.globalAlpha = moc * a; lamana(c, p, k, w); for (const q of g) lamana(c, q, k, w * .5); } });
   }
 
   // ---------- wyspa pod wodą ----------
@@ -241,6 +258,6 @@ const BLASK = (() => {
     ustaw(q) { tryb = q; auto = 2; try { localStorage.setItem('splawik-efekty', q); } catch { /* jak wyżej */ } },
     // Gra zwalnia: najpierw schodzimy z efektów, dopiero potem z ostrości
     zwolnij() { if (tryb !== 'auto' || !auto) return false; auto--; return true; }, przyspiesz() { if (tryb === 'auto' && auto < 2) { auto++; return true; } return false; },
-    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, toniePod, blaskPod, koniec, wyskok, karta,
+    gwiazdy, zorza, slonce, chmury, mgla, daleki, odbicie, kaustyka, promienie, glebia, tafla, klimat, obrysWyspy, skarpa, polki, slonca, deszcz, piorun, toniePod, blaskPod, koniec, wyskok, karta,
   };
 })();
