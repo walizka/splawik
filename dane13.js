@@ -551,3 +551,13 @@ KOMPANI.aeronauta = { n: 'Jeż Aeronauta', cena: 15000000000, p: ['turbo', 110],
   owal(c, 0, -9, 9, 7.5, a); owal(c, 5, -8, 5.6, 4.8, '#e8c8a0'); owal(c, 10.6, -8, 1.6, 1.5, '#1a1412'); if (mruga) prost(c, 5, -10, 3, 1, 0, '#1a1412'); else owal(c, 6.4, -10, 1.2, 1.4, '#1a1412'); prost(c, -3, -17, 11, 2.4, 1, '#5a3a26'); owal(c, 5, -15.8, 2.6, 2.2, '#9fe0f0');
   prost(c, -11, -5, 22, 12, 3, '#a8743f'); prost(c, -12, -6.5, 24, 3.4, 1.5, '#7a4f2c'); for (let i = -1; i < 2; i++) prost(c, i * 6 - .6, -2, 1.2, 8, 0, '#8a5c30'); c.restore();
 }; }
+
+// ---------- strój Pilot Balonu ----------
+STROJE.pilot = { n: 'Pilot Balonu', cena: 6000000000, cz: 'pilot', k: ['#8a5530', '#5f3820', '#9fe4f0'], sz: ['#ff7f6f', '#fff0d0'], d: 'Kierunek wybiera wiatr, a pilot udaje, że tak miało być.' };
+{ const stara = rysujCzapke; rysujCzapke = (c, t) => {
+  const { cz, k } = STROJE[WYGLAD.id]; if (cz !== 'pilot') return stara(c, t); const [a, b, d] = k, m = c.globalAlpha, bl = (t * .35) % 1;
+  c.save(); c.translate(-19, -56); c.rotate(.35 + Math.sin(t * 3) * .18); prost(c, -2, 0, 4, 17, 2, b); owal(c, 0, 17, 2.6, 2.6, '#ffd24f'); c.restore();
+  c.fillStyle = a; c.beginPath(); c.moveTo(-21, -58); c.quadraticCurveTo(-24, -86, 2, -86); c.quadraticCurveTo(27, -86, 25, -62); c.closePath(); c.fill(); prost(c, -23, -66, 14, 20, 7, a); prost(c, -20, -62, 8, 12, 4, b);
+  c.strokeStyle = b; c.lineWidth = 1.4; c.setLineDash([3, 2.4]); c.beginPath(); c.moveTo(2, -86); c.quadraticCurveTo(-5, -74, -3, -62); c.stroke(); c.setLineDash([]); prost(c, -22, -76, 47, 5, 2, b);
+  for (const X of [5, 19]) { owal(c, X, -74, 8, 7.4, '#ffd24f'); owal(c, X, -74, 6, 5.4, d); c.globalAlpha = m * .8; owal(c, X - 2 + bl * 3, -76, 1.8, 2.6, '#ffffff', .5); c.globalAlpha = m; } prost(c, 10.6, -75.4, 3, 2.8, 1, '#ffd24f');
+}; }

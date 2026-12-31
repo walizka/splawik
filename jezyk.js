@@ -1988,6 +1988,8 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Pilot Balonu": "Balloon Pilot",
+"Kierunek wybiera wiatr, a pilot udaje, że tak miało być.": "The wind picks the direction and the pilot pretends it was the plan.",
 "TRZASK!": "CRACK!",
 "SMOK!": "DRAGON!",
 "KOMETY!": "COMETS!",
