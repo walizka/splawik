@@ -286,3 +286,5 @@ html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}h
 body.foto :is(#hud,#cel,#turniej,#toasty,#podp,#dotyk,#bE,#online,#bCzat,#czat,#hPros){visibility:hidden!important}body.foto :is(#hud,#czat,#dotyk,#toasty) *{visibility:hidden!important}
 #foto{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;z-index:5;opacity:.85}#foto[hidden]{display:none}#foto button{white-space:nowrap}
 .lowisko .spokojnie { color: #2f6f4a; font-weight: 800; }
+/* Długa nazwa miejsca nie może zepchnąć przycisków do drugiego rzędu */
+@media(min-width:761px) and (max-width:1420px){#hMiejsce.dluga{font-size:17px;line-height:1.5}}

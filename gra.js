@@ -126,7 +126,7 @@ const NASTROJE = {
   walka: { T: .15, a: [[0, 3, 7, 12], [1, 5, 8, 13], [0, 3, 7, 12], [-2, 2, 5, 10]], g: .7 },
 };
 // Nastrój każdej tajnej mapy po kolei; nowa mapa bez wpisu gra ciszę
-const NASTROJ_MAPY = ['cisza', 'sen', 'mrok', 'cisza', 'pozytywka', 'mrok', 'cisza', 'pozytywka', 'przygoda', 'sen', 'przygoda', 'pozytywka', 'mrok', 'cisza', 'sen', 'mrok', 'przygoda', 'mrok', 'pozytywka', 'pozytywka', 'sen', 'przygoda', 'pozytywka'];
+const NASTROJ_MAPY = ['cisza', 'sen', 'mrok', 'cisza', 'pozytywka', 'mrok', 'cisza', 'pozytywka', 'przygoda', 'sen', 'przygoda', 'pozytywka', 'mrok', 'cisza', 'sen', 'mrok', 'przygoda', 'mrok', 'pozytywka', 'pozytywka', 'sen', 'przygoda', 'pozytywka', 'przygoda'];
 let nastNuta = 0, krokM = 0, ostNuta = 4;
 function muzyka(t) {
   if (!A) return; ustawSzum();
@@ -996,7 +996,7 @@ function rysuj() {
 // Gest wybrany przez gracza albo sam z siebie: po 25 s bez ruchu wydra się przeciąga, po minucie zasypia
 // Zwierzaki na wyspach: miejsce i trasa ze wspólnego zegara, a przed wydrą każdy ucieka u siebie na ekranie
 const ZYCIE = { trawa: 'motyl', grzyb: 'motyl', wierzba: 'motyl', swietlik: 'motyl', piasek: 'krab', skala: 'krab', lod: 'pingwin', laka12: 'motyl', wrak: 'krab',
-  strych: 'mysz', ksiazki: 'mysz', kalamarze: 'mysz', cukier: 'mysz', porcelana: 'kot', czajnik: 'kot', peron: 'kot', neon: 'kot', katedra: 'kot', krawedz: 'kot',
+  poczta: 'ptaszek', strych: 'mysz', ksiazki: 'mysz', kalamarze: 'mysz', cukier: 'mysz', porcelana: 'kot', czajnik: 'kot', peron: 'kot', neon: 'kot', katedra: 'kot', krawedz: 'kot',
   krysztal: 'slimak', lustro: 'slimak', ksiezyc: 'slimak', szklarnia: 'slimak', gwiazda: 'slimak', sloiki: 'slimak', zegar: 'ptaszek', zabawki: 'ptaszek', balon: 'ptaszek', burza: 'ptaszek', lawa: 'salamandra', bursztyn: 'salamandra' }, plochy = new Map();
 // Jeden zwierzak: tak samo na wyspie i w albumie
 function rysujZw(c, co, { x, kier, T, i, f, n, ucieka, cn, typ }) {
