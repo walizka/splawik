@@ -146,6 +146,7 @@ function muzyka(t) {
 // ---------- świat ----------
 let W = 0, H = 0, D = 1, Z = 1, t = 0, gra = false, panel = null;
 let pogoda = 'slonce', nastPog = 100, lawica = null, ostLaw = 0, butelka = null, blysk = 0, ostGrzmot = 0;
+let malMs = 0; // najdłuższe malowanie okna od ostatniej klatki
 let kam = 1090, mgla = 0, ciemno = 0, biel = 0, vx = 0, ostStrefa = -1;
 const klaw = {}, czastki = [], cienie = [];
 let R = { st: 'spokoj' }; // stan łowienia
@@ -1522,10 +1523,16 @@ function otworz(n) {
   if (!gra || !['spokoj', 'czeka'].includes(R.st)) return; if (R.st === 'czeka') zwin();
   if (!panel) wroc = document.activeElement; klaw.l = klaw.p = false; reset = false; panel = n; $('panel').hidden = false; maluj(true); $('pX').focus(); hud();
 }
+// Miniatury rysują się dopiero, gdy je widać: Sprzęt i Atlas mają ich ponad 200, a rysowanie wszystkich po każdym kliknięciu zatrzymywało grę
+const widze = window.IntersectionObserver ? new IntersectionObserver(l => { for (const q of l) if (q.isIntersecting) { widze.unobserve(q.target); if (q.target.isConnected) miniatura(q.target); } }, { root: $('pTresc'), rootMargin: '400px' }) : null;
 function maluj(gora) {
-  const p = PANELE[panel], y = $('pTresc').scrollTop; $('pTyt').textContent = p[0]; const gr = GRUPY.find(g => g[panel]); $('pKarty').hidden = !gr; $('pKarty').innerHTML = gr ? Object.entries(gr).map(([k, n]) => `<button data-tab="${k}" aria-pressed="${k === panel}">${n}</button>`).join('') : ''; { const w = $('pKarty'), q = w.querySelector('[aria-pressed="true"]'); if (q) w.scrollLeft = q.offsetLeft - w.offsetLeft - (w.clientWidth - q.offsetWidth) / 2; } WYGLAD.id = S.stroj; $('pTresc').innerHTML = p[1](); $('pTresc').scrollTop = gora ? 0 : y;
-  for (const e of $('pTresc').querySelectorAll('canvas')) { const k = e.getContext('2d');
-    if (e.id === 'akwCv') continue;
+  const mal0 = performance.now(), p = PANELE[panel], y = $('pTresc').scrollTop; $('pTyt').textContent = p[0]; const gr = GRUPY.find(g => g[panel]); $('pKarty').hidden = !gr; $('pKarty').innerHTML = gr ? Object.entries(gr).map(([k, n]) => `<button data-tab="${k}" aria-pressed="${k === panel}">${n}</button>`).join('') : ''; { const w = $('pKarty'), q = w.querySelector('[aria-pressed="true"]'); if (q) w.scrollLeft = q.offsetLeft - w.offsetLeft - (w.clientWidth - q.offsetWidth) / 2; } WYGLAD.id = S.stroj; $('pTresc').innerHTML = p[1](); $('pTresc').scrollTop = gora ? 0 : y;
+  if (widze) widze.disconnect(); const dolOkna = innerHeight + 40; let nizej = false;
+  for (const e of $('pTresc').querySelectorAll('canvas')) { if (e.id === 'akwCv') continue; if (widze && !nizej) { const q = e.getBoundingClientRect(); if (q.top > dolOkna) nizej = true; else if (q.bottom > -40) { miniatura(e); continue; } } if (widze) widze.observe(e); else miniatura(e); }
+  malMs = Math.max(malMs, performance.now() - mal0);
+}
+function miniatura(e) {
+  { const k = e.getContext('2d');
     if (e.dataset.mapa) BLASK.pocztowka(k, +e.dataset.mapa, 600, 200, 1);
     else if (e.dataset.wedka) kartaWedki(k, +e.dataset.wedka, 1);
     else if (e.dataset.stroj) { tloKarty(k, Object.keys(STROJE).indexOf(e.dataset.stroj)); k.fillStyle = '#c99560'; k.fillRect(0, 128, 300, 22); k.save(); k.translate(140, 130); k.scale(1.42, 1.42); WYGLAD.id = e.dataset.stroj; rysujWydre(k, 0, 0, 1, 1, false, { kat: -.95, ugiecie: 6, i: S.wedka }); WYGLAD.id = S.stroj; k.restore(); }
@@ -1858,7 +1865,7 @@ const AKCJE = {
   wymien: i => { S.zlecenia[i] = noweZlecenie(); },
   efInni: () => { S.efInni = !S.efInni; }, bezHandlu: () => { S.bezHandlu = !S.bezHandlu; }, postawWiec: () => { postawWiec(); }, gest: id => { if (!GESTY_G.includes(id)) return; zamknij(); zrobGest(id); return true; }, ...AKCJE_HANDLU, ...AKCJE_RYNKU, ukryj: () => { S.ukryj = !S.ukryj; }, jezyk: () => { zapisz(); zmienJezyk(); return true; }, wyloguj: () => { if (SIEC.wyloguj) SIEC.wyloguj(); return true; },
   kopiujZac: () => {
-    const s = 'Zacięcia, ziemniak ' + ziemniak + '%, efekty ' + BLASK.tryb + ', ' + navigator.userAgent + '\n' + zaciecia.map(q => q.kiedy + ' ' + q.ms + ' ms, kod ' + q.kod + ' ms, sieć ' + q.siec).join('\n');
+    const s = 'Zacięcia, wersja ' + ((document.querySelector('script[src^="gra.js"]') || {}).src || '').split('v=').pop() + ', ziemniak ' + ziemniak + '%, efekty ' + BLASK.tryb + ', ' + navigator.userAgent + '\n' + zaciecia.map(q => q.kiedy + ' ' + q.ms + ' ms, kod ' + q.kod + ' ms, sieć ' + q.siec + ', ' + q.co).join('\n');
     // Bez https przeglądarka nie daje schowka, więc wtedy kopiujemy po staremu, przez pole tekstowe
     const stare = () => { const p = document.createElement('textarea'); p.value = s; p.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.append(p); p.select(); const ok = document.execCommand('copy'); p.remove(); toast(ok ? 'Skopiowane. Wklej to w wiadomości.' : 'Przeglądarka nie pozwala kopiować.', ok ? 'dobrze' : 'zle'); };
     if (navigator.clipboard) navigator.clipboard.writeText(s).then(() => toast('Skopiowane. Wklej to w wiadomości.', 'dobrze'), stare); else stare(); return true;
@@ -1986,8 +1993,8 @@ function ruchInnego(q, kiedy) {
 const zaciecia = []; let kodMs = 0, widac = 0;
 document.addEventListener('visibilitychange', () => { widac = performance.now(); });
 function klatka(ms) {
-  const kl0 = performance.now(); if (gra && !document.hidden && ms - ost > 250 && ost > widac + 1000) { zaciecia.push({ kiedy: new Date().toLocaleTimeString('pl'), ms: Math.round(ms - ost), kod: Math.round(kodMs), siec: SIEC.robi || '-' }); if (zaciecia.length > 50) zaciecia.shift(); }
-  requestAnimationFrame(klatka); const dt = Math.min(.05, (ms - ost) / 1000 || 0); pilnujPlynnosci(ms - ost); ost = ms; t += dt;
+  const kl0 = performance.now(); if (gra && !document.hidden && ms - ost > 250 && ost > widac + 1000) { zaciecia.push({ kiedy: new Date().toLocaleTimeString('pl'), ms: Math.round(ms - ost), kod: Math.round(Math.max(kodMs, malMs)), siec: SIEC.robi || '-', co: [panel || R.st, 'łowisko ' + strefa(S.x), pogoda, 'eventy ' + wydL.length, 'gracze ' + SIEC.inni.size].join(', ') }); if (zaciecia.length > 50) zaciecia.shift(); }
+  malMs = 0; requestAnimationFrame(klatka); const dt = Math.min(.05, (ms - ost) / 1000 || 0); pilnujPlynnosci(ms - ost); ost = ms; t += dt;
   for (const q of SIEC.inni.values()) if (!q.pas) ruchInnego(q, performance.now() - 1500);
   for (const q of SIEC.inni.values()) if (q.pas) { const k = q.pas === SIEC.ja ? { px: S.x } : SIEC.inni.get(q.pas); q.px = k ? k.px + miejsceNr(q.pas, q.id) : q.x; }
   if (!panel && R.st !== 'pokaz' && !bezZapisu) krok(dt); muzyka(t); tloPogody(); rysuj();
