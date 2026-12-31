@@ -44,7 +44,7 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
     $G = gra(); $B = czysty($nowy); $A = czysty($stary ?? ['kasa' => 0, 'przynety' => ['robak' => 5]]); $nie = function (string $co) { throw new Oszustwo($co); };
     $dt = max(0.0, $t - ($k['t'] ?? $t)); $k['w'] ??= []; $k['wt'] ??= $t; $ile = $t - $k['wt']; $k['wt'] = $t; if (count($dz) > 4000) $nie('za długi dziennik');
     // Wiadra: ile razy coś może się zdarzyć w czasie [przybywa na sekundę, najwięcej, na start]
-    $wiadra = ['wladca' => [1 / 80, 6, 2], 'bestia' => [1 / 150, 4, 2], 'nur' => [1 / 12, 20, 2], 'tur' => [1 / 170, 3, 1.2], 'butelka' => [1 / 40, 8, 2], 'zlec' => [1 / 6, 40, 4], 'dzien' => [1 / 64800, 1, 1], 'mapa' => [1, 9, 5], 'wyd' => [1 / 5, 80, 20], 'monety' => [.16, 140, 40], 'paczka' => [.05, 60, 10]];
+    $wiadra = ['wladca' => [1 / 80, 6, 2], 'bestia' => [1 / 150, 4, 2], 'nur' => [1 / 12, 20, 2], 'tur' => [1 / 170, 3, 1.2], 'zlec' => [1 / 6, 40, 4], 'dzien' => [1 / 64800, 1, 1], 'mapa' => [1, 9, 9], 'wyd' => [1 / 5, 80, 20], 'monety' => [.16, 140, 40], 'paczka' => [.05, 60, 10]];
     foreach ($wiadra as $n => [$r, $max, $start]) $k['w'][$n] = min($max, ($k['w'][$n] ?? $start) + $r * $ile);
     $wez = function (string $n, float $ile = 1) use (&$k, $nie) { if ($ile > $k['w'][$n] + 1e-6) $nie('za często: ' . $n); $k['w'][$n] -= $ile; };
     // Prezenty od admina odebrane w tym zapisie
@@ -110,7 +110,8 @@ function sprawdzZapis(?array $stary, array $nowy, array $dz, int $losDo, array $
             case 'skarb': $l = $z[2] ?? null; if (!is_int($l) || $n1 > ($polow[$l]['skarb'] ?? 0)) $nie('skarb'); $polow[$l]['skarb'] = 0; $dochod += $n1; break;
             case 'moneta': $wez('monety', $n1 / $baza); $dochod += $n1; break;
             case 'paczka': if (!is_string($z[2] ?? null) || !isset($G['przynety'][$z[2]])) $nie('paczka'); $wez('paczka'); $paczki[$z[2]] = ($paczki[$z[2]] ?? 0) + 2; break;
-            case 'butelka': $wez('butelka'); if ($n1 > $strefa($z[2] ?? null) * 5 + 1) $nie('butelka'); $dochod += $n1; break;
+            // Na każdym łowisku butelka pojawia się raz na 100 s, a szybka łódź zbiera je z wielu łowisk naraz
+            case 'butelka': if ($n1 > $strefa($z[2] ?? null) * 5 + 1) $nie('butelka'); [$bn, $bt] = $k['but'][$z[2]] ?? [3, $t]; $bn = min(4, $bn + max(0, $t - $bt) / 90); if ($bn < 1) $nie('za często: butelka'); $k['but'][$z[2]] = [round($bn - 1, 3), $t]; $dochod += $n1; break;
             case 'nur': $wez('nur'); $b = $strefa($z[2] ?? null); if ($n1 > $b * 35 + 2) $nie('nurkowanie'); $nurki++; $relOk[$z[2]] = 1; $dochod += $n1; $xp += 125 * (1 + $z[2] * .5) * $xpM; break;
             case 'tur': [, , $i, $m] = $z + array_fill(0, 4, null); if (!is_int($i) || !isset($G['puchary'][$i]) || !in_array($m, [0, 1, 2, 3], true) || $B['poz'] < $G['puchary'][$i]['poz']) $nie('turniej'); $wez('tur'); if ($n1 > round(zaokr($baza * $G['puchary'][$i]['nag']) * [1, .4, .15, 0][$m]) + 1) $nie('turniej'); if ($m === 0) $tury[$i] = ($tury[$i] ?? 0) + 1; $dochod += $n1; $xp += 260 * (1 + $i) * (1 + max($A['dalej'], $B['dalej']) * .3); break;
             case 'zlec': $wez('zlec'); $zlec++; if ($n1 > $strefa($z[2] ?? null) * 36 + 5) $nie('zlecenie'); $dochod += $n1; $xp += 25 * (1 + $z[2] * .6); break;

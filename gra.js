@@ -170,7 +170,9 @@ function wcisnij() {
 }
 function pusc() {
   if (R.st === 'laduj') {
-    const ide = R.sila > .92, p = czubek(), cel = S.x + S.kier * (120 + R.sila * 330);
+    const ide = R.sila > .92, p = czubek(), tu = strefa(S.x); let cel = S.x + S.kier * (120 + R.sila * 330);
+    // Spławik nie przeleci na łowisko, którego gracz jeszcze nie odkrył
+    const tam = strefa(cel); if (tam !== tu && (tam < TAJNE ? tam > S.dalej : !otwarte(tam))) cel = ogr(cel, STREFY[tu].od + 5, STREFY[tu].do - 5);
     R = { st: 'lot', f: 0, od: p, cel, ide }; dz('rzut'); if (ide) toast('Rzut idealny! Więcej szczęścia.', 'dobrze');
   } else if (R.st === 'hol') R.trzyma = false;
 }

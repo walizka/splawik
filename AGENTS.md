@@ -45,6 +45,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - `serwer/aktualizacja.php`: przycisk w panelu admina pobiera pliki z `main` na GitHubie (repo musi być publiczne). Nowy rodzaj pliku dopisz do `plikGry()`. Wszystko, co trafi na `main`, trafi do graczy po kliknięciu, więc `main` musi zawsze działać.
 - `./paczka.sh` dopisuje też w `index.html` skróty plików (`?v=...`), żeby po aktualizacji przeglądarka nie mieszała starych plików z nowymi.
 - `./paczka.sh` składa całą grę w `install.php` z szablonu `serwer/instalator.szablon.php`. Uruchom go przed każdym commitem, bo gotowy `install.php` jest w repo. Pliki gry dla nowej wersji dopisz do listy w `paczka.sh`.
+- Limity w `kontrola.php` muszą wytrzymać najszybszą łódź i pasażera: butelki liczymy osobno dla każdego łowiska (`$k['but']`).
 - Test kontroli: `SPLAWIK_TEMPO=25` przyspiesza jej zegar, żeby bot mógł grać szybciej. Nigdy nie ustawiaj tego na prawdziwym serwerze.
 
 ## Zapis gry
