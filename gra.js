@@ -919,6 +919,25 @@ function rysuj() {
   c.setTransform(D, 0, 0, D, 0, 0); if (R.st === 'hol') wskaznik();
 }
 // Gest wybrany przez gracza albo sam z siebie: po 25 s bez ruchu wydra się przeciąga, po minucie zasypia
+// Zwierzaki na wyspach: miejsce i trasa ze wspólnego zegara, a przed wydrą każdy ucieka u siebie na ekranie
+const ZYCIE = { trawa: 'motyl', grzyb: 'motyl', wierzba: 'motyl', swietlik: 'motyl', piasek: 'krab', skala: 'krab', lod: 'pingwin' }, plochy = new Map();
+function zycieWyspy(w, L, P, n, cn) {
+  const co = ZYCIE[w.typ]; if (!co) return; const nr = WYSPY.indexOf(w), T = zegar() % 36000, a = w.x0 + 110, b = w.x1 - 110, ile = co === 'motyl' ? 6 : 3; c.save();
+  for (let i = 0; i < ile; i++) {
+    const f = ziarno(nr, i, 771), v = ziarno(nr, i, 772), kl = nr * 10 + i, baza = a + ((i + f) / ile) * (b - a), X0 = baza + Math.sin(T * (.12 + v * .1) + f * 6) * 70; if (X0 < L - 140 || X0 > P + 140) continue;
+    let u = plochy.get(kl) || 0; const blisko = S.tryb === 'lad' && WYSPY[S.wyspa] === w && Math.abs(X0 + u - S.x) < 62; u += ((blisko ? Math.sign(X0 - S.x || 1) * 90 : 0) - u) * .06; plochy.set(kl, u); const x = ogr(X0 + u, w.x0 + 40, w.x1 - 40), ucieka = Math.abs(u) > 12, st = Math.cos(T * (.12 + v * .1) + f * 6) >= 0 ? 1 : -1, kier = ucieka ? Math.sign(u) : st;
+    if (co === 'motyl') {
+      if (n < .5) { const y = -92 - v * 34 + Math.sin(T * 1.7 + f * 9) * 13 - Math.abs(u) * .3, m = Math.abs(Math.sin(T * 11 + i)), k = ['#ffb04f', '#8fd0ff', '#ff9fc8', '#fff0a0'][Math.floor(f * 4)]; c.globalAlpha = 1 - n; for (const q of [-1, 1]) { owal(c, x + q * 4.4 * m, y - 2, 4.8 * m + .5, 5.6, k, q * .4); owal(c, x + q * 3.4 * m, y + 4, 3.4 * m + .5, 3.8, k, -q * .4); } prost(c, x - .9, y - 5, 1.8, 11, 1, '#3a2a20'); }
+      else { const y = -80 - v * 46 + Math.sin(T * .9 + f * 9) * 16, m = Math.max(0, Math.sin(T * 1.6 + f * 20)) * (n - .4) * 1.6; if (BLASK.poziom) BLASK.dodaj(c, () => BLASK.swiec(c, x, y, 17, '#d8ff7f', m)); c.globalAlpha = Math.min(1, m); owal(c, x, y, 2, 2, '#f4ffb8'); }
+    } else if (co === 'krab') {
+      const o = Math.sin(T * (ucieka ? 22 : 7) + i), y = -57 - Math.abs(o) * (ucieka ? 2.5 : 1), k = cn(w.typ === 'skala' ? '#8a6f9f' : '#e8683f'); c.globalAlpha = 1; c.strokeStyle = k; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); for (const q of [-1, 1]) for (let j = 0; j < 3; j++) { c.moveTo(x + q * 6, y + 1); c.lineTo(x + q * (10 + j * 2.4), y + 6 + Math.sin(T * 14 + j * 2) * 1.2); } c.stroke();
+      owal(c, x, y, 9.5, 6.4, k); for (const q of [-1, 1]) { owal(c, x + q * 12, y - 6 - (ucieka ? 5 : 0) - o * 1.5, 3.8, 3.4, k); prost(c, x + q * 3.4 - .7, y - 10, 1.4, 6, 0, k); owal(c, x + q * 3.4, y - 10.5, 1.9, 1.9, '#1a1412'); }
+    } else {
+      const o = Math.sin(T * (ucieka ? 16 : 5) + i) * .1; c.globalAlpha = 1; c.save(); c.translate(x, -51); c.scale(kier, 1); c.rotate(o); owal(c, -3, 0, 4.4, 2.2, cn('#f0a03f')); owal(c, 4, 0, 4.4, 2.2, cn('#f0a03f')); owal(c, 0, -14, 9.5, 14, cn('#33415a')); owal(c, 2.4, -12, 6.6, 10.5, cn('#f7fbff')); owal(c, -7, -14, 2.8, 8.5, cn('#26324a'), ucieka ? .9 : .15); owal(c, 1, -29, 7.4, 6.8, cn('#33415a')); wielokat(c, [[7, -30], [13.5, -27.5], [7, -26]], cn('#f0a03f')); owal(c, 4, -30, 1.5, 1.5, '#ffffff'); owal(c, 4.4, -30, .8, .8, '#1a1412'); prost(c, -5, -24.5, 11, 3.2, 1.5, cn(['#d8574a', '#4a9fd8', '#e0b83f'][i])); c.restore();
+    }
+  }
+  c.restore();
+}
 // Ognisko na Przystani pali się nocą, u każdego tak samo; w deszczu tylko się żarzy
 const OGNISKO = -330, ogien = () => Math.max(0, Math.min(1, (noc() - .3) * 2.5)) * (pogoda === 'deszcz' || pogoda === 'burza' ? .4 : 1);
 function rysujOgnisko(x, y, m, cn) {
@@ -1105,6 +1124,7 @@ function wyspa(w, nr, L, P, cn, n, wg, cg, dol) {
   for (const [q, x] of w.st) if (x > L - 120 && x < P + 120) { if (q !== 'mistrz') rysujBudynek(c, q, x + 22, -51, t, n); else { prost(c, x - 6, -122, 5, 72, 2, cn('#5a3f2b')); prost(c, x + 66, -122, 5, 72, 2, cn('#5a3f2b')); prost(c, x - 14, -126, 92, 50, 5, cn('#a87748')); for (let i = 0; i < 3; i++) prost(c, x - 6 + i * 27, -119, 22, 30 + i % 2 * 6, 2, cn('#fff1d2')); } rysujSprzedawce(c, STACJE[q].kto, x - 54, -51, t); }
   if (bl && biel > .03 && w.typ !== 'lawa') for (const [q, x] of w.st) if (x > L - 160 && x < P + 120) { if (q === 'oltarz') BLASK.czapa(c, x - 2, x + 44, -147, 9, biel); else if (q === 'mistrz') BLASK.czapa(c, x - 14, x + 78, -126, 10, biel); else { BLASK.czapa(c, x - 30, x + 68, -179, 13, biel); if (q !== 'sklep') BLASK.czapa(c, x + 40, x + 61, -200, 7, biel); } }
   if (bl) girlandy(c, w, L, P, cn, n);
+  if (!spokojnie) zycieWyspy(w, L, P, n, cn);
   if (w === WYSPY[0] && OGNISKO > L - 260 && OGNISKO < P + 260) rysujOgnisko(OGNISKO, -51, ogien(), cn);
   // latarnie na pomoście
   for (const x of [w.p0, w.p1]) if (x !== null) { c.fillStyle = cn('#33434a'); c.fillRect(x - 3, -92, 5, 58); if (n > .1) { if (BLASK.poziom) BLASK.dodaj(c, () => BLASK.swiec(c, x, -98, 78, '#ffc05f', n * .8)); else { c.globalAlpha = n * .28; owal(c, x, -98, 40, 40, '#ffd977'); } c.globalAlpha = 1; } prost(c, x - 8, -107, 15, 17, 4, n > .1 ? '#ffd977' : '#dfe9e4'); }
