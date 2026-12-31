@@ -703,7 +703,8 @@ function rysujWrak(q, s) {
 }
 function rysujNur() {
   const s = STREFY[N.z], szer = W / Z, wys = H / Z, w2 = szer / 2, h2 = wys / 2, kx = NW > szer ? ogr(N.x, w2, NW - w2) : NW / 2, ky = ogr(N.y, Math.min(h2 - 70, ND / 2), ND - h2), L = kx - w2, P = kx + w2, G = ky - h2, B = ky + h2; N.kx = kx; N.ky = ky;
-  const woda = u => mieszaj(s.woda[0], mieszaj(s.woda[1], '#04101c', .25), ogr(u, 0, 1)), wid = (x, y, r) => x > L - r && x < P + r && y > G - r && y < B + r, skala = mieszaj(s.piach, s.woda[1], .62), jasna = mieszaj(s.piach, s.woda[1], .36);
+  const nc = noc(), ciem = (k, m) => nc > .01 ? mieszaj(k, '#060c2a', nc * m) : k; // nocą pod wodą jest ciemno, świeci lampka i skarby
+  const woda = u => ciem(mieszaj(s.woda[0], mieszaj(s.woda[1], '#04101c', .25), ogr(u, 0, 1)), .68), wid = (x, y, r) => x > L - r && x < P + r && y > G - r && y < B + r, skala = ciem(mieszaj(s.piach, s.woda[1], .62), .6), jasna = ciem(mieszaj(s.piach, s.woda[1], .36), .55);
   c.setTransform(D * Z, 0, 0, D * Z, 0, 0); let g = c.createLinearGradient(0, 0, 0, wys); g.addColorStop(0, woda(G / 1100)); g.addColorStop(1, woda(B / 1100)); c.fillStyle = g; c.fillRect(0, 0, szer, wys);
   c.save(); c.translate(w2 - kx + (trzes ? Math.sin(t * 71) * trzes * 9 : 0), h2 - ky);
   const bl = BLASK.poziom, eN = bl && { c, L, P, G, B, t, n: noc(), k: woda(1), j: woda(.25), NW, ND, zi: N.z, x: N.x, y: N.y, lampa: S.nur.lampa, rzeczy: N.rzeczy }; if (bl) BLASK.toniePod(eN);
