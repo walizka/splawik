@@ -2001,7 +2001,6 @@ const EN = {
 "surowy ziemniak": "raw potato",
 "Shadery: włączone": "Shaders: on",
 "Shadery: wyłączone": "Shaders: off",
-"Pobierz zapis": "Download save",
 "Serwer odrzucił zapis, bo coś się w nim nie zgadza. Powód: {}": "The server rejected the save because something in it does not match. Reason: {}",
 "Nie udało się zapisać gry. Spróbuj za chwilę.": "Could not save the game. Try again in a moment.",
 "Łączę z kontem...": "Connecting to your account...",

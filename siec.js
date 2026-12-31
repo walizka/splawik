@@ -10,9 +10,8 @@ async function api(a, d = {}, naKoniec) {
   const o = await r.json(); if (!o.ok) { const e = new Error(o.blad); e.kod = r.status; throw e; } return o;
 }
 let przyjete = 0; // ile wpisów dziennika serwer już potwierdził od zalogowania
-function przerwij(tekst, kod) { $('przZapis').hidden = kod !== 422; dziala = false; SIEC.stop(); $('przTxt').textContent = tekst; $('przerwa').hidden = false; $('przOk').focus(); }
+function przerwij(tekst) { dziala = false; SIEC.stop(); $('przTxt').textContent = tekst; $('przerwa').hidden = false; $('przOk').focus(); }
 $('przOk').onclick = () => location.reload();
-$('przZapis').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ nick: SIEC.nick, powod: $('przTxt').textContent, jezyk: JEZYK, zapis: SIEC.S, dziennik: SIEC.log })], { type: 'application/json' })); a.download = 'splawik-zapis.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 
 function zaloguj(o, zapis) {
   karta = o.karta; przyjete = 0; if (o.t) SIEC.roz = o.t - performance.now() / 1000; hid = o.hid || 0; SIEC.tytuly = o.tytuly || {}; SIEC.losDo = 0; noweLosy(o.losy); ja = SIEC.ja = o.id; od = o.od; $('wiesci').replaceChildren(); for (const w of o.czat || []) doCzatu(w); SIEC.konto(o.nick, zapis); $('kForm').hidden = true; try { localStorage.setItem('splawik-konto', '1'); } catch { /* bez pamięci przeglądarki */ } $('kInfo').textContent = 'Grasz jako ' + o.nick + '.'; $('kWyloguj').hidden = false; $('online').hidden = false;
@@ -33,14 +32,14 @@ async function zapiszNaSerwer(naKoniec) {
   wToku = api('zapisz', { zapis: SIEC.S, odebrane: l, dziennik: SIEC.log, dzOd: przyjete, losDo: SIEC.losGotowe, hol: SIEC.hol }, naKoniec);
   try { const o = await wToku; SIEC.log.splice(0, n); przyjete += n; znane = znane.filter(i => !l.includes(i)); noweLosy(o.losy); } catch (e) { brudne = true; throw e; } finally { wToku = null; }
 }
-SIEC.wyloguj = async () => { try { SIEC.zapisz(); await zapiszNaSerwer(); await api('wyloguj'); } catch (e) { if (e.kod === 422) { przerwij(e.message, e.kod); return; } SIEC.toast('Nie udało się połączyć z serwerem.', 'zle'); return; } dziala = false; SIEC.stop(); try { localStorage.removeItem('splawik-konto'); } catch { /* jak wyżej */ } location.reload(); };
+SIEC.wyloguj = async () => { try { SIEC.zapisz(); await zapiszNaSerwer(); await api('wyloguj'); } catch (e) { if (e.kod === 422) { przerwij(e.message); return; } SIEC.toast('Nie udało się połączyć z serwerem.', 'zle'); return; } dziala = false; SIEC.stop(); try { localStorage.removeItem('splawik-konto'); } catch { /* jak wyżej */ } location.reload(); };
 $('kWyloguj').onclick = SIEC.wyloguj;
 // Przed przeładowaniem strony czekamy, aż serwer przyjmie zapis. Bez tego nowa strona wczytuje stare konto.
 let wychodzi = false;
 SIEC.przedOdswiezeniem = async () => {
   if (!dziala) return true; if (wychodzi) return false; wychodzi = true;
   try { SIEC.zapisz(); await zapiszNaSerwer(); dziala = false; SIEC.stop(); return true; }
-  catch (e) { if ([401, 403, 409, 422].includes(e.kod)) przerwij(e.message, e.kod); else SIEC.toast('Nie udało się zapisać gry. Spróbuj za chwilę.', 'zle'); return false; }
+  catch (e) { if ([401, 403, 409, 422].includes(e.kod)) przerwij(e.message); else SIEC.toast('Nie udało się zapisać gry. Spróbuj za chwilę.', 'zle'); return false; }
   finally { wychodzi = false; }
 };
 
@@ -85,7 +84,7 @@ async function petla() {
   if (trwa) return; trwa = true;
   while (dziala) {
     try { await obieg(); }
-    catch (e) { if ([401, 403, 409, 422].includes(e.kod)) { przerwij(e.message, e.kod); break; } if (++bledy > 40) { przerwij('Straciliśmy połączenie z serwerem. Wczytaj grę jeszcze raz.'); break; } if (bledy === 3) SIEC.toast('Brak połączenia z serwerem. Próbuję dalej.', 'zle'); if (bledy > 2) $('online').textContent = 'Łączę ponownie...'; }
+    catch (e) { if ([401, 403, 409, 422].includes(e.kod)) { przerwij(e.message); break; } if (++bledy > 40) { przerwij('Straciliśmy połączenie z serwerem. Wczytaj grę jeszcze raz.'); break; } if (bledy === 3) SIEC.toast('Brak połączenia z serwerem. Próbuję dalej.', 'zle'); if (bledy > 2) $('online').textContent = 'Łączę ponownie...'; }
     await new Promise(r => setTimeout(r, bledy ? Math.min(8000, 1000 * bledy) : 700));
   }
   trwa = false;
