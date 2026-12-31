@@ -36,7 +36,7 @@ $('kWyloguj').onclick = SIEC.wyloguj;
 
 // Wiadomość admina to ogłoszenie na środku; wiadomości graczy są w oknie czatu i w dymku nad głową
 function doCzatu(w) {
-  const l = $('wiesci'), naDole = l.scrollHeight - l.scrollTop - l.clientHeight < 40, e = document.createElement('div'), b = document.createElement('b');
+  const l = $('wiesci'), naDole = l.scrollHeight - l.scrollTop - l.clientHeight < 40, e = document.createElement('div'), b = document.createElement('b'); e.dataset.obcy = 1;
   const ty = w.gracz && TYTULY[SIEC.tytuly[w.gracz]]; if (ty) { const s = document.createElement('span'); s.className = 'tytul'; s.textContent = ty[0]; s.style.background = ty[1]; e.append(s); }
   b.textContent = w.nadawca + ': '; e.append(b, w.tekst); if (+w.gracz === ja) e.className = 'moje'; l.append(e); while (l.children.length > 80) l.firstChild.remove(); if (naDole) l.scrollTop = l.scrollHeight;
 }

@@ -220,3 +220,4 @@ body:has(#panel:not([hidden])) #bCzat,.podwoda #bCzat,.podwoda #czat{display:non
 
 .glosy>div{display:grid;grid-template-columns:minmax(110px,220px) 1fr 48px 92px;gap:6px 12px;align-items:center}.glosy label small{display:block;font-size:13px;line-height:1.3}.glosy input{width:100%;height:32px;accent-color:var(--koral);cursor:pointer}.glosy output{text-align:right;font-variant-numeric:tabular-nums}.glosy button{padding:6px 8px;font-size:14px}
 @media(max-width:600px){.glosy>div{grid-template-columns:1fr 48px 84px}.glosy label{grid-column:1/-1}}
+html[lang=en] #wiesci:empty::before{content:"Nobody has written anything yet."}html[lang=en] #hud nav button{font-size:12px;padding-left:2px;padding-right:2px}

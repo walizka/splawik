@@ -13,6 +13,7 @@ Uruchomienie: otwórz `index.html` w przeglądarce.
 - `wyglad.js`: wygląd każdej wędki
 - `dane8.js`: wędki, własne mutacje, perki i Wielkie Łowy
 - `dane9.js`: nowe mapy, ryby, kompani, stroje, łodzie i wydarzenia
+- `jezyk.js`: angielski i przełącznik języka
 - `dane10.js`: mapy 19–21, bestie, wędki i eventy admina, tytuły
 - `rysunki.js`: rysowanie postaci, ryb i budynków
 - `gra.js`: mechanika, obraz i interfejs
