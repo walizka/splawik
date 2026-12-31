@@ -1987,6 +1987,7 @@ const EN = {
 "10 za": "10 for",
 "Masz: {}": "You have: {}",
 "Wędki. Masz {} ze {}": "Rods. You have {} of {}",
+"Szczęśliwego Nowego Roku!": "Happy New Year!",
 "Kuta": "Forged",
 "Zegarowa": "Clockwork",
 "Podwodna kuźnia": "Underwater Forge",

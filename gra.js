@@ -15,6 +15,8 @@ const SIEC = { nick: null, tytuly: {}, czat: false, inni: new Map(), dymki: new 
 // Sylwester i Nowy Rok: nocą nad każdym łowiskiem strzelają fajerwerki
 const sylwester = () => { const d = new Date(zegar() * 1000), q = (d.getMonth() + 1) * 100 + d.getDate(); return q === 1231 || q === 101; };
 const zegar = () => performance.now() / 1000 + SIEC.roz;
+// Sekundy do północy w sylwestra (na minusie) albo od niej (na plusie); poza tą chwilą null
+const nowyRok = () => { const T = zegar() * 1000, d = new Date(T), r = d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(), q = (T - new Date(r, 0, 1).getTime()) / 1000; return q > -120 && q < 180 ? { q, r } : null; };
 const WIEC_MAX = 3, WIEC_CO = 240, WIEC_RYB = 6; // więcierze: ile naraz, co ile sekund wpada ryba, ile się mieści (te same liczby są w kontrola.php)
 const ziarno = (a, b = 0, c = 0) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); h = Math.imul(h ^ h >>> 15, 2246822519); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 // Zalogowany gracz prowadzi dziennik zarobków, a serwer sprawdza nim każdy zapis (serwer/kontrola.php).
@@ -132,7 +134,8 @@ const morze = x => { const i = strefa(x); return i < TAJNE ? [1240, KONIEC - 100
 const bon = k => (STREFY[strefa(S.x)].bon || {})[k] || 0;
 const godz = () => STREFY[strefa(S.x)].godz ?? S.czas;
 const flora = i => STREFY[i].fl ?? i;
-const noc = () => { const h = godz(); return h < 5 || h > 21 ? 1 : h < 7 ? (7 - h) / 2 : h > 19 ? (h - 19) / 2 : 0; };
+const nocGry = () => { const h = godz(); return h < 5 || h > 21 ? 1 : h < 7 ? (7 - h) / 2 : h > 19 ? (h - 19) / 2 : 0; };
+const noc = () => { const w = nowyRok(); return w ? Math.max(nocGry(), Math.min(1, (w.q + 120) / 20, (180 - w.q) / 20)) : nocGry(); }; // o północy w sylwestra jest noc
 const spelnia = w => !w || (w === 'noc' ? noc() > .5 : w === 'dzien' ? noc() <= .5 : w === 'deszcz' ? pogoda === 'deszcz' || pogoda === 'burza' : pogoda === w);
 const naLadzie = x => WYSPY.some(w => x > w.x0 - 45 && x < w.x1 + 45);
 function dno(x) { const i = strefa(x), s = STREFY[i]; let g = s.dno; const n = STREFY[i + 1], p = STREFY[i - 1]; if (n && i < TAJNE - 1 && x > s.do - 500) g = lerp(g, (g + n.dno) / 2, (x - s.do + 500) / 500); if (p && i < TAJNE && x < s.od + 500) g = lerp((g + p.dno) / 2, g, (x - s.od) / 500); return g + Math.sin(x * .004) * 28 + Math.sin(x * .013) * 12; }
@@ -848,6 +851,7 @@ function rysuj() {
   for (const [pr, wy, bl] of [[.1, 118, .62], [.22, 72, .3]]) { c.fillStyle = mieszaj(cn(gk), mieszaj(g2, n > .5 ? '#2c3648' : '#73808a', chm), bl); c.beginPath(); c.moveTo(0, sy + 4); for (let x = 0; x <= szer + 16; x += 16) { const q = x + kam * pr; c.lineTo(x, sy - Math.max(3, wy * (.45 + .32 * Math.sin(q * .0061 + wy) + .22 * Math.sin(q * .015 + 2)))); } c.lineTo(szer, sy + 4); c.fill();
     if (wy === 72) { const ks = c.fillStyle, a = Math.floor(kam * pr / 19); for (let i = a; i < a + szer / 19 + 2; i++) { const o = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1; if (o < .3) continue; const q = i * 19, x = q - kam * pr, y = sy - Math.max(3, wy * (.45 + .32 * Math.sin(q * .0061 + wy) + .22 * Math.sin(q * .015 + 2))) + 3, h = 13 + o * 20; wielokat(c, [[x - h * .3, y], [x, y - h], [x + h * .3, y]], ks); wielokat(c, [[x - h * .22, y - h * .4], [x, y - h * 1.2], [x + h * .22, y - h * .4]], ks); } } }
   if (bl && n > .15 && sylwester()) BLASK.fajerwerki(e, zegar(), Math.min(1, n * 1.4) * (1 - ciemno));
+  { const w = nowyRok(); if (bl && w && w.q >= 0) for (let j = 1; j < 4; j++) BLASK.fajerwerki(e, zegar() + j * 37.3, Math.min(1, (180 - w.q) / 30)); }
   if (n < .5 && ciemno < .16) { c.globalAlpha = Math.min(1, (.16 - ciemno) * 20); c.strokeStyle = '#ffffffcc'; c.lineWidth = 2; c.lineCap = 'round'; for (let i = 0; i < 6; i++) { const x = ((i * 233 + t * (16 + i * 3) - kam * .15) % (szer + 100) + szer + 100) % (szer + 100) - 50, y = sy * .28 + (i * 37) % 80 + Math.sin(t + i) * 7, f = Math.sin(t * 5 + i * 2) * 4; c.beginPath(); c.moveTo(x - 10, y - 3 - f); c.quadraticCurveTo(x - 4, y - 5, x, y); c.quadraticCurveTo(x + 4, y - 5, x + 10, y - 3 - f); c.stroke(); } c.globalAlpha = 1; }
   // woda
   const wg = cn(mix(s.woda[0], s2.woda[0])), wd = cn(mix(s.woda[1], s2.woda[1])), cg = k => mieszaj(cn(k), wg, .42); // cg: kolor widziany przez wodę
@@ -901,6 +905,7 @@ function rysuj() {
   if (blysk > 0) { c.globalAlpha = blysk * (bl ? .2 : .45); c.fillStyle = '#fff'; c.fillRect(0, 0, szer, wys); c.globalAlpha = 1; }
   if (bl && wydL.length) BLASK.nastroj(e, wydL.map(q => [q.id, q.f]));
   if (bl) BLASK.koniec(e);
+  { const w = nowyRok(); if (w) rysujNowyRok(w, szer, sy, H / Z); }
   if (R.st === 'laduj') { const x = w2 + S.x - kam - 45, y = sy + pozGracza().y - 116; prost(c, x - 4, y - 4, 98, 20, 10, '#10333a'); prost(c, x, y, 90, 12, 6, '#fff1d2'); prost(c, x + 82, y, 8, 12, 3, '#ffc83d'); prost(c, x, y, Math.max(8, 90 * R.sila), 12, 6, R.sila > .92 ? '#ffc83d' : '#ff6a4d'); }
   c.setTransform(D, 0, 0, D, 0, 0); if (R.st === 'hol') wskaznik();
 }
@@ -1026,6 +1031,13 @@ function rysujWiec(x, ile, cn, n, moj) {
 function oknoWiec() {
   const zle = czemuNieWiec();
   return `<p>Postaw kosz z przynętą i łów dalej. Co 4 minuty wpada jedna ryba, a mieści się ich 6. Potem podpłyń i naciśnij E. Lepsza przynęta daje rzadsze ryby.</p><div class="wiersz"><b>Na wodzie: ${S.wiec.length} z ${WIEC_MAX}</b><div class="pasek"><span>${zle || 'Przynęta: ' + PRZYNETY[S.przyneta].n}</span>${guzik('postawWiec', 0, 'Postaw tutaj', !!zle)}</div></div>` + S.wiec.map(q => { const n = wiecRyb(q), zost = Math.max(0, WIEC_CO - (zegar() - q.nr) % WIEC_CO); return `<div class="wiersz zobr"><canvas width="300" height="150" data-mapa="${strefa(q.x)}"></canvas><b>${STREFY[strefa(q.x)].n}</b><div class="post"><s style="width:${n / WIEC_RYB * 100}%"></s></div><span>Ryby: ${n} z ${WIEC_RYB}. ${n >= WIEC_RYB ? 'Pełny!' : 'Następna za ' + mmss(zost) + '.'}</span></div>`; }).join('');
+}
+// Odliczanie na niebie: ostatnia minuta, a po północy rok i dodatkowe fajerwerki
+let ostOdl = null;
+function rysujNowyRok({ q, r }, szer, sy, wys) {
+  const i = Math.ceil(-q), po = q >= 0, u = po ? Math.min(1, q * 2.5) : 1 - (i + q), x = szer / 2, pod = wys - sy;
+  if (!po && q > -60 || po && q < 25) { const s = po ? String(r) : String(i), R = Math.min(pod * (po ? .42 : i <= 10 ? .5 : .26), szer * .26) * (po ? .4 + u * .6 + Math.sin(q * 3) * .02 : 1.25 - u * .25); const y = sy + pod * .16 + R * .72; c.save(); c.textAlign = 'center'; c.lineJoin = 'round'; c.globalAlpha = po ? Math.min(1, 25 - q) : i <= 10 ? 1 : .85; c.font = '800 ' + Math.round(R) + 'px "Baloo 2","Arial Black",sans-serif'; c.lineWidth = R * .13; c.strokeStyle = '#1a1440'; c.strokeText(s, x, y); c.fillStyle = po ? '#ffd24f' : i <= 10 ? ['#ff7f9f', '#ffc85f', '#8fe0a0', '#7fc8ff', '#c89fff'][i % 5] : '#fff1d2'; c.fillText(s, x, y); if (po) { c.font = '800 ' + Math.round(R * .24) + 'px "Baloo 2","Arial Black",sans-serif'; c.lineWidth = R * .05; c.strokeText('Szczęśliwego Nowego Roku!', x, y + R * .34); c.fillStyle = '#ffffff'; c.fillText('Szczęśliwego Nowego Roku!', x, y + R * .34); } c.restore(); }
+  const z = po ? 0 : i; if (z !== ostOdl) { const byl = ostOdl; ostOdl = z; if (byl === null || !gra) return; if (z > 0 && z <= 10 && S.dzwiek) ton(z <= 3 ? 880 : 660, .16, .09, 'triangle'); if (!z && byl === 1) { wstrzas(.8); dz('zdobycz', 5); gestW = null; zrobGest('radosc'); } }
 }
 function girlandy(c, w, L, P, cn, n) {
   const hak = ([q, x]) => q === 'oltarz' ? [x + 2, x + 42, -138] : q === 'mistrz' ? [x - 12, x + 76, -124] : [x - 50, x + 94, -134];
