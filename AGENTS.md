@@ -8,6 +8,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Właściciel woli widowiskowe pasywy z efektami niż suche bonusy do statystyk, chce szybkich zmian i krótkich raportów.
 - Lepsza ryba osłabia Spokój wędki, nigdy Kontroli (szerokości pola).
 - Bestie i władcy mają być trudni i brać rzadko (w 10% rzutów, w pozostałych biorą obok nich zwykłe ryby; bestiom szczęście podnosi to najwyżej do 15%, `szansaBestii()`): ustawienia są w `BESTIA` i `WLADCA` w `gra.js`. Każda bestia jest warta tyle samo na każdym łowisku (`BESTIA_CENA`, 50 mln), ale w akwarium liczy się najwyżej jako `BESTIA_AKW`. Mutację i olbrzyma bestii losuje serwer w `losBestii()` przy `upoluj()`.
+- Ceny: premie do ceny się dodają, nie mnożą (`moc().cena`), a zwykła ryba jest warta najwyżej `RYBA_MAX` ceny władcy swojego łowiska (`wladcaCena()` w `dane13.js`). W akwarium liczy się najwyżej `AKW_MAX` z jednej ryby. To samo liczy `kontrola.php`.
 - Eventów może trwać dowolnie dużo naraz (`wydL` w `gra.js`), a bonusy się sumują, także w `kontrola.php`. Pogoda jest zawsze jedna.
 - Bestię albo władcę dostaje pierwsza osoba i każdy, kto już wtedy ją holował: początek holu zgłasza `zaczep()`, a `wygrana()` pyta serwer (`upoluj()`, oba w `serwer/swiat.php`). Zgoda czeka w `kontrola.upol`, a u reszty sztuka znika (`zlapane` w odpowiedzi `stan`).
 - Królowa Brylantów (133) ma być najlepszą wędką w grze: żadna inna nie może mieć lepszych statystyk.
@@ -41,6 +42,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Zapis na serwer idzie obok pytań o `stan` (nie wolno na niego czekać w `obieg()`), bo inaczej na wolnym hostingu inni gracze stają co 8 s. Zalogowany nie zapisuje niczego do localStorage. Zacięcia od 0,25 s liczy `zaciecia` w `gra.js` i pokazują Opcje.
 - Miniatury w oknach rysuje `miniatura()` dopiero, gdy je widać (`widze`). Nie rysuj wszystkich naraz w `maluj()`, bo Sprzęt i Atlas mają ich ponad 200.
 - Innych graczy pokazujemy z opóźnieniem (`opoz` w `gra.js`), które samo rośnie do 4,5 s, gdy serwer się zacina. Nie wstawiaj im postojów przy spóźnionej odpowiedzi, bo wtedy łodzie i pasażerowie stają na 2 s.
+- Ścinka dłuższa niż sekunda pokazuje na ekranie powód (`powodScinki`, `mierz` w `gra.js`). Nową ciężką pracę poza klatką owiń w `mierz(...)`.
 - Nie używaj `backdrop-filter` nad grą: w Firefoksie rozmycie zbijało otwarty panel do 7 klatek na sekundę. Płynność sprawdzaj też w Firefoksie, nie tylko w Chromium.
 - Baza to `serwer/dane/splawik.sqlite` (poza gitem, nigdy jej nie wysyłaj ani nie kasuj). Do testów ustaw `SPLAWIK_DB=/inna/sciezka.sqlite PORT=8348 ./start.sh`.
 - Zmiana tabel: podbij `BAZA_WERSJA` i dopisz krok w `zalozTabele()`, bo gracze mają już konta. MySQL trzyma numer wersji w `ustawienia` (`baza_wersja`); nowe tabele zakładają się same, a zmianę istniejącej tabeli trzeba dopisać dla obu baz. Adresy IP graczy są w tabeli `adresy`, a bany adresów w `bany_ip`; nie wysyłaj ich nigdzie na zewnątrz.

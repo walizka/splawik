@@ -561,3 +561,8 @@ STROJE.pilot = { n: 'Pilot Balonu', cena: 6000000000, cz: 'pilot', k: ['#8a5530'
   c.strokeStyle = b; c.lineWidth = 1.4; c.setLineDash([3, 2.4]); c.beginPath(); c.moveTo(2, -86); c.quadraticCurveTo(-5, -74, -3, -62); c.stroke(); c.setLineDash([]); prost(c, -22, -76, 47, 5, 2, b);
   for (const X of [5, 19]) { owal(c, X, -74, 8, 7.4, '#ffd24f'); owal(c, X, -74, 6, 5.4, d); c.globalAlpha = m * .8; owal(c, X - 2 + bl * 3, -76, 1.8, 2.6, '#ffffff', .5); c.globalAlpha = m; } prost(c, 10.6, -75.4, 3, 2.8, 1, '#ffd24f');
 }; }
+
+// ---------- ceny ----------
+// Władca jest zawsze wart więcej niż zwykła ryba z jego łowiska: ryba kończy się na RYBA_MAX ceny władcy.
+// AKW_MAX: najwyżej tyle wartości jednej ryby liczy się w akwarium.
+const wladcaCena = z => (STREFY[z] || STREFY[TAJNE - 1]).baza * (z < TAJNE ? 900 : 3000), RYBA_MAX = .8, AKW_MAX = 20000000;
