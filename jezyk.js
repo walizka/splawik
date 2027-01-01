@@ -3258,14 +3258,21 @@ const nickGracza = s => { if (typeof SIEC === 'undefined') return false; if (s =
 const tl = (() => {
   if (JEZYK !== 'en') return s => s;
   const lit = /\p{L}/u, znak = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), mala = s => s[0].toLowerCase() + s.slice(1), D = new Map(), W = [], pam = new Map();
-  for (const [p, e] of Object.entries(EN)) if (p.includes('{}')) W.push([p.replace(/\{\}/g, '').length, new RegExp('^' + p.split('{}').map(znak).join('(.*?)') + '$', 'su'), e]); else D.set(p, e);
+  for (const [p, e] of Object.entries(EN)) if (p.includes('{}')) W.push([p.replace(/\{\}/g, '').length, new RegExp('^' + p.split('{}').map(znak).join('(.*?)') + '$', 'su'), e, p.split('{}')]); else D.set(p, e);
   for (const [p, e] of [...D]) if (/[:.!]$/.test(p) && !D.has(p.slice(0, -1))) D.set(p.slice(0, -1), e.replace(/[:.!]$/, ''));
   for (const [p, e] of [...D]) if (!D.has(mala(p))) D.set(mala(p), mala(e));
   W.sort((a, b) => b[0] - a[0]);
-  const brzeg = q => (/^[\p{L}\d]/u.test(q) ? '(?<![\\p{L}\\d])' : '') + znak(q) + (/[\p{L}\d]$/u.test(q) ? '(?![\\p{L}\\d])' : '');
-  const fraza = min => new RegExp([...D.keys()].filter(q => q.length >= min).sort((a, b) => b.length - a.length).map(brzeg).join('|'), 'gu');
-  const dluga = fraza(22), krotka = fraza(2);
-  const krotkaOd = s => { krotka.lastIndex = 0; const q = krotka.exec(s); return q && q.index === 0; };
+  // Frazy szukamy w słowniku po dwóch pierwszych znakach. Jedno wielkie wyrażenie regularne ze wszystkich
+  // tekstów przeglądarka budowała od nowa po każdym sprzątaniu pamięci i gra stawała na 3 sekundy.
+  const znakSlowa = /[\p{L}\d]/u, slowo = q => q !== undefined && q !== '' && znakSlowa.test(q), POCZ = new Map();
+  for (const q of [...D.keys()].filter(q => q.length > 1).sort((a, b) => b.length - a.length)) { const k = q.slice(0, 2); if (!POCZ.has(k)) POCZ.set(k, []); POCZ.get(k).push([q, slowo(q[0]), slowo(q[q.length - 1])]); }
+  const szukaj = (s, min, od = 0) => {
+    for (let i = od; i < s.length - 1; i++) { const l = POCZ.get(s.slice(i, i + 2)); if (!l) continue; const przed = slowo(s[i - 1]);
+      for (const [q, a, b] of l) { if (q.length < min) break; if (!(a && przed) && s.startsWith(q, i) && !(b && slowo(s[i + q.length]))) return [i, q]; } }
+    return null;
+  };
+  const krotkaOd = s => { const q = szukaj(s, 2); return q && q[0] === 0; };
+  const podmien = s => { let w = '', od = 0, q; while ((q = szukaj(s, 2, od))) { w += s.slice(od, q[0]) + (nickGracza(q[1]) ? q[1] : D.get(q[1])); od = q[0] + q[1].length; } return w + s.slice(od); };
   const liczby = s => s.replace(/(\d) z (\d)/g, '$1 of $2').replace(/(\d),(\d)/g, '$1.$2').replace(/(\d)[\u00a0\u202f](?=\d{3}(?!\d))/g, '$1,');
   const bez = s => { const m = /^(.*?)([.:!]+)$/su.exec(s); return m && D.has(m[1]) ? D.get(m[1]) + m[2] : null; };
   const krok = (s, g) => {
@@ -3273,11 +3280,11 @@ const tl = (() => {
     const m = /^(\s*)(.*?)(\s*)$/su.exec(s); if (m[1] || m[3]) return m[1] + krok(m[2], g) + m[3];
     if (nickGracza(s)) return s; if (D.has(s)) return D.get(s); const b = bez(s); if (b !== null) return b; if (g > 7) return liczby(s);
     if (s[0] === ':') return s.replace(/^(:\s*)(.*)$/su, (_, a, b) => a + krok(b, g + 1));
-    for (const [, r, e] of W) { const q = r.exec(s); if (q) { let i = 1; return e.replace(/\{\}/g, () => krok(q[i++], g + 1)); } }
+    for (const [, r, e, cz] of W) { if (!s.startsWith(cz[0]) || !s.endsWith(cz[cz.length - 1]) || !cz.every(x => s.includes(x))) continue; const q = r.exec(s); if (q) { let i = 1; return e.replace(/\{\}/g, () => krok(q[i++], g + 1)); } }
     const p = /^([:,.;!()\s]+)(.+)$/su.exec(s); if (p && !krotkaOd(s)) return p[1] + krok(p[2], g + 1);
-    dluga.lastIndex = 0; const d = dluga.exec(s); if (d) return krok(s.slice(0, d.index), g + 1) + D.get(d[0]) + krok(s.slice(d.index + d[0].length), g + 1);
+    const d = szukaj(s, 22); if (d) return krok(s.slice(0, d[0]), g + 1) + D.get(d[1]) + krok(s.slice(d[0] + d[1].length), g + 1);
     for (const r of [/(?<=[.!?])(\s+)/u, /(:\s+)/u, /(,\s+)/u]) { const l = s.split(r); if (l.length > 1) return l.map((q, i) => i % 2 ? q : krok(q, g + 1)).join(''); }
-    return liczby(s.replace(krotka, q => nickGracza(q) ? q : D.get(q)));
+    return liczby(podmien(s));
   };
   return s => { s = String(s); if (!lit.test(s) && !/\d[,\u00a0\u202f]\d/.test(s)) return s; let w = pam.get(s); if (w === undefined) { w = krok(s, 0); if (pam.size > 6000) pam.clear(); pam.set(s, w); } return w; };
 })();

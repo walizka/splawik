@@ -43,6 +43,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Miniatury w oknach rysuje `miniatura()` dopiero, gdy je widać (`widze`). Nie rysuj wszystkich naraz w `maluj()`, bo Sprzęt i Atlas mają ich ponad 200.
 - Innych graczy pokazujemy z opóźnieniem (`opoz` w `gra.js`), które samo rośnie do 4,5 s, gdy serwer się zacina. Nie wstawiaj im postojów przy spóźnionej odpowiedzi, bo wtedy łodzie i pasażerowie stają na 2 s.
 - Ścinka dłuższa niż sekunda pokazuje na ekranie powód (`powodScinki`, `mierz` w `gra.js`). Nową ciężką pracę poza klatką owiń w `mierz(...)`.
+- Tłumacz (`tl` w `jezyk.js`) szuka fraz w słowniku (`szukaj`). Nigdy nie składaj jednego wyrażenia regularnego ze wszystkich tekstów: Firefox budował je od nowa po sprzątaniu pamięci i gra po angielsku stawała na 3-6 s.
 - Nie używaj `backdrop-filter` nad grą: w Firefoksie rozmycie zbijało otwarty panel do 7 klatek na sekundę. Płynność sprawdzaj też w Firefoksie, nie tylko w Chromium.
 - Baza to `serwer/dane/splawik.sqlite` (poza gitem, nigdy jej nie wysyłaj ani nie kasuj). Do testów ustaw `SPLAWIK_DB=/inna/sciezka.sqlite PORT=8348 ./start.sh`.
 - Zmiana tabel: podbij `BAZA_WERSJA` i dopisz krok w `zalozTabele()`, bo gracze mają już konta. MySQL trzyma numer wersji w `ustawienia` (`baza_wersja`); nowe tabele zakładają się same, a zmianę istniejącej tabeli trzeba dopisać dla obu baz. Adresy IP graczy są w tabeli `adresy`, a bany adresów w `bany_ip`; nie wysyłaj ich nigdzie na zewnątrz.
