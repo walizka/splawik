@@ -566,3 +566,47 @@ STROJE.pilot = { n: 'Pilot Balonu', cena: 6000000000, cz: 'pilot', k: ['#8a5530'
 // Władca jest zawsze wart więcej niż zwykła ryba z jego łowiska: ryba kończy się na RYBA_MAX ceny władcy.
 // AKW_MAX: najwyżej tyle wartości jednej ryby liczy się w akwarium.
 const wladcaCena = z => (STREFY[z] || STREFY[TAJNE - 1]).baza * (z < TAJNE ? 900 : 3000), RYBA_MAX = .8, AKW_MAX = 20000000;
+
+// ---------- wędka noworoczna 2027, w sprzedaży do 3 stycznia do północy (czas polski) ----------
+// Pole `do` to koniec sprzedaży w ms. Pilnuje go sklep i kontrola.php; kto kupił, ten ma wędkę na zawsze.
+MUTACJE.noworoczna = { n: 'Noworoczna', x: 50, waga: 0, c: ['#1b1f4f', '#ffd24f', '#ff5fa8'], tylko: 'Tylko z wędką: Zimny Ogień 2027' };
+PASYWY.m_noworoczna = ['Własna mutacja: Noworoczna', v => `${v}% szans na mutację Noworoczna ×50, której nie daje zwykłe łowienie`];
+POKAZY.odliczanie = { n: 'Odliczanie do północy', o: v => `co 8 s zegar odlicza do północy: 6 cięć po +${v}% postępu, a o dwunastej fajerwerki za +${v * 3}%. Ryba stoi przez 1 s, a hol jest 2,5× szybszy przez 2 s`, co: 8, T: 3.4, kiedy: [.5, .75, 1, 1.25, 1.5, 1.75, 2.1], ps: (v, i) => i === 6 ? v * 3 : v, lod: 1, turbo: () => [2.5, 2], wstrzas: .4, tx: 'PÓŁNOC!', k: '#ffd24f', nuty: [1047, 1319, 1568, 2093] };
+PASYWY.odliczanie = [POKAZY.odliczanie.n, POKAZY.odliczanie.o];
+const KOL_NR = ['#ffd24f', '#ff5fa8', '#6fe8ff', '#b98bff'];
+RYSUJ_POKAZ.odliczanie = (c, u, t, e) => {
+  const q = u * 3.4, K = POKAZY.odliczanie.kiedy, P = K[6], Y = -118, w = q - P;
+  // tarcza zegara: wskazówki schodzą się na dwunastej, a potem tarcza gaśnie
+  const a = Math.min(1, q * 4) * (w > 0 ? Math.max(0, 1 - w * 3) : 1), R = 82 * (1 + Math.max(0, w) * 1.6);
+  if (a > 0) {
+    c.globalAlpha = a * .3; owal(c, e.x, Y, R * 1.35, R * 1.35, '#ffd24f'); c.globalAlpha = a; owal(c, e.x, Y, R, R, '#ffd24f'); owal(c, e.x, Y, R * .9, R * .9, '#1b1f4f');
+    for (let i = 0; i < 12; i++) { const A = i * .5236, r = R * .76; owal(c, e.x + Math.sin(A) * r, Y - Math.cos(A) * r, i % 3 ? 3 : 6, i % 3 ? 3 : 6, i ? '#fff3cf' : '#ff5fa8'); }
+    const z = Math.min(0, w); c.lineCap = 'round'; for (const [A, d, g, k] of [[z * .5, .44, 8, '#fff3cf'], [z * 6, .66, 5, '#ffd24f']]) { c.strokeStyle = k; c.lineWidth = g; c.beginPath(); c.moveTo(e.x, Y); c.lineTo(e.x + Math.sin(A) * R * d, Y - Math.cos(A) * R * d); c.stroke(); } owal(c, e.x, Y, 7, 7, '#ff5fa8');
+  }
+  // sześć cięć przez rybę, każde pod innym kątem
+  for (let i = 0; i < 6; i++) {
+    const v = (q - K[i] + .05) / .55; if (v < 0 || v > 1) continue; const A = -1.2 + (i * 2.4 + e.s * 6) % 2.4, d = 250, p = Math.min(1, v * 5), g = 27 * (1 - v), k = KOL_NR[i % 4];
+    c.save(); c.translate(e.x, 34); c.rotate(A); c.globalAlpha = (1 - v) * .75; wielokat(c, [[-d, 0], [0, -g * 2.1], [-d + 2 * d * p, 0], [0, g * 2.1]], k); c.globalAlpha = 1 - v * v; wielokat(c, [[-d, 0], [0, -g], [-d + 2 * d * p, 0], [0, g]], '#ffffff');
+    for (let j = 0; j < 7; j++) { const x = (losZ(e.s, i * 11 + j) * 2 - 1) * d * .8, y = (losZ(e.s, i * 11 + j + 5) - .5) * 190 * v; gwiazda(c, x, y, 9 * (1 - v), k, t * 5 + j, 4, .28); } c.restore();
+  }
+  // północ: pierścień, pięć fajerwerków i rok
+  if (w > 0) {
+    if (w < .5) { c.globalAlpha = 1 - w * 2; c.strokeStyle = '#fff3cf'; c.lineWidth = 16 * (1 - w * 2); c.beginPath(); c.ellipse(e.x, 4, 40 + w * 620, 14 + w * 190, 0, 0, 7); c.stroke(); }
+    for (let i = 0; i < 5; i++) {
+      const v = (w - i * .09) / .95; if (v < 0 || v > 1) continue; const X = e.x + [0, -190, 180, -95, 100][i], y = [-235, -190, -205, -320, -310][i], r = (1 - (1 - v) ** 3) * (i ? 105 : 140), k = KOL_NR[i % 4], n = i ? 14 : 20; c.lineCap = 'round';
+      for (let j = 0; j < n; j++) { const A = j / n * 6.2832 + i, m = j % 2 ? .68 : 1, x1 = X + Math.cos(A) * r * m, y1 = y + Math.sin(A) * r * m + v * v * 42; c.globalAlpha = (1 - v) ** .7; c.strokeStyle = j % 2 ? '#ffffff' : k; c.lineWidth = 5 * (1 - v) + 1; c.beginPath(); c.moveTo(X + Math.cos(A) * r * m * .62, y + Math.sin(A) * r * m * .62 + v * v * 24); c.lineTo(x1, y1); c.stroke(); owal(c, x1, y1, 4.5 * (1 - v) + 1, 4.5 * (1 - v) + 1, '#fff8dc'); }
+    }
+    const s = Math.min(1, w * 5); c.save(); c.translate(e.x, Y); c.scale(s, s); c.globalAlpha = Math.max(0, Math.min(1, (1.25 - w) * 3)); c.font = '800 92px "Baloo 2","Arial Black",sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 18; c.strokeStyle = '#1b1f4f'; c.strokeText('2027', 0, 32); c.fillStyle = '#ffd24f'; c.fillText('2027', 0, 32); c.restore();
+  }
+  c.globalAlpha = 1;
+};
+// Iskrząca końcówka: rozżarzony rdzeń i iskry, które zmieniają się 14 razy na sekundę
+OZDOBY.zimnyogien = (c, r, k, t) => {
+  const m = c.globalAlpha, n = Math.floor(t * 14), y = -r * .5; c.globalAlpha = m * .2; owal(c, 0, y, r * 1.9, r * 1.9, '#ffd24f'); c.globalAlpha = m * .35; owal(c, 0, y, r * 1.15, r * 1.15, '#ffb03f'); c.globalAlpha = m; c.lineCap = 'round';
+  for (let i = 0; i < 18; i++) { const A = i * .349 + losZ(n, i) * .5, d = r * (1.05 + losZ(n, i + 30) * 1.25), x = Math.cos(A) * d, Y = y + Math.sin(A) * d; c.strokeStyle = i % 3 ? '#fff3cf' : KOL_NR[(i / 3 + n) % 4 | 0]; c.lineWidth = r * .09; c.beginPath(); c.moveTo(Math.cos(A) * r * .4, y + Math.sin(A) * r * .4); c.lineTo(x, Y); c.stroke(); if (i % 2) gwiazda(c, x, Y, r * .24, '#ffffff', A, 4, .28); }
+  owal(c, 0, y, r * .5, r * .5, '#fff3cf'); owal(c, 0, y, r * .28, r * .28, '#ffffff'); c.globalAlpha = m;
+};
+const NR_ROK = WEDKI.length;
+wyj('Zimny Ogień 2027', 500000000, [0, 1, 2, 3, 4, 5, 6, 7, 8], [6.98, 3.78, .218, .777, 99999], '#ffd24f', [['odliczanie', 9], ['ciecia', 6], ['turbo', 115], ['m_noworoczna', 20]], 'gwiazdy', 'Pali się od północy i ani myśli zgasnąć.');
+WEDKI[NR_ROK].do = Date.UTC(2027, 0, 3, 23);
+WYGLADY[NR_ROK] = ['gwiezdny', 'zimnyogien', 17, 4];

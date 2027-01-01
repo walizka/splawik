@@ -13,6 +13,7 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Bestię albo władcę dostaje pierwsza osoba i każdy, kto już wtedy ją holował: początek holu zgłasza `zaczep()`, a `wygrana()` pyta serwer (`upoluj()`, oba w `serwer/swiat.php`). Zgoda czeka w `kontrola.upol`, a u reszty sztuka znika (`zlapane` w odpowiedzi `stan`).
 - Królowa Brylantów (133) ma być najlepszą wędką w grze: żadna inna nie może mieć lepszych statystyk.
 - Wędkę usuwa się przez `WYCOFANE` w `dane8.js`, nigdy przez skasowanie wpisu. Zwrot robi `wycofaj()` w `serwer/swiat.php`, raz na konto.
+- Wędka z polem `do` (ms) jest limitowana: po tym czasie znika ze sklepu, a zakup odrzuca `kontrola.php`. Pierwsza to Zimny Ogień 2027 (koniec `dane13.js`).
 - Własne mutacje mają tylko dobre wędki.
 - Mocne pasywy (pokazy, duże Turbo) tylko na drogich wędkach (od ok. 400 tys.) albo z trudnych wypraw i bestii, nigdy na tanich.
 - Wędki z `admin: true` (`dane10.js`) daje się tylko imiennie z panelu: nie wchodzą do „wszystkich wędek”, sklepu ani handlu. Eventy z `admin: true` w `WYDARZENIA` nie losują się same.
@@ -111,5 +112,5 @@ Przeglądarkowa gra wędkarska 2D po polsku: HTML, CSS i czysty JavaScript na je
 - Gdy pracujesz dla kogoś innego, zrób osobną gałąź i otwórz pull request do `main`. Zatwierdza go właściciel.
 
 ## Stan
-- Gotowe: 214 wędek (4 tylko dla admina, najdroższa za 32 mld), 269 ryb, 33 łowiska (24 tajne), 76 mutacji, 33 władców, 17 bestii, 36 kompanów, 34 stroje, 29 łodzi, 19 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
+- Gotowe: 215 wędek (4 tylko dla admina, najdroższa za 32 mld), 269 ryb, 33 łowiska (24 tajne), 76 mutacji, 33 władców, 17 bestii, 36 kompanów, 34 stroje, 29 łodzi, 19 dań, 13 losowych wydarzeń i 20 eventów admina, ranking, tytuły, perki do 5, 10 i 15 (wyprawy `perk10` i `perk15`).
 - Do sprawdzenia: prawdziwy telefon, dźwięk na słuch, tempo zarabiania przy zwykłej grze.
